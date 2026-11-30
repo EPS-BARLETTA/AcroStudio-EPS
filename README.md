@@ -44,13 +44,6 @@ Site statique : servir directement \`index.html\`. Sur Vercel : importer ce dép
 5. Validation des modèles d'évaluation et audit sécurité/RGPD.
 
 
-## Bibliothèque de figures réelles (v1.3)
+## Bibliothèque de figures réelles (v1.4)
 
-Les pictogrammes de démonstration ont été retirés. Pour charger les 26 figures réelles extraites des planches fournies par le professeur (14 duos et 12 trios) :
-
-1. Télécharger le fichier `AcroStudio_26_figures_reelles_a_importer.json` fourni dans la conversation ChatGPT.
-2. Ouvrir l'application sur l'iPad, puis `Espace professeur` et saisir le code local.
-3. Dans `Importer tes planches de figures`, choisir ce fichier JSON.
-4. Revenir à `Bibliothèque` : les modèles sont visibles et utilisables pour les essais photo sous supervision.
-
-Les figures sont stockées dans IndexedDB sur l'iPad, **pas** dans le dépôt GitHub public. Un nouvel iPad doit refaire l'import. Les identifiants A1 à D3 et le barème viennent des planches source ; une validation technique et sécuritaire est obligatoire avant toute réalisation, notamment pour les appuis élevés et figures inversées. L'image source est de résolution limitée : l'agrandissement ne crée pas de nouveaux détails.
+Les 26 illustrations (14 duos et 12 trios) provenant des planches de l'enseignant sont intégrées automatiquement dans `figures-reelles.js`. Aucun import sur l'iPad n'est nécessaire. Les images des pyramides se chargent directement dans la bibliothèque. Les réalisations restent soumises à une validation du professeur et à une vérification des consignes de sécurité.
