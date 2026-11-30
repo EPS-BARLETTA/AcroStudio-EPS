@@ -80,4 +80,4 @@ document.addEventListener("change",async e=>{const t=e.target;if(t.id==="nFilter
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>navigate(b.dataset.tab));
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 render();
-</script></body></html>
+</script><script src="correctifs.js"></script></body></html>
