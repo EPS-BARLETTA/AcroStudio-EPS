@@ -1,0 +1,11 @@
+{
+  "name": "AcroStudio EPS",
+  "short_name": "AcroStudio",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#12233b",
+  "description": "Composer un enchaînement d'acrosport en EPS, en groupe, avec photos masquées et validation enseignant."
+}
