@@ -30,3 +30,5 @@
 .cr-review-controls,.cr-review-actions{display:flex;gap:8px;flex-wrap:wrap}
 .cr-review-actions{justify-content:flex-end}
 @media(max-width:650px){.cr-pairs,.cr-review-compare{grid-template-columns:1fr}.cr-comparison-media{height:190px}.cr-review-reference .cr-comparison-media{height:190px}.cr-repertoire-card{padding:12px}.cr-review-actions .btn{flex:1}}
+
+#cr-review-canvas{max-height:none;object-fit:fill}
