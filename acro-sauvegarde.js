@@ -68,8 +68,36 @@ render=function(){
   content.prepend(actions);
  }
 };
+let readySave=null;
+function savePanel(){
+ let p=document.getElementById("acro-save-panel");
+ if(p)return p;
+ p=document.createElement("section");p.id="acro-save-panel";p.className="acro-save-panel";p.setAttribute("role","region");p.setAttribute("aria-label","Enregistrer la sauvegarde");
+ const anchor=document.getElementById("acro-backup-result")||document.querySelector(".acro-end-actions")||document.getElementById("view");
+ if(anchor)anchor.after(p);else document.body.appendChild(p);
+ return p;
+}
+function downloadable(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),120000);
+}
+function showSaveChoices(){
+ if(!readySave)return;
+ const p=savePanel();
+ const canShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[readySave.file]}));
+ p.innerHTML='<h3>Ta sauvegarde est prête !</h3>'+
+ '<div class="acro-save-example">'+escapeHtml(readySave.name)+'</div>'+
+ '<p><strong>Étape suivante :</strong> enregistre le fichier dans l’application Fichiers, puis vérifie sa présence.</p>'+
+ (canShare?'<button type="button" class="btn acro-save-main" id="acro-share-file">↗ Enregistrer dans Fichiers</button>':'')+
+ '<button type="button" class="btn secondary" id="acro-download-file">⬇ Télécharger le fichier</button>'+
+ '<label class="acro-save-confirm"><input type="checkbox" id="acro-check-file"> J’ai vérifié que mon fichier est bien dans Fichiers.</label>'+
+ '<p class="muted" id="acro-share-hint">'+(canShare?'Dans la feuille iPad, choisis « Enregistrer dans Fichiers ». Si l’option n’apparaît pas, utilise « Télécharger le fichier ».':'Le fichier sera disponible dans Téléchargements sur cet iPad.')+'</p>';
+ p.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
 async function downloadSession(button){
  if(button){button.disabled=true;button.textContent="Création du fichier…"}
+ readySave=null;
  try{
   const pictures=await medias();
   const missing=Object.keys(state.attempts||{}).filter(id=>!pictures["photo-"+id]);
@@ -80,13 +108,33 @@ async function downloadSession(button){
   const backup={format:FORMAT,version:1,savedAt:date,group:state.group,state:copy,images:pictures};
   const blob=new Blob([JSON.stringify(backup)],{type:"application/json"});
   if(blob.size>LIMIT)throw Error("Fichier trop volumineux (plus de 120 Mo).");
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),120000);
-  state.lastBackupAt=date;save();
-  notice("Fichier préparé : "+name+". Ouvre Fichiers et vérifie qu’il a été enregistré.");
+  readySave={blob,name,file:new File([blob],name,{type:"application/json"}),date};
+  showSaveChoices();
+  notice("Sauvegarde préparée. Il reste à l’enregistrer dans Fichiers.");
  }catch(e){notice("Échec de la sauvegarde : "+(e.message||e),true)}
  finally{if(button){button.disabled=false;button.textContent=button.id==="acro-end-session"?"💾 Fin de séance":"💾 Enregistrer ma séance"}}
+}
+function recordSaveAttempt(){
+ if(!readySave)return;
+ state.lastBackupAt=readySave.date;save();
+ const hint=document.getElementById("acro-share-hint");
+ if(hint)hint.textContent="Vérifie maintenant que le fichier est présent dans Fichiers sur l’iPad.";
+}
+function sharePrepared(){
+ if(!readySave)return;
+ if(!navigator.share||!navigator.canShare||!navigator.canShare({files:[readySave.file]})){
+  downloadable(readySave.blob,readySave.name);recordSaveAttempt();return;
+ }
+ // Appel synchronisé avec le toucher de l’élève : indispensable pour la feuille de partage iOS.
+ navigator.share({files:[readySave.file]}).then(()=>{
+  recordSaveAttempt();
+  notice("Feuille de partage fermée. Vérifie que le fichier est bien enregistré dans Fichiers.");
+ }).catch(err=>{
+  if(err?.name==="AbortError")return notice("Enregistrement annulé. Relance « Enregistrer dans Fichiers ».");
+  downloadable(readySave.blob,readySave.name);
+  recordSaveAttempt();
+  notice("Partage indisponible : téléchargement classique lancé. Vérifie Fichiers.");
+ });
 }
 function valid(data){
  if(!data||data.format!==FORMAT||data.version!==1||!data.state||typeof data.state!=="object"||Array.isArray(data.state)||!data.images||typeof data.images!=="object"||Array.isArray(data.images))throw Error("Format de sauvegarde non reconnu.");
@@ -115,6 +163,8 @@ async function restore(file){
 }
 document.addEventListener("click",e=>{
  const btn=e.target.closest("button");if(!btn)return;
+ if(btn.id==="acro-share-file"){e.preventDefault();sharePrepared()}
+ if(btn.id==="acro-download-file"){e.preventDefault();if(readySave){downloadable(readySave.blob,readySave.name);recordSaveAttempt();notice("Téléchargement lancé. Vérifie que le fichier est bien dans Fichiers.")}}
  if(btn.id==="acro-end-session"||btn.id==="acro-export-complete"){e.preventDefault();downloadSession(btn)}
  if(btn.id==="acro-restart-session"){e.preventDefault();navigate("sauvegarde");document.getElementById("acro-restore-complete")?.click()}
  if(btn.id==="acro-select-restore"){e.preventDefault();document.getElementById("acro-restore-complete")?.click()}
