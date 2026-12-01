@@ -1,0 +1,26 @@
+/* V3.2 — catalogue homogène : même fiche, même ratio, même fond et présentation.
+   Les visuels pédagogiques source sont conservés sans substituer de postures inventées. */
+:root{--acro-ink:#0b2852;--acro-sky:#229dda}
+#view .grid{align-items:stretch}
+#view .card.figure{display:flex;flex-direction:column;border:1px solid #d5e0ec;border-radius:17px;overflow:hidden;background:#fff;box-shadow:0 3px 12px #163a5a10;min-width:0}
+#view .card.figure .illustration{aspect-ratio:4/3!important;min-height:0!important;display:flex!important;align-items:center;justify-content:center;position:relative;overflow:hidden;background:#fff!important;padding:19px!important;border-bottom:1px solid #edf2f7}
+#view .card.figure .illustration::before{content:"";position:absolute;inset:10px;border:1px solid #e4ecf5;border-radius:11px;pointer-events:none}
+#view .card.figure .illustration img{display:block!important;position:static!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center center!important;background:#fff!important;border-radius:7px;mix-blend-mode:multiply}
+#view .card.figure .illustration svg{max-width:100%!important;max-height:100%!important;width:100%!important;height:100%!important;object-fit:contain}
+#view .card.figure .details{padding:14px 17px 17px!important;display:flex;flex-direction:column;flex:1;gap:8px}
+#view .card.figure .acro-figure-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#view .card.figure .acro-figure-type{font-size:11px;letter-spacing:1.1px;font-weight:850;color:#476988;text-transform:uppercase}
+#view .card.figure .acro-figure-level{font-weight:850;border-radius:9px;padding:5px 10px;font-size:12px}
+#view .card.figure h3{margin:0!important;font-size:19px;line-height:1.2;color:#123052;letter-spacing:-.3px;min-height:24px}
+#view .card.figure .acro-figure-meta{font-size:12px;color:#62758e;margin:0}
+#view .card.figure .acro-figure-warning{font-size:11px;color:#845321;background:#fff5e5;padding:7px 9px;border-radius:8px}
+#view .card.figure .figure-actions{margin-top:auto!important;padding-top:7px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#view .card.figure .figure-actions button{width:100%;min-width:0;min-height:41px;border-radius:10px;font-weight:750}
+#view .acro-detailart,#view .acro-comparison-media,.acro-detailart,.fiche-visual,.cr-comparison-media{background:#fff!important}
+.acro-detailart{width:100%;height:clamp(240px,36vh,380px)!important;display:flex!important;align-items:center;justify-content:center;border:1px solid #e4ecf5;border-radius:13px;padding:14px!important;overflow:hidden}
+.acro-detailart img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important}
+.cr-comparison-media{border:1px solid #e5ecf4}
+.cr-comparison-media img{object-fit:contain!important;background:#fff!important}
+@media(min-width:1000px){#view .grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1450px){#view .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){#view .card.figure .illustration{padding:12px!important}#view .card.figure .details{padding:13px!important}}
