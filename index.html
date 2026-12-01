@@ -171,7 +171,7 @@ if(d.deletePhoto){
  const f=fig(id);
  if(!state.attempts[id])return toast("Aucune photo à supprimer");
  if(!confirm("Supprimer définitivement la photo anonymisée de "+(f?.name||"cette figure")+" ? Sa validation sera annulée et elle sera retirée de l’enchaînement. Cette action est irréversible."))return;
- try{await dbDelete("photo-"+id)}catch(err){console.error(err);return toast("Impossible de supprimer la photo sur cet appareil")}
+ try{await dbDelete("photo-"+id);await dbDelete("review-"+id)}catch(err){console.error(err);return toast("Impossible de supprimer la photo sur cet appareil")}
  delete state.attempts[id];delete state.approved[id];state.sequence=state.sequence.filter(step=>!(step.type==="figure"&&step.id===id));save();render();return toast("Photo supprimée de cet iPad");
 }
 if(d.reject){if(!teacherUnlocked)return toast("Accès professeur requis");delete state.approved[d.reject];delete state.attempts[d.reject];state.sequence=state.sequence.filter(x=>x.id!==d.reject);await dbDelete("photo-"+d.reject);await dbDelete("review-"+d.reject);save();teacherUnlocked=false;navigate("repertoire");return toast("Essai refusé · mode enseignant verrouillé")}
