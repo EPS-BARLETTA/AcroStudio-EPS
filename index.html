@@ -83,7 +83,7 @@
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="mark">▲</div><div><strong>AcroStudio</strong><small>EPS · Collège</small></div></div><button class="nav active" data-tab="accueil">⌂ &nbsp; Tableau de bord</button><button class="nav" data-tab="groupe">♧ &nbsp; Mon groupe</button><button class="nav" data-tab="catalogue">▦ &nbsp; Bibliothèque</button><button class="nav" data-tab="repertoire">◉ &nbsp; Répertoire du groupe</button><button class="nav" data-tab="composition">▤ &nbsp; Enchaînement</button><button class="nav" data-tab="sauvegarde">💾 &nbsp; Ma séance</button><button class="nav" data-tab="prof">✦ &nbsp; Espace professeur</button><div class="foot">V1 pilote · Données sur cet appareil<br>Photos jamais envoyées au dépôt GitHub</div></aside><main class="main"><div class="top"><div><div class="eyebrow" id="eyebrow">LE STUDIO DES ACROBATES</div><h1 id="page-title">Créer ensemble, progresser ensemble.</h1><div class="muted" id="page-subtitle">Expérimenter · Valider · Composer</div></div><div class="chip" id="group-label">Groupe 1 · 5 élèves</div></div><div id="view"></div></main></div><div id="modal-root"></div><div id="toast" class="toast hidden"></div>
 <script src="figures-reelles.js?v=planches-16"></script>
 <script src="figure-duo-nv1.js?v=1"></script>
-<script src="figures-planches.js?v=2"></script>
+<script src="figures-planches.js?v=3"></script>
 <script>
 "use strict";
 const KEY="acrostudio_v1_state",LEVELS=["A","B","C","D","E"],ROLE_COLORS={P:"#2563eb",V:"#f97316",A:"#16a34a",S:"#9333ea"};
@@ -237,7 +237,7 @@ document.addEventListener("change",async e=>{const t=e.target;if(t.id==="crewCou
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>navigate(b.dataset.tab));
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 render();
-</script><script src="correctifs.js"></script><script src="acro-couverture.js?v=22"></script><script src="acro-fiches.js?v=24"></script><script src="acro-roles.js?v=2.4"></script><script src="acro-evaluation.js?v=2.9"></script><script src="acro-composition.js?v=2.8"></script><script src="acro-sauvegarde.js?v=2.7"></script><script>
+</script><script src="correctifs.js"></script><script src="acro-couverture.js?v=22"></script><script src="acro-fiches.js?v=25"></script><script src="acro-roles.js?v=2.4"></script><script src="acro-evaluation.js?v=2.9"></script><script src="acro-composition.js?v=2.8"></script><script src="acro-sauvegarde.js?v=2.7"></script><script>
 navigate("accueil");
 (function(){
  const cover=document.getElementById("acro-splash-image");
