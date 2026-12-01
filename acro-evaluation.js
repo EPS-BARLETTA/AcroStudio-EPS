@@ -52,22 +52,32 @@ function teacherEntry(){
   return '<div class="card" style="max-width:560px"><h2>Configuration du mode professeur nécessaire</h2><p>Le code ne peut plus être créé simplement depuis cet onglet élève. L’enseignant doit configurer le verrou local sur cet iPad, avant la séance.</p><p class="notice warn">Attention : cette protection locale ne remplace pas un véritable compte enseignant sécurisé.</p></div>';
  }
  return '<div class="card" style="max-width:550px"><h2>'+(configured?'Déverrouiller le mode professeur':'Configuration initiale du mode professeur')+'</h2>'+
- '<p class="muted">'+(configured?'Code défini sur cet appareil. Le mode se reverrouille après validation ou refus.':'Vous êtes sur la page de configuration locale du professeur : choisissez un code de 6 chiffres minimum, hors de la présence des élèves.')+'</p>'+
+ '<p class="muted">'+(configured?'Code défini sur cet appareil. Un déverrouillage suffit pour vérifier les figures de cette séance.':'Vous êtes sur la page de configuration locale du professeur : choisissez un code de 6 chiffres minimum, hors de la présence des élèves.')+'</p>'+
  '<label class="field"><span>'+(configured?'Code enseignant':'Créer le code local')+'</span><input id="teacherPin" type="password" inputmode="numeric" autocomplete="off"></label>'+
  '<button class="btn" id="teacherUnlock">'+(configured?'Déverrouiller':'Créer le code et ouvrir')+'</button>'+
  '<p class="muted" style="font-size:12px">Ce code empêche les manipulations accidentelles, mais les données locales restent techniquement modifiables depuis l’appareil.</p></div>';
 }
 function teacherPanel(){
- const items=assessments();
+ const items=assessments().sort((a,b)=>(state.approved[a.id]?1:0)-(state.approved[b.id]?1:0));
+ const pending=items.filter(e=>!state.approved[e.id]&&e.a.reviewStatus!=="rework").length;
+ const approved=items.filter(e=>state.approved[e.id]).length;
+ const rework=items.filter(e=>!state.approved[e.id]&&e.a.reviewStatus==="rework").length;
  const cards=items.map(e=>'<article class="card cr-teacher-card">'+
  '<div class="cr-teacher-head"><div><h3>'+escapeHtml(e.f.name)+'</h3><span class="muted">'+TYPES_NAME[e.f.n]+' · '+escapeHtml(state.group)+'</span></div>'+reviewState(e.id)+'</div>'+
  pairs(e.id,e.f)+
- '<div class="cr-teacher-bottom"><button class="btn" data-cr-review="'+escapeHtml(e.id)+'">Corriger / valider la photo</button><span class="muted">'+(e.a.feedback?escapeHtml(e.a.feedback):"Aucune annotation")+'</span></div></article>').join("");
+ '<div class="cr-teacher-bottom cr-quick-actions">'+
+ '<button type="button" class="btn cr-quick-approve" data-cr-quick="approve" data-id="'+escapeHtml(e.id)+'">✓ Valider</button>'+
+ '<button type="button" class="btn secondary cr-quick-rework" data-cr-quick="rework" data-id="'+escapeHtml(e.id)+'">↻ À corriger</button>'+
+ '<button type="button" class="btn secondary" data-cr-review="'+escapeHtml(e.id)+'">✎ Annoter</button>'+
+ '</div>'+
+ (e.a.feedback?'<p class="cr-feedback-text">'+escapeHtml(e.a.feedback)+'</p>':'')+
+ '</article>').join("");
  const old=previousTeacherPanel();
  const tools=old.includes('<div class="section"><h2>Ajouter une figure')?old.slice(old.indexOf('<div class="section"><h2>Ajouter une figure')):"";
- return '<div class="spread section"><h2>Relecture des réalisations · '+items.length+'</h2><button class="btn secondary sm" id="teacherLock">Verrouiller</button></div>'+
- '<p class="muted">Chaque fiche présente le modèle et la photo anonymisée du groupe. Entourez les écarts, puis validez ou demandez un nouvel essai.</p>'+
- (cards?'<div class="cr-teacher-list">'+cards+'</div>':'<div class="empty">Aucun essai à examiner.</div>')+tools;
+ return '<div class="spread section cr-teacher-toolbar"><div><h2>Validation rapide</h2><p class="muted">Une photo = une décision. Le mode professeur reste ouvert pendant la correction.</p></div><button class="btn secondary" id="teacherLock">Terminer et verrouiller</button></div>'+
+ '<div class="cr-teacher-stats"><span>⏳ '+pending+' à vérifier</span><span>✓ '+approved+' validée(s)</span><span>↻ '+rework+' à corriger</span></div>'+
+ (cards?'<div class="cr-teacher-list">'+cards+'</div>':'<div class="empty">Aucun essai à examiner.</div>')+
+ '<details class="cr-teacher-extras"><summary>Outils avancés du professeur</summary>'+tools+'</details>';
 }
 const previousTeacherPanel=profView;
 profView=function(){return teacherUnlocked?teacherPanel():teacherEntry();};
@@ -79,7 +89,7 @@ unlock=async function(){
  await prevUnlock();
 };
 function lockAfterDecision(){
- teacherUnlocked=false;navigate("repertoire");
+ navigate("prof");
 }
 let activeId=null;
 let rawImage=null,strokes=[],currentStroke=null;
@@ -146,6 +156,24 @@ async function openReview(id){
  document.getElementById("cr-rework").onclick=()=>saveCorrection("rework");
  document.getElementById("cr-approve").onclick=()=>saveCorrection("approved");
 }
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-cr-quick]");
+ if(!b)return;
+ e.preventDefault();
+ e.stopImmediatePropagation();
+ if(!teacherUnlocked){toast("Déverrouillez le mode professeur");return}
+ const id=b.dataset.id,status=b.dataset.crQuick;
+ if(!state.attempts[id]||!fig(id))return toast("Réalisation introuvable");
+ const a=state.attempts[id];
+ if(status==="approve"){
+  state.approved[id]=true;a.reviewStatus="approved";a.reviewDate=new Date().toISOString();
+  save();render();toast(fig(id).name+" validée");
+ }else if(status==="rework"){
+  delete state.approved[id];a.reviewStatus="rework";a.reviewDate=new Date().toISOString();
+  state.sequence=state.sequence.filter(x=>x.id!==id);
+  save();render();toast(fig(id).name+" · nouvelle réalisation demandée");
+ }
+},true);
 document.addEventListener("click",e=>{
  const button=e.target.closest('button');
  if(!button)return;
