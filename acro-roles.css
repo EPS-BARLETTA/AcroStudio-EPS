@@ -1,0 +1,21 @@
+/* Affectation des rôles : lisible sur iPad et téléphone */
+.acro-roles-editor{border:1px solid #d5e0ed;background:#f8fbff;border-radius:13px;padding:13px;margin:6px 0}
+.acro-roles-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.acro-roles-head strong{font-size:15px;color:#183150}
+.acro-roles-head p{font-size:12px;color:#5a6d85;margin:4px 0 0}
+.acro-roles-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.acro-role-person{border:1px solid #dde6f0;border-radius:10px;padding:8px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.acro-role-firstname{font-weight:750;min-width:0;overflow-wrap:anywhere;flex:1}
+.acro-role-select{max-width:145px;width:50%;font-size:13px;flex:none;padding:7px!important}
+.acro-roles-actions{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.acro-roles-status{font-size:12px;color:#426078}
+.acro-roles-help{font-size:11px;color:#62758a;line-height:1.55;margin-top:8px!important}
+.acro-roles-help span{font-weight:800;display:inline-block;margin:0 2px}
+.acro-role-P{color:#2563eb}.acro-role-V{color:#e56b0a}.acro-role-A{color:#16803c}.acro-role-S{color:#9333ea}
+.acro-repertoire-roles{border-top:1px solid #e8eef4;margin-top:12px;padding-top:12px;display:grid;gap:7px}
+.acro-repertoire-roles>strong{font-size:13px}
+.acro-role-tags{display:flex;gap:5px;flex-wrap:wrap}
+.acro-role-tag{display:inline-block;border:1px solid currentColor;border-radius:30px;padding:3px 7px;font-size:11px;font-weight:700}
+.acro-no-roles{font-size:12px;color:#64748b;margin:0}
+.acro-composition-roles{border-top:1px solid #e8eef4;margin-top:8px;padding-top:7px}
+@media(max-width:620px){.acro-roles-grid{grid-template-columns:1fr}.acro-roles-head{align-items:flex-start}.acro-role-person{flex-wrap:wrap}.acro-role-select{width:auto;max-width:none;flex:1}.acro-roles-editor{padding:10px}}
