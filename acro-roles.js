@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 state.rolesByFigure=state.rolesByFigure&&typeof state.rolesByFigure==="object"?state.rolesByFigure:{};
-const ROLE_NAMES={P:"Porteur",V:"Voltigeur",A:"Aide",S:"Pareur","":"— À définir"};
+const ROLE_NAMES={"":"Non participant / à définir",P:"Porteur",V:"Voltigeur",A:"Aide",S:"Pareur"};
 const ROLE_CLASSES={P:"acro-role-P",V:"acro-role-V",A:"acro-role-A",S:"acro-role-S"};
 function currentNames(){
  const count=Math.max(4,Math.min(6,Number(state.members)||5));
