@@ -169,6 +169,11 @@ document.addEventListener("click",e=>{
  if(btn.id==="acro-restart-session"){e.preventDefault();navigate("sauvegarde");document.getElementById("acro-restore-complete")?.click()}
  if(btn.id==="acro-select-restore"){e.preventDefault();document.getElementById("acro-restore-complete")?.click()}
 });
+document.addEventListener("change",e=>{
+ if(e.target.id!=="acro-check-file")return;
+ const hint=document.getElementById("acro-share-hint");
+ if(hint)hint.textContent=e.target.checked?"✓ Vérification déclarée par le groupe. Conservez ce fichier pour la prochaine séance.":"Avant de quitter, vérifiez l’existence du fichier dans l’app Fichiers.";
+});
 exportBackup=function(){downloadSession(null)};
 document.addEventListener("change",e=>{if(e.target.id!=="acro-restore-complete")return;const file=e.target.files?.[0];e.target.value="";restore(file)});
 })();
