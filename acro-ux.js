@@ -73,9 +73,10 @@ document.addEventListener("click",e=>{
  applyCollapsed(v);
 },true);
 /* ---------- Accueil guidé ---------- */
+function groupNames(){const n=(Array.isArray(state.prenoms)?state.prenoms:[]).map(x=>String(x||"").trim()).filter(Boolean);return n.length?n.join(", "):(state.members||"")+" ÉLÈVES"}
 home=function(){
  const st=stats(),ss=stepState(st),nx=nextStep(st);
- return '<section class="ux-hero"><div><span class="ux-kicker">ACROSTUDIO · ACROSPORT</span><h2>Salut '+esc(state.group||"l’équipe")+' 👋</h2>'+
+ return '<section class="ux-hero"><div><span class="ux-kicker">'+esc((state.group||"Mon groupe").toUpperCase())+' · '+esc(groupNames())+'</span><h2>Notre parcours acrosport</h2>'+
  '<p>Suivez les 4 étapes : groupe, pyramides, photos validées, puis enchaînement.</p>'+
  '<button type="button" class="ux-cta" data-go="'+nx.tab+'">Continuer · Étape '+nx.n+' : '+esc(nx.title)+' →</button></div>'+
  '<div class="ux-hero-stats"><div><b>'+st.approved+'</b><span>validées</span></div><div><b>'+st.pending+'</b><span>en attente</span></div><div><b>'+st.seq+'</b><span>dans l’enchaînement</span></div></div></section>'+
