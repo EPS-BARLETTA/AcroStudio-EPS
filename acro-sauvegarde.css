@@ -19,3 +19,13 @@
 #acro-backup-result{min-height:1.5em;color:#185c35;font-weight:700}
 #acro-backup-result.acro-backup-error{color:#b22525}
 @media(max-width:720px){.acro-save-cards{grid-template-columns:1fr}.acro-end-actions{justify-content:stretch}.acro-end-actions .btn{flex:1;min-width:145px}.acro-save-banner h2{font-size:19px}}
+
+/* Fichier préparé : choix iOS et contrôle manuel */
+.acro-save-panel{background:#fff;border:2px solid #bed3f0;border-radius:17px;padding:18px;margin:14px 0;display:flex;flex-direction:column;align-items:flex-start;gap:12px;box-shadow:0 6px 21px #153d6910}
+.acro-save-panel h3{margin:0;color:#153a69;font-size:19px}
+.acro-save-panel p{margin:0;font-size:14px;line-height:1.55}
+.acro-save-panel .btn{min-height:44px}
+.acro-save-panel .acro-save-example{width:100%}
+.acro-save-confirm{display:flex;gap:10px;align-items:flex-start;background:#edf8f1;border-radius:11px;padding:12px;color:#226144;font-size:14px;font-weight:700;width:100%}
+.acro-save-confirm input{margin-top:3px;flex:none;width:20px;height:20px;accent-color:#15803d}
+@media(max-width:600px){.acro-save-panel{padding:14px}.acro-save-panel .btn{width:100%}}
