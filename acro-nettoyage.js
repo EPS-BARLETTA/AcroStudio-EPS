@@ -10,6 +10,7 @@ const previousArt=art;
 const done=new Map();
 const waiting=new Map();
 let observer=null;
+let visibleObserver=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 art=function(f){
  const html=previousArt(f);
@@ -155,10 +156,19 @@ function apply(el){
 }
 function scan(root){
  if(!root||root.nodeType!==1)return;
- if(root.matches?.("img[data-acro-clean]"))apply(root);
- root.querySelectorAll?.("img[data-acro-clean]").forEach(apply);
+ const register=el=>{if(visibleObserver)visibleObserver.observe(el);else apply(el)};
+ if(root.matches?.("img[data-acro-clean]"))register(root);
+ root.querySelectorAll?.("img[data-acro-clean]").forEach(register);
 }
 function boot(){
+ if("IntersectionObserver"in window){
+  visibleObserver=new IntersectionObserver(entries=>{
+   for(const entry of entries)if(entry.isIntersecting){
+    visibleObserver.unobserve(entry.target);
+    apply(entry.target);
+   }
+  },{rootMargin:"240px 0px",threshold:0});
+ }
  scan(document.body);
  observer=new MutationObserver(records=>{
   for(const record of records)for(const node of record.addedNodes)scan(node);
