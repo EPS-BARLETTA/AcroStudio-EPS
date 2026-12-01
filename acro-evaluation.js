@@ -152,6 +152,8 @@ document.addEventListener("click",e=>{
  if(button.dataset.crFilter){directoryFilter=button.dataset.crFilter;render()}
  if(button.dataset.crReview){e.preventDefault();openReview(button.dataset.crReview)}
 },true);
+const previousNavigate=navigate;
+navigate=function(target){if(tab==="prof"&&target!=="prof")teacherUnlocked=false;previousNavigate(target);};
 const previousRender=render;
 render=function(){
  previousRender();
@@ -159,7 +161,7 @@ render=function(){
  if(!ref)return;
  if(tab==="repertoire"){
   assessments().forEach(({id})=>{
-   const panel=ref.querySelector('[data-cr-annotation="'+CSS.escape(id)+'"]');
+   const panel=[...ref.querySelectorAll("[data-cr-annotation]")].find(el=>el.dataset.crAnnotation===id);
    if(!panel)return;
    dbGet("review-"+id).then(img=>{if(img&&panel.isConnected)panel.innerHTML='<img class="cr-annotation-img" src="'+img+'" alt="Photographie avec les remarques encerclées par le professeur"><span>Correction du professeur</span>'}).catch(()=>{});
   });
