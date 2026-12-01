@@ -1,0 +1,21 @@
+
+/* AcroStudio : rituel de fin de séance et restauration sur iPad */
+.acro-end-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-bottom:16px;padding:12px 14px;background:#eff5ff;border:1px solid #d5e4fa;border-radius:15px}
+.acro-end-button,.acro-save-main{font-weight:850!important;background:#1468d9!important;color:#fff!important;padding:12px 20px!important;font-size:16px!important;border-radius:12px!important;box-shadow:0 3px 11px #1c5cb52b}
+.acro-end-button:disabled,.acro-save-main:disabled{opacity:.55}
+.acro-save-page{display:grid;gap:18px}
+.acro-save-banner{display:flex;align-items:center;gap:14px;padding:18px;border-radius:17px;background:#e8f2ff;color:#142f52}
+.acro-save-banner h2{margin:0 0 4px;font-size:23px}
+.acro-save-banner p{margin:0;color:#46627f}
+.acro-save-banner-icon{display:grid;place-items:center;flex:none;width:60px;height:60px;border-radius:15px;background:#fff;font-size:30px}
+.acro-save-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.acro-save-card{padding:22px;display:grid;align-content:start;justify-items:start;gap:11px}
+.acro-save-card h3{margin:0;font-size:20px}
+.acro-save-card p{margin:0;line-height:1.55}
+.acro-save-n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#183c66;color:white;font-size:20px;font-weight:850}
+.acro-save-example{word-break:break-word;background:#f3f6fa;padding:12px 14px;border:1px solid #dfe7ef;border-radius:10px;color:#234667;font-size:13px;font-weight:700;width:100%}
+.acro-save-warning{border:1px solid #eed39b;background:#fff8e6;border-radius:12px;padding:15px;color:#725014;font-size:13px}
+.acro-backup-date{color:#60738d;font-size:12px}
+#acro-backup-result{min-height:1.5em;color:#185c35;font-weight:700}
+#acro-backup-result.acro-backup-error{color:#b22525}
+@media(max-width:720px){.acro-save-cards{grid-template-columns:1fr}.acro-end-actions{justify-content:stretch}.acro-end-actions .btn{flex:1;min-width:145px}.acro-save-banner h2{font-size:19px}}
