@@ -27,6 +27,7 @@ repertoire=function(){
  pairs(id,f)+
  (a.reviewStatus==="rework"?'<p class="cr-feedback-text">↻ Le professeur demande un nouvel essai. '+escapeHtml(a.feedback||"")+'</p>':a.feedback?'<p class="cr-feedback-text">'+escapeHtml(a.feedback)+'</p>':'')+
  '<div class="cr-annotation-preview" data-cr-annotation="'+escapeHtml(id)+'"></div>'+
+ '<div class="cr-direct-validation"><button type="button" class="btn cr-quick-approve" data-cr-quick="approve" data-id="'+escapeHtml(id)+'">✓ Valider</button><button type="button" class="btn secondary cr-quick-rework" data-cr-quick="rework" data-id="'+escapeHtml(id)+'">↻ À retravailler</button><button type="button" class="btn secondary" data-cr-review="'+escapeHtml(id)+'">✎ Annoter</button></div>'+
  '<div class="cr-repertoire-actions"><button class="btn sm secondary" data-attempt="'+escapeHtml(id)+'">Refaire la photo</button><button class="btn sm secondary" data-edit-roles="'+escapeHtml(id)+'">Rôles</button>'+
  (state.approved[id]?'<button class="btn sm" data-add="'+escapeHtml(id)+'">+ Enchaînement</button>':'')+
  '<button class="btn sm danger" data-delete-photo="'+escapeHtml(id)+'">Supprimer la photo</button></div>'+
@@ -74,13 +75,13 @@ function teacherPanel(){
  '</article>').join("");
  const old=previousTeacherPanel();
  const tools=old.includes('<div class="section"><h2>Ajouter une figure')?old.slice(old.indexOf('<div class="section"><h2>Ajouter une figure')):"";
- return '<div class="spread section cr-teacher-toolbar"><div><h2>Validation rapide</h2><p class="muted">Une photo = une décision. Le mode professeur reste ouvert pendant la correction.</p></div><button class="btn secondary" id="teacherLock">Terminer et verrouiller</button></div>'+
+ return '<div class="spread section cr-teacher-toolbar"><div><h2>Validation rapide</h2><p class="muted">Sur l’iPad du groupe : regardez la photo, puis validez ou demandez un nouvel essai. Aucun code.</p></div></div>'+
  '<div class="cr-teacher-stats"><span>⏳ '+pending+' à vérifier</span><span>✓ '+approved+' validée(s)</span><span>↻ '+rework+' à corriger</span></div>'+
  (cards?'<div class="cr-teacher-list">'+cards+'</div>':'<div class="empty">Aucun essai à examiner.</div>')+
  '<details class="cr-teacher-extras"><summary>Outils avancés du professeur</summary>'+tools+'</details>';
 }
 const previousTeacherPanel=profView;
-profView=function(){return teacherUnlocked?teacherPanel():teacherEntry();};
+profView=function(){return teacherPanel();};
 const prevUnlock=unlock;
 unlock=async function(){
  const input=document.getElementById("teacherPin")?.value||"";
@@ -107,7 +108,6 @@ function canvasPreview(){
  });
 }
 async function openReview(id){
- if(!teacherUnlocked){toast("Déverrouillage professeur requis");return}
  const f=byId(id);if(!f||!state.attempts[id])return;
  activeId=id;strokes=[];currentStroke=null;rawImage=null;
  openModal('<div class="cr-review-modal"><div class="cr-review-header"><h2>Corriger : '+escapeHtml(f.name)+'</h2><span>Stylet ou doigt</span></div>'+
@@ -161,7 +161,6 @@ document.addEventListener("click",e=>{
  if(!b)return;
  e.preventDefault();
  e.stopImmediatePropagation();
- if(!teacherUnlocked){toast("Déverrouillez le mode professeur");return}
  const id=b.dataset.id,status=b.dataset.crQuick;
  if(!state.attempts[id]||!fig(id))return toast("Réalisation introuvable");
  const a=state.attempts[id];
@@ -181,7 +180,7 @@ document.addEventListener("click",e=>{
  if(button.dataset.crReview){e.preventDefault();openReview(button.dataset.crReview)}
 },true);
 const previousNavigate=navigate;
-navigate=function(target){if(tab==="prof"&&target!=="prof")teacherUnlocked=false;previousNavigate(target);};
+navigate=function(target){previousNavigate(target);};
 const previousRender=render;
 render=function(){
  previousRender();
