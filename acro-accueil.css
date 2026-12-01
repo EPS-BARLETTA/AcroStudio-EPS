@@ -1,0 +1,63 @@
+/* V3 Mission AcroStudio : visuel sportif / lisibilité collège */
+:root{--mission-navy:#092c60;--mission-cyan:#14c8ef;--mission-coral:#ff6065}
+.mission-home{display:grid;gap:22px;padding-bottom:24px}
+.mission-lead{position:relative;min-height:320px;display:grid;grid-template-columns:1fr 1.05fr;overflow:hidden;border-radius:22px;background:#082c61;box-shadow:0 12px 30px #102f5620;color:white}
+.mission-lead:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#052654 0%,#052654 43%,#062c5fd0 60%,#05265400 82%);z-index:1;pointer-events:none}
+.mission-lead-copy{padding:32px 22px 34px 35px;position:relative;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.mission-overline{font-size:12px;letter-spacing:2px;color:#7ce6fa;font-weight:850}
+.mission-pulse{width:8px;height:8px;background:#ff636e;display:inline-block;border-radius:50%;box-shadow:0 0 0 4px #ff636e30}
+.mission-lead h2{color:#fff;font-size:clamp(35px,4vw,55px);letter-spacing:-1.6px;line-height:1.04;margin:15px 0 12px}
+.mission-lead h2 em{color:#18d4fa;font-style:normal}
+.mission-lead p{color:#e2f1ff;font-size:16px;margin:0 0 22px;max-width:380px}
+.mission-main-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mission-primary,.mission-minor{font-weight:850;font-size:14px;cursor:pointer;border-radius:12px;min-height:48px;padding:12px 16px}
+.mission-primary{background:#ff636b;color:#fff;border:0;box-shadow:0 6px 12px #fb48534d}
+.mission-primary span{margin-left:7px}.mission-minor{background:#ffffff20;border:1px solid #ffffff70;color:white}
+.mission-lead-copy>small{font-size:12px;color:#d4e5f7;margin-top:12px}
+.mission-lead-art{background-image:url("./acro-mission-placeholder");background-position:center;background-size:cover;position:absolute;right:0;top:0;bottom:0;width:66%;opacity:1}
+.mission-lead-art:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#082c61 0%,transparent 42%)}
+.mission-art-figure,.mission-art-line,.mission-art-foot,.mission-orbit{display:none!important}
+.mission-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mission-title-row h2{font-size:22px;margin:0;letter-spacing:-.4px}
+.mission-title-row span{color:#526b85;font-size:13px;font-weight:750}
+.mission-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.mission-step{border:1px solid #dfe7f3;background:#fff;border-radius:17px;padding:18px;text-align:left;min-height:175px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;cursor:pointer;position:relative;box-shadow:0 4px 14px #153d6310;color:#183456;transition:transform .15s,box-shadow .15s}
+.mission-step:hover{transform:translateY(-3px);box-shadow:0 7px 22px #153d6320}
+.mission-step-no{font-size:12px;font-weight:850;color:#7789a1}
+.mission-step-icon{border-radius:11px;width:42px;height:42px;display:grid;place-items:center;font-size:27px;font-weight:800}
+.mission-blue{background:#e5efff;color:#2865e2}.mission-coral{background:#fff0eb;color:#ef6c43}.mission-green{background:#e1f9f2;color:#138c63}
+.mission-step strong{font-size:19px;line-height:1.2}.mission-step small{font-size:13px;color:#61758d}
+.mission-step-arrow{position:absolute;right:17px;top:18px;background:#e8f1ff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;color:#235aa5;font-weight:900}
+.mission-bottom{display:grid;grid-template-columns:1.4fr 1fr;gap:13px}
+.mission-progress,.mission-session{border-radius:16px;border:1px solid #e0e8f2;background:#fff;padding:19px}
+.mission-progress-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mission-progress-head h3,.mission-session h3{margin:0;font-size:17px}
+.mission-text-link{border:0;background:none;color:#2563eb;font-weight:750;cursor:pointer}
+.mission-metrics{display:flex;gap:25px;margin:16px 0}
+.mission-metrics span{display:flex;flex-direction:column}
+.mission-metrics b{font-size:32px;line-height:1.1;color:#0f3a72}
+.mission-metrics small{font-size:12px;color:#74869b}
+.mission-pending,.mission-ready{margin:0;font-size:12px;color:#5a728c}
+.mission-session{background:#f3f8ff}.mission-session-mark{font-size:28px;color:#1971d4}
+.mission-session p{color:#637b96;font-size:13px}
+.mission-session-button{background:#1b68df;color:white;border:0;border-radius:10px;padding:10px 15px;font-weight:800;cursor:pointer}
+#view>.acro-end-actions{display:none!important}
+#acro-splash{background:#061a3a!important;padding:0!important}
+#acro-splash .splash-panel{position:relative;width:min(100%,1500px);height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#acro-splash .splash-poster{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:0;box-shadow:none}
+#acro-splash .splash-panel:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#061938ef 0%,#062451cc 28%,transparent 72%),linear-gradient(0deg,#061735d9 0%,transparent 40%);pointer-events:none;z-index:1}
+.mission-splash-overlay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(25px,4vw,60px);pointer-events:none}
+.mission-splash-brand{display:flex;align-items:center;gap:14px;color:#fff;font-size:clamp(24px,3vw,39px);font-weight:900;letter-spacing:-1px}
+.mission-splash-brand .accent{color:#0ad6fe}.mission-splash-brand small{background:#ff5e65;font-size:.44em;padding:3px 7px;border-radius:6px;vertical-align:middle}
+.mission-vauban{position:relative;display:inline-block;width:42px;height:42px;border-radius:50%;background:linear-gradient(90deg,#443d3c 0 47%,#fff 47% 53%,#a7958b 53% 100%);flex:none}
+.mission-vauban:after{content:"";position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:50%;background:white}
+.mission-splash-copy{color:white;max-width:600px;margin-bottom:100px}
+.mission-tag{display:inline-block;background:#ff626a;color:#fff;font-size:12px;letter-spacing:1.8px;font-weight:850;border-radius:7px;padding:8px 13px}
+.mission-splash-copy h1{font-size:clamp(42px,6.6vw,92px);line-height:.98;letter-spacing:-2.5px;margin:16px 0 13px}
+.mission-splash-copy p{font-size:clamp(12px,1.3vw,17px);font-weight:800;letter-spacing:1.5px;color:#e4f3ff}
+.mission-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:25px}
+.mission-chips span{border:1px solid #ffffff88;border-radius:25px;padding:7px 13px;font-size:11px;font-weight:850;color:white}
+#acro-splash .splash-enter{position:absolute;z-index:4;bottom:clamp(48px,7vh,90px);left:clamp(25px,4vw,60px);margin:0;background:#ff626a;color:white;font-size:16px}
+#acro-splash .splash-note{position:absolute;z-index:4;bottom:17px;left:clamp(25px,4vw,60px);color:#e2edfb;font-size:11px;max-width:70%;text-align:left}
+@media(max-width:850px){.mission-lead{grid-template-columns:1fr;min-height:300px}.mission-lead-art{width:72%}.mission-lead-copy{padding:26px 23px}.mission-lead:before{background:linear-gradient(90deg,#062a5c 0%,#062a5ce8 34%,#062a5c00 90%)}.mission-bottom{grid-template-columns:1fr}}
+@media(max-width:590px){.mission-lead{min-height:350px}.mission-lead-art{width:100%;opacity:.55}.mission-lead-copy{padding:25px 20px}.mission-lead h2{font-size:40px}.mission-steps{grid-template-columns:1fr}.mission-step{min-height:114px;padding:13px 15px 13px 68px;gap:3px;justify-content:center}.mission-step-no{position:absolute;left:16px;top:12px}.mission-step-icon{position:absolute;left:14px;top:38px;width:42px;height:42px}.mission-step strong{font-size:18px}.mission-title-row{align-items:flex-start;flex-direction:column}.mission-bottom{grid-template-columns:1fr}.mission-splash-overlay{padding:21px}.mission-splash-copy{margin-bottom:120px}.mission-splash-copy h1{font-size:48px}.mission-chips span{font-size:10px;padding:5px 9px}#acro-splash .splash-enter{left:21px;right:21px;bottom:55px;width:calc(100% - 42px)}#acro-splash .splash-note{left:21px;bottom:19px;max-width:calc(100% - 42px)}}
