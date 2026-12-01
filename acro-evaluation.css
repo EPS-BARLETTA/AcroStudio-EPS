@@ -32,3 +32,17 @@
 @media(max-width:650px){.cr-pairs,.cr-review-compare{grid-template-columns:1fr}.cr-comparison-media{height:190px}.cr-review-reference .cr-comparison-media{height:190px}.cr-repertoire-card{padding:12px}.cr-review-actions .btn{flex:1}}
 
 #cr-review-canvas{max-height:none;object-fit:fill}
+
+/* Mode enseignant simplifié */
+.cr-teacher-toolbar{align-items:center;margin-bottom:12px}
+.cr-teacher-toolbar h2{margin:0 0 3px;font-size:23px}
+.cr-teacher-toolbar p{margin:0}
+.cr-teacher-stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.cr-teacher-stats span{background:#edf4fc;border-radius:20px;padding:8px 13px;font-size:13px;font-weight:800;color:#315779}
+.cr-quick-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start!important}
+.cr-quick-actions .btn{min-height:44px;font-size:15px!important;font-weight:800!important}
+.cr-quick-approve{background:#16803c!important;color:white!important}
+.cr-quick-rework{border-color:#f6bf8c!important;background:#fff0df!important;color:#91501e!important}
+.cr-teacher-extras{margin:18px 0;background:#f8fafc;border:1px solid #e0e7f1;border-radius:12px;padding:14px}
+.cr-teacher-extras>summary{cursor:pointer;font-weight:750;color:#506884}
+@media(max-width:620px){.cr-quick-actions .btn{flex:1;min-width:120px}.cr-teacher-toolbar{flex-wrap:wrap}}
