@@ -46,3 +46,8 @@
 .cr-teacher-extras{margin:18px 0;background:#f8fafc;border:1px solid #e0e7f1;border-radius:12px;padding:14px}
 .cr-teacher-extras>summary{cursor:pointer;font-weight:750;color:#506884}
 @media(max-width:620px){.cr-quick-actions .btn{flex:1;min-width:120px}.cr-teacher-toolbar{flex-wrap:wrap}}
+
+/* Validation directe sur l'iPad du groupe, sans code */
+.cr-direct-validation{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:11px;border:1px solid #d5e5f1;border-radius:12px;background:#f4f9ff}
+.cr-direct-validation .btn{min-height:44px;font-size:14px!important;font-weight:800!important}
+@media(max-width:620px){.cr-direct-validation .btn{flex:1;min-width:120px}}
