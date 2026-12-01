@@ -17,3 +17,10 @@
 @media(max-width:720px){.ac-cover{grid-template-columns:1fr;padding:14px}.ac-cover img{max-height:300px}.fiche-steps{grid-template-columns:1fr}.fiche-step{display:grid;grid-template-columns:150px 1fr;gap:8px}.fiche-lines{margin-top:0}.fiche-visual{height:210px}.fiche-actions .btn{width:100%}}
 @media(max-width:380px){.fiche-step{grid-template-columns:1fr}}
 .ac-cover-photo{position:relative;overflow:hidden;border-radius:12px}.ac-cover-photo img{width:100%;display:block}.ac-cover-head{position:absolute;inset:0 0 auto;background:linear-gradient(180deg,#ffffff 78%,#ffffffdd 92%,#ffffff00);padding:10px 12px 18px;display:flex;align-items:center;gap:12px;justify-content:center;min-height:77px}.ac-cover-head strong{font-size:clamp(20px,3vw,30px);letter-spacing:-1px;color:#073f70}.ac-cover-head em{font-size:.6em;color:#e23f32;font-style:normal}.ac-vauban-symbol{position:relative;width:35px;height:35px;display:inline-block;flex:none;border-radius:50%;background:linear-gradient(90deg,#4a4142 0 48%,#fff 48% 52%,#a7958b 52% 100%)}.ac-vauban-symbol:before{content:"";position:absolute;background:white;width:14px;height:14px;border-radius:50%;top:10.5px;left:10.5px}
+
+/* Correction affichage complet des figures dans la fenêtre Consulter (Safari iPad/iPhone) */
+.fiche-v2{min-width:0}
+.fiche-visual{display:flex!important;align-items:center;justify-content:center;min-width:0;min-height:0;height:clamp(245px,39vh,370px);padding:12px;overflow:hidden}
+.fiche-visual>img{display:block!important;position:static!important;flex:0 1 auto!important;object-fit:contain!important;object-position:center center!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important;min-width:0;min-height:0;margin:auto!important}
+.fiche-visual>svg{width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important}
+@media(max-width:720px){.fiche-visual{height:clamp(220px,32vh,300px);padding:10px}}
