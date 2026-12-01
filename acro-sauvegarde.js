@@ -119,5 +119,6 @@ document.addEventListener("click",e=>{
  if(btn.id==="acro-restart-session"){e.preventDefault();navigate("sauvegarde");document.getElementById("acro-restore-complete")?.click()}
  if(btn.id==="acro-select-restore"){e.preventDefault();document.getElementById("acro-restore-complete")?.click()}
 });
+exportBackup=function(){downloadSession(null)};
 document.addEventListener("change",e=>{if(e.target.id!=="acro-restore-complete")return;const file=e.target.files?.[0];e.target.value="";restore(file)});
 })();
