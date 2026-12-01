@@ -1,0 +1,32 @@
+
+/* AcroStudio : modèle / réalisation, annotation au doigt et au Pencil */
+.cr-filters{display:flex;flex-wrap:wrap;gap:8px;margin:17px 0 24px}
+.cr-filter{border:1px solid #cdd9e9;border-radius:12px;background:white;padding:10px 13px;color:#29476a;font-weight:700}
+.cr-filter b{font-size:12px;padding:2px 6px;border-radius:7px;background:#e8eef6}
+.cr-filter.selected{background:#173f70;color:white}
+.cr-filter.selected b{background:#ffffff33}
+.cr-group{margin:18px 0 28px}.cr-group-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:15px}.cr-group-heading h2{margin:0}.cr-group-heading span{color:#6e8097;font-size:13px}
+.cr-repertoire-card{margin-bottom:14px;padding:17px}
+.cr-repertoire-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cr-repertoire-heading h3{margin:0}.cr-review-state{font-size:12px;border-radius:20px;padding:4px 9px;font-weight:750}.cr-review-state.approved{background:#e2f6e8;color:#146a38}.cr-review-state.pending{background:#fff5da;color:#825d02}.cr-review-state.rework{background:#fce5e4;color:#ad2828}
+.cr-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.cr-pair{background:#f7f9fc;border:1px solid #dfe7ef;border-radius:12px;padding:10px;min-width:0}
+.cr-pair>strong{display:block;color:#244363;font-size:12px;margin:0 0 8px;letter-spacing:.3px}
+.cr-comparison-media{height:clamp(170px,26vw,280px);background:white;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:9px}
+.cr-comparison-media img,.cr-comparison-media svg{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;display:block}
+.cr-repertoire-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cr-feedback-text{border-left:3px solid #e57a32;padding:7px 10px;background:#fff9f1;font-size:13px}
+.cr-annotation-preview{display:grid;gap:4px;max-width:400px}.cr-annotation-preview:not(:has(img)){display:none}
+.cr-annotation-img{width:100%;max-height:280px;object-fit:contain;border:1px solid #dfebf6;border-radius:10px}.cr-annotation-preview>span{font-size:12px;color:#506986}
+.cr-empty{padding:24px;color:#6b7f96;background:#f8fafc;border:1px dashed #cbd6e5;border-radius:12px}
+.cr-choice-section{margin:15px 0}.cr-choice-item{display:flex;align-items:center;gap:10px;border-bottom:1px solid #dfe7ef;padding:8px 0}.cr-choice-thumb{width:100px;height:80px;flex:none}.cr-choice-thumb img{width:100%;height:100%;object-fit:contain}.cr-choice-name{flex:1}
+.cr-teacher-list{display:grid;gap:16px}.cr-teacher-head{display:flex;align-items:center;gap:15px;justify-content:space-between;margin-bottom:12px}.cr-teacher-head h3{margin:0}.cr-teacher-bottom{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.cr-review-modal{display:grid;gap:12px}.cr-review-header{display:flex;justify-content:space-between;align-items:center}.cr-review-header h2{margin:0}
+.cr-review-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cr-review-reference,.cr-review-actual{display:grid;gap:8px;min-width:0}
+.cr-review-reference>strong,.cr-review-actual>strong{font-size:12px;color:#244262}
+.cr-review-reference .cr-comparison-media{height:260px}
+#cr-review-canvas{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;background:#fff;border:1px solid #d9e3ed;border-radius:10px;touch-action:none;align-self:start}
+.cr-review-controls,.cr-review-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cr-review-actions{justify-content:flex-end}
+@media(max-width:650px){.cr-pairs,.cr-review-compare{grid-template-columns:1fr}.cr-comparison-media{height:190px}.cr-review-reference .cr-comparison-media{height:190px}.cr-repertoire-card{padding:12px}.cr-review-actions .btn{flex:1}}
