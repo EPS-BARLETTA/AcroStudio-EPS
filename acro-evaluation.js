@@ -1,0 +1,168 @@
+/* AcroStudio EPS - comparaison modèle / réalisation, annotation locale et contrôle enseignant.
+   Les photos sont déjà anonymisées par le groupe. Aucune photo n'est transmise à un serveur. */
+(function(){
+"use strict";
+const TYPES=[2,3,4,5],TYPES_NAME={2:"Duos",3:"Trios",4:"Quatuors",5:"Quintettes"};
+const byId=id=>fig(id);
+const assessments=()=>Object.entries(state.attempts).map(([id,a])=>({id,a,f:fig(id)})).filter(e=>e.f);
+let directoryFilter="all";
+function modelPhoto(f){return '<div class="cr-comparison-media">'+art(f)+'</div>'}
+function actualPhoto(id,review=false){return '<div class="cr-comparison-media"><img data-media="'+(review?'review-':'photo-')+escapeHtml(id)+'" alt="Photo anonymisée du groupe"></div>'}
+function categoryCount(n){return assessments().filter(e=>e.f.n===n).length}
+function reviewState(id){
+ if(state.approved[id])return '<span class="cr-review-state approved">✓ Validée</span>';
+ if(state.attempts[id]?.reviewStatus==="rework")return '<span class="cr-review-state rework">↻ À retravailler</span>';
+ return '<span class="cr-review-state pending">⏳ À valider</span>';
+}
+function pairs(id,f){
+ return '<div class="cr-pairs"><div class="cr-pair"><strong>MODÈLE À RÉALISER</strong>'+modelPhoto(f)+'</div><div class="cr-pair"><strong>NOTRE RÉALISATION</strong>'+actualPhoto(id)+'</div></div>';
+}
+repertoire=function(){
+ const entries=assessments();
+ const filters='<div class="cr-filters"><button class="cr-filter '+(directoryFilter==="all"?'selected':'')+'" data-cr-filter="all">Toutes <b>'+entries.length+'</b></button>'+TYPES.map(n=>'<button class="cr-filter '+(directoryFilter===String(n)?'selected':'')+'" data-cr-filter="'+n+'">'+TYPES_NAME[n]+' <b>'+categoryCount(n)+'</b></button>').join("")+'</div>';
+ const groups=(directoryFilter==="all"?TYPES:[Number(directoryFilter)]).map(n=>{
+ const thisGroup=entries.filter(e=>e.f.n===n);
+ const cards=thisGroup.map(({id,a,f})=>'<article class="card cr-repertoire-card">'+
+ '<div class="cr-repertoire-heading"><h3>'+escapeHtml(f.name)+'</h3>'+badge(f)+reviewState(id)+'</div>'+
+ pairs(id,f)+
+ (a.reviewStatus==="rework"?'<p class="cr-feedback-text">↻ Le professeur demande un nouvel essai. '+escapeHtml(a.feedback||"")+'</p>':a.feedback?'<p class="cr-feedback-text">'+escapeHtml(a.feedback)+'</p>':'')+
+ '<div class="cr-annotation-preview" data-cr-annotation="'+escapeHtml(id)+'"></div>'+
+ '<div class="cr-repertoire-actions"><button class="btn sm secondary" data-attempt="'+escapeHtml(id)+'">Refaire la photo</button><button class="btn sm secondary" data-edit-roles="'+escapeHtml(id)+'">Rôles</button>'+
+ (state.approved[id]?'<button class="btn sm" data-add="'+escapeHtml(id)+'">+ Enchaînement</button>':'')+
+ '<button class="btn sm danger" data-delete-photo="'+escapeHtml(id)+'">Supprimer la photo</button></div>'+
+ '</article>').join("");
+ return '<section class="cr-group"><div class="cr-group-heading"><h2>'+TYPES_NAME[n]+'</h2><span>'+thisGroup.length+' réalisation(s)</span></div>'+(cards||'<div class="cr-empty">Aucune photo enregistrée. Choisissez une figure dans la bibliothèque et photographiez votre essai.</div>')+'</section>';
+ }).join("");
+ return '<div class="spread section"><h2>Répertoire de '+escapeHtml(state.group)+'</h2><button class="btn secondary sm" id="exportBackup">Sauvegarder le projet</button></div><p class="muted">Comparez chaque réalisation au modèle. Seules les photos validées par le professeur peuvent être ajoutées à l’enchaînement.</p>'+filters+groups;
+};
+chooseApproved=function(){
+ const entries=assessments().filter(e=>state.approved[e.id]);
+ const content=TYPES.map(n=>{
+  const items=entries.filter(e=>e.f.n===n);if(!items.length)return "";
+  return '<section class="cr-choice-section"><h3>'+TYPES_NAME[n]+'</h3>'+
+  items.map(e=>'<div class="cr-choice-item"><div class="cr-choice-thumb"><img data-media="photo-'+escapeHtml(e.id)+'" alt="Photo du groupe"></div><div class="cr-choice-name"><strong>'+escapeHtml(e.f.name)+'</strong><br>'+badge(e.f)+'</div><button class="btn sm" data-pick="'+escapeHtml(e.id)+'">Ajouter</button></div>').join("")+'</section>';
+ }).join("");
+ openModal('<h2>Choisir une réalisation validée</h2><p class="muted">Votre répertoire : duos, trios, quatuors et quintettes.</p>'+(content||'<div class="notice warn">Aucune pyramide encore validée.</div>'));
+ hydrateImages();
+};
+function teacherEntry(){
+ const configured=!!state.teacherHash;
+ const setupFlag=new URLSearchParams(location.search).has("configuration-prof");
+ if(!configured&&!setupFlag){
+  return '<div class="card" style="max-width:560px"><h2>Configuration du mode professeur nécessaire</h2><p>Le code ne peut plus être créé simplement depuis cet onglet élève. L’enseignant doit configurer le verrou local sur cet iPad, avant la séance.</p><p class="notice warn">Attention : cette protection locale ne remplace pas un véritable compte enseignant sécurisé.</p></div>';
+ }
+ return '<div class="card" style="max-width:550px"><h2>'+(configured?'Déverrouiller le mode professeur':'Configuration initiale du mode professeur')+'</h2>'+
+ '<p class="muted">'+(configured?'Code défini sur cet appareil. Le mode se reverrouille après validation ou refus.':'Vous êtes sur la page de configuration locale du professeur : choisissez un code de 6 chiffres minimum, hors de la présence des élèves.')+'</p>'+
+ '<label class="field"><span>'+(configured?'Code enseignant':'Créer le code local')+'</span><input id="teacherPin" type="password" inputmode="numeric" autocomplete="off"></label>'+
+ '<button class="btn" id="teacherUnlock">'+(configured?'Déverrouiller':'Créer le code et ouvrir')+'</button>'+
+ '<p class="muted" style="font-size:12px">Ce code empêche les manipulations accidentelles, mais les données locales restent techniquement modifiables depuis l’appareil.</p></div>';
+}
+function teacherPanel(){
+ const items=assessments();
+ const cards=items.map(e=>'<article class="card cr-teacher-card">'+
+ '<div class="cr-teacher-head"><div><h3>'+escapeHtml(e.f.name)+'</h3><span class="muted">'+TYPES_NAME[e.f.n]+' · '+escapeHtml(state.group)+'</span></div>'+reviewState(e.id)+'</div>'+
+ pairs(e.id,e.f)+
+ '<div class="cr-teacher-bottom"><button class="btn" data-cr-review="'+escapeHtml(e.id)+'">Corriger / valider la photo</button><span class="muted">'+(e.a.feedback?escapeHtml(e.a.feedback):"Aucune annotation")+'</span></div></article>').join("");
+ const old=previousTeacherPanel();
+ const tools=old.includes('<div class="section"><h2>Ajouter une figure')?old.slice(old.indexOf('<div class="section"><h2>Ajouter une figure')):"";
+ return '<div class="spread section"><h2>Relecture des réalisations · '+items.length+'</h2><button class="btn secondary sm" id="teacherLock">Verrouiller</button></div>'+
+ '<p class="muted">Chaque fiche présente le modèle et la photo anonymisée du groupe. Entourez les écarts, puis validez ou demandez un nouvel essai.</p>'+
+ (cards?'<div class="cr-teacher-list">'+cards+'</div>':'<div class="empty">Aucun essai à examiner.</div>')+tools;
+}
+const previousTeacherPanel=profView;
+profView=function(){return teacherUnlocked?teacherPanel():teacherEntry();};
+const prevUnlock=unlock;
+unlock=async function(){
+ const input=document.getElementById("teacherPin")?.value||"";
+ if(!state.teacherHash&&!new URLSearchParams(location.search).has("configuration-prof"))return toast("Configuration enseignant nécessaire");
+ if(!state.teacherHash&&!/^\d{6,}$/.test(input))return toast("Choisissez au minimum 6 chiffres");
+ await prevUnlock();
+};
+function lockAfterDecision(){
+ teacherUnlocked=false;navigate("repertoire");
+}
+let activeId=null;
+let rawImage=null,strokes=[],currentStroke=null;
+function canvasPreview(){
+ const canvas=document.getElementById("cr-review-canvas");
+ if(!canvas||!rawImage)return;
+ const ctx=canvas.getContext("2d");canvas.width=rawImage.width;canvas.height=rawImage.height;
+ ctx.drawImage(rawImage,0,0);
+ ctx.lineWidth=Math.max(5,canvas.width/150);ctx.strokeStyle="#ed2424";ctx.lineCap="round";ctx.lineJoin="round";
+ strokes.forEach(points=>{
+   if(points.length<2)return;
+   ctx.beginPath();ctx.moveTo(points[0][0]*canvas.width,points[0][1]*canvas.height);
+   points.slice(1).forEach(p=>ctx.lineTo(p[0]*canvas.width,p[1]*canvas.height));
+   ctx.stroke();
+ });
+}
+async function openReview(id){
+ if(!teacherUnlocked){toast("Déverrouillage professeur requis");return}
+ const f=byId(id);if(!f||!state.attempts[id])return;
+ activeId=id;strokes=[];currentStroke=null;rawImage=null;
+ openModal('<div class="cr-review-modal"><div class="cr-review-header"><h2>Corriger : '+escapeHtml(f.name)+'</h2><span>Stylet ou doigt</span></div>'+
+ '<div class="cr-review-compare"><div class="cr-review-reference"><strong>MODÈLE</strong>'+modelPhoto(f)+'</div>'+
+ '<div class="cr-review-actual"><strong>PHOTO ANONYMISÉE</strong><canvas id="cr-review-canvas" aria-label="Photographie annotable"></canvas></div></div>'+
+ '<p class="muted">Dessinez directement sur la photo pour entourer les défauts. La version d’origine est conservée.</p>'+
+ '<div class="cr-review-controls"><button class="btn secondary sm" id="cr-undo">↶ Annuler un tracé</button><button class="btn secondary sm" id="cr-clear">Effacer les tracés</button></div>'+
+ '<label class="field"><span>Retour du professeur (facultatif)</span><textarea rows="2" id="cr-feedback" placeholder="Ex. Bassin trop bas ; bras à tendre...">'+escapeHtml(state.attempts[id].feedback||"")+'</textarea></label>'+
+ '<div class="cr-review-actions"><button class="btn secondary" id="cr-save-feedback">Enregistrer la correction</button><button class="btn danger" id="cr-rework">À retravailler</button><button class="btn" id="cr-approve">Valider la pyramide</button></div></div>');
+ hydrateImages();
+ const photo=await dbGet("photo-"+id);
+ if(!photo){toast("Photo introuvable sur cet iPad");return}
+ const img=new Image();
+ img.onload=()=>{
+  rawImage=img;
+  const canvas=document.getElementById("cr-review-canvas");if(!canvas)return;
+  const width=Math.min(1200,img.naturalWidth),scale=width/img.naturalWidth;
+  const off=document.createElement("canvas");off.width=Math.round(width);off.height=Math.round(img.naturalHeight*scale);
+  off.getContext("2d").drawImage(img,0,0,off.width,off.height);
+  rawImage=off;canvasPreview();
+  canvas.style.touchAction="none";
+  const point=e=>{const b=canvas.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-b.left)/b.width)),Math.max(0,Math.min(1,(e.clientY-b.top)/b.height))]};
+  canvas.onpointerdown=e=>{e.preventDefault();currentStroke=[point(e)];canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(!currentStroke)return;currentStroke.push(point(e));canvasPreview();const ctx=canvas.getContext("2d");ctx.strokeStyle="#ed2424";ctx.lineWidth=Math.max(5,canvas.width/150);ctx.beginPath();const arr=currentStroke;ctx.moveTo(arr[0][0]*canvas.width,arr[0][1]*canvas.height);arr.slice(1).forEach(p=>ctx.lineTo(p[0]*canvas.width,p[1]*canvas.height));ctx.stroke()};
+  canvas.onpointerup=e=>{if(!currentStroke)return;currentStroke.push(point(e));strokes.push(currentStroke);currentStroke=null;canvasPreview()};
+  canvas.onpointercancel=()=>{currentStroke=null;canvasPreview()};
+ };
+ img.src=photo;
+ document.getElementById("cr-undo").onclick=()=>{strokes.pop();canvasPreview()};
+ document.getElementById("cr-clear").onclick=()=>{strokes=[];canvasPreview()};
+ async function saveCorrection(status){
+  if(!rawImage||!activeId)return toast("La photo n'est pas encore chargée");
+  canvasPreview();
+  const canvas=document.getElementById("cr-review-canvas");
+  const data=canvas.toDataURL("image/jpeg",.88);
+  await dbSet("review-"+id,data);
+  const a=state.attempts[id];a.feedback=document.getElementById("cr-feedback").value.trim().slice(0,800);
+  a.reviewDate=new Date().toISOString();
+  if(status==="approved"){state.approved[id]=true;a.reviewStatus="approved"}
+  if(status==="rework"){delete state.approved[id];a.reviewStatus="rework";state.sequence=state.sequence.filter(s=>s.id!==id)}
+  save();closeModal();
+  if(status){lockAfterDecision();toast(status==="approved"?"Photo corrigée et figure validée":"Correction enregistrée · nouvel essai demandé")}
+  else{render();toast("Annotation enregistrée")}
+ }
+ document.getElementById("cr-save-feedback").onclick=()=>saveCorrection();
+ document.getElementById("cr-rework").onclick=()=>saveCorrection("rework");
+ document.getElementById("cr-approve").onclick=()=>saveCorrection("approved");
+}
+document.addEventListener("click",e=>{
+ const button=e.target.closest('button');
+ if(!button)return;
+ if(button.dataset.crFilter){directoryFilter=button.dataset.crFilter;render()}
+ if(button.dataset.crReview){e.preventDefault();openReview(button.dataset.crReview)}
+},true);
+const previousRender=render;
+render=function(){
+ previousRender();
+ const ref=document.getElementById("view");
+ if(!ref)return;
+ if(tab==="repertoire"){
+  assessments().forEach(({id})=>{
+   const panel=ref.querySelector('[data-cr-annotation="'+CSS.escape(id)+'"]');
+   if(!panel)return;
+   dbGet("review-"+id).then(img=>{if(img&&panel.isConnected)panel.innerHTML='<img class="cr-annotation-img" src="'+img+'" alt="Photographie avec les remarques encerclées par le professeur"><span>Correction du professeur</span>'}).catch(()=>{});
+  });
+ }
+};
+})();
