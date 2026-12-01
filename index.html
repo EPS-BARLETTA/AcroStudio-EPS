@@ -87,7 +87,7 @@
 <script src="figures-extra-3.js?v=3.3"></script>
 <script src="figures-extra-4.js?v=3.3"></script>
 <script src="figures-extra-5.js?v=3.3"></script>
-<script src="figures-acrostudio.js?v=1"></script>
+<script src="figures-acrostudio.js?v=2"></script>
 <script>
 "use strict";
 const KEY="acrostudio_v1_state",LEVELS=["A","B","C","D"],ROLE_COLORS={P:"#2563eb",V:"#f97316",A:"#16a34a",S:"#9333ea"};
@@ -253,7 +253,7 @@ document.addEventListener("change",async e=>{const t=e.target;if(t.id==="crewCou
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>navigate(b.dataset.tab));
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 render();
-</script><script src="correctifs.js"></script><script src="acro-couverture.js?v=22"></script><script src="acro-fiches.js?v=24"></script><script src="acro-roles.js?v=2.4"></script><script src="acro-evaluation.js?v=2.9"></script><script src="acro-composition.js?v=2.8"></script><script src="acro-sauvegarde.js?v=2.7"></script><script src="acro-hero-art.js?v=3.0"></script><script src="acro-accueil.js?v=3.0"></script><script>
+</script><script src="correctifs.js"></script><script src="acro-couverture.js?v=22"></script><script src="acro-fiches.js?v=25"></script><script src="acro-roles.js?v=2.4"></script><script src="acro-evaluation.js?v=2.9"></script><script src="acro-composition.js?v=2.8"></script><script src="acro-sauvegarde.js?v=2.7"></script><script src="acro-hero-art.js?v=3.0"></script><script src="acro-accueil.js?v=3.0"></script><script>
 navigate("accueil");
 (function(){
  const cover=document.getElementById("acro-splash-image");
