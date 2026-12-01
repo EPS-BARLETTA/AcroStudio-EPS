@@ -3,11 +3,23 @@
    filtres en boutons et statut de chaque pyramide. Ne modifie pas les données. */
 (function(){
 "use strict";
+const SVG={
+ groupe:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.4.1 4.3 1.7 4.9 4.8"/></svg>',
+ catalogue:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><circle cx="17" cy="17" r="3"/><path d="M19.2 19.2l2 2"/></svg>',
+ repertoire:'<svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>',
+ composition:'<svg viewBox="0 0 24 24"><path d="M4 18h16"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="18" cy="12" r="2"/><path d="M7.8 11.2l2.4-1.4M13.8 9.8l2.4 1.4"/></svg>',
+ accueil:'<svg viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19h11V9.5"/></svg>',
+ sauvegarde:'<svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>',
+ lexique:'<svg viewBox="0 0 24 24"><path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9M9 8.5h5"/></svg>',
+ prof:'<svg viewBox="0 0 24 24"><path d="M12 3l2.4 5 5.4.6-4 3.7 1.1 5.3L12 15l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></svg>',
+ safe:'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>'
+};
+window.UX_SVG=SVG;
 const STEPS=[
- {tab:"groupe",n:1,icon:"👥",title:"Notre groupe",todo:"Écris les prénoms de ton groupe."},
- {tab:"catalogue",n:2,icon:"🔍",title:"Choisir nos pyramides",todo:"Ouvre une fiche, choisis qui fait quoi, puis prends la photo."},
- {tab:"repertoire",n:3,icon:"📷",title:"Photos et validation",todo:"Suis tes photos : le professeur les valide ou demande de refaire."},
- {tab:"composition",n:4,icon:"🎬",title:"Notre enchaînement",todo:"Place tes pyramides validées et ajoute des liaisons."}
+ {tab:"groupe",n:1,color:"#2563eb",icon:"👥",title:"Notre groupe",todo:"Écris les prénoms de ton groupe."},
+ {tab:"catalogue",n:2,color:"#ea6a0c",icon:"🔍",title:"Choisir nos pyramides",todo:"Ouvre une fiche, choisis qui fait quoi, puis prends la photo."},
+ {tab:"repertoire",n:3,color:"#16a34a",icon:"📷",title:"Photos et validation",todo:"Suis tes photos : le professeur les valide ou demande de refaire."},
+ {tab:"composition",n:4,color:"#9333ea",icon:"🎬",title:"Notre enchaînement",todo:"Place tes pyramides validées et ajoute des liaisons."}
 ];
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const KEYC="acro_ux_collapsed";
@@ -44,17 +56,17 @@ function buildSidebar(){
  aside.innerHTML=
  '<div class="ux-brand"><div class="ux-mark">▲</div><div class="ux-lbl"><strong>AcroStudio</strong><small>'+esc(state.group||"Mon groupe")+'</small></div>'+
  '<button type="button" class="ux-collapse" id="uxCollapse" aria-label="Replier ou déplier le menu" title="Replier le menu">‹</button></div>'+
- navBtn("accueil","⌂","Accueil","")+
+ navBtn("accueil",SVG.accueil,"Accueil","")+
  '<div class="ux-sec ux-lbl">Mon parcours</div>'+
- STEPS.map(s=>navBtn(s.tab,'<b>'+s.n+'</b>',s.title,ss[s.tab].label,ss[s.tab].done)).join("")+
+ STEPS.map(s=>navBtn(s.tab,'<b>'+s.n+'</b>',s.title,ss[s.tab].label,ss[s.tab].done,"",s.color)).join("")+
  '<div class="ux-spacer"></div>'+
- navBtn("sauvegarde","💾","Fin de séance","")+
- navBtn("prof","✦","Espace professeur","",false,"ux-prof")+
+ navBtn("sauvegarde",SVG.sauvegarde,"Fin de séance","")+
+ navBtn("prof",SVG.prof,"Espace professeur","",false,"ux-prof")+
  '<div class="ux-foot ux-lbl">Données sur cet iPad uniquement</div>';
  aside.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));
 }
-function navBtn(t,ico,label,sub,done,extra){
- return '<button type="button" class="nav ux-nav'+(done?" ux-done":"")+(extra?" "+extra:"")+'" data-tab="'+t+'" data-go="'+t+'" title="'+esc(label)+'">'+
+function navBtn(t,ico,label,sub,done,extra,color){
+ return '<button type="button" class="nav ux-nav'+(done?" ux-done":"")+(extra?" "+extra:"")+'" data-tab="'+t+'" data-go="'+t+'" title="'+esc(label)+'"'+(color?' style="--c:'+color+'"':'')+'>'+
  '<span class="ux-ico">'+(done?'✓':ico)+'</span><span class="ux-lbl"><span class="ux-name">'+esc(label)+'</span>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></button>';
 }
 function applyCollapsed(v){
@@ -76,23 +88,29 @@ document.addEventListener("click",e=>{
 function groupNames(){const n=(Array.isArray(state.prenoms)?state.prenoms:[]).map(x=>String(x||"").trim()).filter(Boolean);return n.length?n.join(", "):(state.members||"")+" ÉLÈVES"}
 home=function(){
  const st=stats(),ss=stepState(st),nx=nextStep(st);
- return '<section class="ux-hero"><div><span class="ux-kicker">'+esc((state.group||"Mon groupe").toUpperCase())+' · '+esc(groupNames())+'</span><h2>Notre parcours acrosport</h2>'+
- '<p>Suivez les 4 étapes : groupe, pyramides, photos validées, puis enchaînement.</p>'+
- '<button type="button" class="ux-cta" data-go="'+nx.tab+'">Continuer · Étape '+nx.n+' : '+esc(nx.title)+' →</button></div>'+
- '<div class="ux-hero-stats"><div><b>'+st.approved+'</b><span>validées</span></div><div><b>'+st.pending+'</b><span>en attente</span></div><div><b>'+st.seq+'</b><span>dans l’enchaînement</span></div></div></section>'+
+ const done=STEPS.filter(x=>ss[x.tab].done).length;
+ return '<section class="uxh">'+
+ '<div class="uxh-main"><span class="ux-kicker">'+esc((state.group||"Mon groupe").toUpperCase())+' · '+esc(groupNames())+'</span>'+
+ '<h2>Notre parcours acrosport</h2><p>Quatre étapes pour construire, faire valider et présenter vos pyramides.</p>'+
+ '<div class="uxh-progress"><div class="uxh-bar"><i style="width:'+(done*25)+'%"></i></div><span>'+done+' / 4 étapes</span></div>'+
+ '<button type="button" class="ux-cta" data-go="'+nx.tab+'" style="--c:'+nx.color+'">Continuer · Étape '+nx.n+' : '+esc(nx.title)+'<span aria-hidden="true">→</span></button></div>'+
+ '<div class="uxh-kpis">'+
+ kpi(st.approved,"Pyramides validées","#16a34a")+kpi(st.pending,"En attente du professeur","#ea6a0c")+kpi(st.seq,"Dans l’enchaînement","#9333ea")+
+ '</div></section>'+
  '<div class="ux-steps-grid">'+STEPS.map(s=>{const x=ss[s.tab],cur=s.tab===nx.tab;
-  return '<button type="button" class="ux-step-card'+(x.done?" done":"")+(cur?" current":"")+'" data-go="'+s.tab+'">'+
-  '<span class="ux-step-n">'+(x.done?"✓":s.n)+'</span><span class="ux-step-ico">'+s.icon+'</span>'+
+  return '<button type="button" class="ux-step-card'+(x.done?" done":"")+(cur?" current":"")+'" data-go="'+s.tab+'" style="--c:'+s.color+'">'+
+  '<span class="ux-step-top"><span class="ux-ring">'+SVG[s.tab]+'</span><span class="ux-step-n">Étape '+s.n+'</span>'+(x.done?'<span class="ux-step-ok">✓ Fait</span>':cur?'<span class="ux-step-now">En cours</span>':'')+'</span>'+
   '<strong>'+esc(s.title)+'</strong><span class="ux-step-todo">'+esc(s.todo)+'</span>'+
-  '<span class="ux-step-status">'+esc(x.label)+'</span>'+(cur?'<span class="ux-step-go">C’est ici →</span>':'')+'</button>'}).join("")+'</div>'+
- '<div class="ux-safety">⚠ <b>Règle d’or :</b> on ne monte jamais une pyramide sans l’accord du professeur. Dos plat, appuis sur les épaules et le bassin, jamais au milieu du dos.</div>';
+  '<span class="ux-step-foot"><span class="ux-step-status">'+esc(x.label)+'</span><span class="ux-step-open">Ouvrir →</span></span></button>'}).join("")+'</div>'+
+ '<div class="ux-safety"><span class="ux-ring sm" style="--c:#b7791f">'+SVG.safe+'</span><div><b>Règle d’or</b> — aucune pyramide sans l’accord du professeur. Dos plat, appuis sur les épaules et le bassin, jamais au milieu du dos.</div></div>';
 };
+function kpi(v,l,c){return '<div class="uxh-kpi" style="--c:'+c+'"><b>'+v+'</b><span>'+esc(l)+'</span></div>'}
 /* ---------- Barre d'étapes ---------- */
 function stepper(cur){
  const st=stats(),ss=stepState(st);
  const i=STEPS.findIndex(s=>s.tab===cur),next=STEPS[i+1],prev=STEPS[i-1];
- return '<nav class="ux-stepper" aria-label="Étapes du parcours">'+STEPS.map(s=>'<button type="button" data-go="'+s.tab+'" class="ux-pill'+(s.tab===cur?" current":"")+(ss[s.tab].done?" done":"")+'"><span>'+(ss[s.tab].done&&s.tab!==cur?"✓":s.n)+'</span>'+esc(s.title)+'</button>').join('<i>›</i>')+'</nav>'+
- '<div class="ux-todo"><span class="ux-todo-ico">'+STEPS[i].icon+'</span><p>'+esc(STEPS[i].todo)+'</p>'+(next?'<button type="button" class="ux-next" data-go="'+next.tab+'">Étape '+next.n+' →</button>':'')+'</div>';
+ return '<nav class="ux-stepper" aria-label="Étapes du parcours">'+STEPS.map(s=>'<button type="button" data-go="'+s.tab+'" style="--c:'+s.color+'" class="ux-pill'+(s.tab===cur?" current":"")+(ss[s.tab].done?" done":"")+'"><span>'+(ss[s.tab].done&&s.tab!==cur?"✓":s.n)+'</span>'+esc(s.title)+'</button>').join('<i>›</i>')+'</nav>'+
+ '<div class="ux-todo" style="--c:'+STEPS[i].color+'"><span class="ux-ring">'+SVG[STEPS[i].tab]+'</span><p>'+esc(STEPS[i].todo)+'</p>'+(next?'<button type="button" class="ux-next" data-go="'+next.tab+'">Étape '+next.n+' →</button>':'')+'</div>';
 }
 function bottomNav(cur){
  const i=STEPS.findIndex(s=>s.tab===cur),next=STEPS[i+1],prev=STEPS[i-1];
@@ -157,7 +175,7 @@ render=function(){
  const step=STEPS.find(s=>s.tab===tab);
  if(step){
   document.getElementById("eyebrow").textContent="ÉTAPE "+step.n+" SUR 4";
-  document.getElementById("page-title").textContent=step.icon+" "+step.title;
+  document.getElementById("page-title").textContent=step.title;
   document.getElementById("page-subtitle").textContent="";
   if(tab==="catalogue")enhanceCatalog(view);
   if(tab==="repertoire")enhanceRepertoire(view);
@@ -173,7 +191,7 @@ render=function(){
  if(top&&!document.getElementById("uxSaveTop")){
   const chip=document.getElementById("group-label");
   const wrap=document.createElement("div");wrap.className="ux-topright";
-  const b=document.createElement("button");b.type="button";b.id="uxSaveTop";b.className="ux-save-top";b.dataset.go="sauvegarde";b.innerHTML="💾 <span>Fin de séance</span>";
+  const b=document.createElement("button");b.type="button";b.id="uxSaveTop";b.className="ux-save-top";b.dataset.go="sauvegarde";b.innerHTML=SVG.sauvegarde+"<span>Fin de séance</span>";
   if(chip){chip.replaceWith(wrap);wrap.append(b,chip)}else{top.append(wrap);wrap.append(b)}
  }
  buildSidebar();applyCollapsed(document.body.classList.contains("ux-collapsed"));

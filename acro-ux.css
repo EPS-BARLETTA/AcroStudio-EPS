@@ -120,3 +120,65 @@ body.ux-on .modal .btn{min-height:46px}
  .ux-mine{margin-left:0}
 }
 @media print{.ux-stepper,.ux-todo,.ux-bottom,.ux-save-top,.ux-sidebar{display:none!important}}
+/* ===== v2 : style pro, anneaux de couleur ===== */
+body.ux-on svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ux-ring{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--c,#2563eb);background:color-mix(in srgb,var(--c,#2563eb) 10%,#fff);box-shadow:0 0 0 2px var(--c,#2563eb),0 0 0 6px color-mix(in srgb,var(--c,#2563eb) 14%,transparent)}
+.ux-ring svg{width:24px;height:24px}
+.ux-ring.sm{width:38px;height:38px}.ux-ring.sm svg{width:20px;height:20px}
+/* Boutons : cerclage coloré */
+body.ux-on .btn{border-radius:12px;box-shadow:0 0 0 2px #fff,0 0 0 4px color-mix(in srgb,var(--blue) 35%,transparent);transition:box-shadow .15s,transform .1s}
+body.ux-on .btn:hover{box-shadow:0 0 0 2px #fff,0 0 0 5px color-mix(in srgb,var(--blue) 55%,transparent)}
+body.ux-on .btn:active{transform:scale(.98)}
+body.ux-on .btn.secondary{background:#fff;color:#173b67;border:2px solid #2563eb;box-shadow:0 0 0 3px #2563eb1f}
+body.ux-on .btn.secondary:hover{background:#eef4ff}
+.ux-save-top{display:inline-flex;align-items:center;gap:8px;border:2px solid #2563eb!important;box-shadow:0 0 0 3px #2563eb1a;color:#173b67}
+.ux-save-top svg{width:19px;height:19px}
+#lxTop{border-color:#9333ea!important;box-shadow:0 0 0 3px #9333ea1a;color:#5b2390}
+.ux-cta{display:inline-flex;align-items:center;gap:12px;background:var(--c,#f97316)!important;box-shadow:0 0 0 3px #fff,0 0 0 6px color-mix(in srgb,var(--c,#f97316) 55%,transparent),0 10px 22px #0003!important}
+.ux-cta span{font-size:20px}
+.ux-next{box-shadow:0 0 0 2px #fff,0 0 0 4px color-mix(in srgb,var(--c,#2563eb) 45%,transparent);background:var(--c,#2563eb)!important}
+.ux-chip{border-width:2px}
+.ux-chip.on{box-shadow:0 0 0 3px #fff,0 0 0 5px color-mix(in srgb,currentColor 0%,#2563eb55)}
+.ux-card button[data-detail]{box-shadow:0 0 0 2px #fff,0 0 0 4px #2563eb55}
+.ux-card button[data-attempt]{border:2px solid #ea6a0c!important;color:#b4530a!important;background:#fff!important;box-shadow:0 0 0 3px #ea6a0c1f}
+/* Menu : couleurs d'étape */
+.ux-nav[style*="--c"] .ux-ico{background:transparent;box-shadow:inset 0 0 0 2px var(--c);color:#fff}
+.ux-nav[style*="--c"].active{background:color-mix(in srgb,var(--c) 85%,#0f1f38)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 60%,#fff)!important}
+.ux-nav[style*="--c"].ux-done .ux-ico{background:var(--c);box-shadow:none}
+.ux-nav .ux-ico svg{width:19px;height:19px}
+/* Accueil */
+.uxh{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;background:#fff;border:1px solid #e0e8f2;border-radius:24px;padding:26px 28px;margin-bottom:20px;box-shadow:0 10px 30px #0f1f380d;position:relative;overflow:hidden}
+.uxh:before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#2563eb,#ea6a0c,#16a34a,#9333ea)}
+.uxh .ux-kicker{color:#5b6d86}
+.uxh h2{font-size:clamp(26px,3vw,36px);margin:6px 0 6px;color:#0f1f38;letter-spacing:-.6px}
+.uxh p{margin:0 0 16px;color:#5b6d86;font-size:16px}
+.uxh-progress{display:flex;align-items:center;gap:12px;margin-bottom:20px;max-width:420px}
+.uxh-bar{flex:1;height:10px;background:#eef2f7;border-radius:99px;overflow:hidden}
+.uxh-bar i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#16a34a);border-radius:99px}
+.uxh-progress span{font-size:13px;font-weight:800;color:#40597a;white-space:nowrap}
+.uxh-kpis{display:grid;gap:10px;align-content:center}
+.uxh-kpi{display:flex;align-items:center;gap:14px;border-radius:16px;padding:12px 14px;background:color-mix(in srgb,var(--c) 6%,#fff);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 35%,#fff)}
+.uxh-kpi b{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:20px;color:var(--c);background:#fff;box-shadow:0 0 0 2px var(--c),0 0 0 5px color-mix(in srgb,var(--c) 15%,transparent)}
+.uxh-kpi span{font-weight:750;color:#2b4567;font-size:14px}
+.ux-hero{display:none}
+.ux-step-card{border:2px solid color-mix(in srgb,var(--c) 22%,#fff)!important;min-height:180px;gap:8px;padding:18px}
+.ux-step-card:before{content:"";position:absolute;left:18px;right:18px;top:0;height:4px;border-radius:0 0 4px 4px;background:var(--c)}
+.ux-step-card.current{border-color:var(--c)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 16%,transparent),0 12px 26px #0f1f3812!important}
+.ux-step-top{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.ux-step-card .ux-step-n{position:static;width:auto;height:auto;background:none;border-radius:0;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--c);display:block}
+.ux-step-card.done .ux-step-n,.ux-step-card.current .ux-step-n{background:none;color:var(--c)}
+.ux-step-ok,.ux-step-now{margin-left:auto;font-size:12px;font-weight:850;border-radius:99px;padding:4px 10px}
+.ux-step-ok{background:#e5f6ea;color:#17703a}.ux-step-now{background:var(--c);color:#fff}
+.ux-step-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ux-step-status{margin-top:0!important}
+.ux-step-open{font-weight:850;font-size:14px;color:var(--c);border:2px solid var(--c);border-radius:10px;padding:6px 12px;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 14%,transparent)}
+.ux-step-ico,.ux-step-go{display:none}
+.ux-safety{display:flex;align-items:center;gap:14px}
+/* Barre d'étapes */
+.ux-pill.current{background:var(--c)!important;border-color:var(--c)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.ux-pill.current span{color:var(--c)}
+.ux-pill:not(.current){border-width:2px}
+.ux-todo{background:color-mix(in srgb,var(--c,#2563eb) 6%,#fff)!important;border:2px solid color-mix(in srgb,var(--c,#2563eb) 25%,#fff)!important}
+.ux-todo-ico{display:none}
+@media(max-width:950px){.uxh{grid-template-columns:1fr}.uxh-kpis{grid-template-columns:repeat(3,1fr)}.uxh-kpi{flex-direction:column;text-align:center;gap:8px}}
+@media(max-width:600px){.uxh-kpis{grid-template-columns:1fr}.uxh-kpi{flex-direction:row;text-align:left}}

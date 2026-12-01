@@ -72,7 +72,7 @@ const prevRender=render;
 render=function(){
  prevRender();
  const w=document.querySelector(".ux-topright");
- if(w&&!document.getElementById("lxTop")){const b=document.createElement("button");b.type="button";b.id="lxTop";b.className="ux-save-top";b.dataset.lexique="";b.innerHTML="📖 <span>Lexique</span>";w.prepend(b)}
+ if(w&&!document.getElementById("lxTop")){const b=document.createElement("button");b.type="button";b.id="lxTop";b.className="ux-save-top";b.dataset.lexique="";b.innerHTML=(window.UX_SVG?UX_SVG.lexique:"📖 ")+"<span>Lexique</span>";w.prepend(b)}
 };
 const css=document.createElement("style");
 css.textContent=".lx{max-width:760px}.lx-head h2{margin:0 0 4px}.lx-head p{margin:0 0 12px;color:#5b6d86}#lxSearch{width:100%;min-height:48px;border:1px solid #cfdcec;border-radius:12px;padding:0 14px;font:inherit;font-size:16px;margin-bottom:6px}"+
