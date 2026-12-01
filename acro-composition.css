@@ -49,3 +49,7 @@
 @media(max-width:850px){.acro-compose-layout{grid-template-columns:1fr}.acro-bank{max-width:none}.acro-bank-family{display:inline-block;width:calc(50% - 7px);vertical-align:top;margin-right:8px}.acro-bank-item{touch-action:none}#acro-practicable{aspect-ratio:1.35}}
 @media(max-width:520px){.acro-bank-family{width:100%;display:block}.acro-order-row{gap:5px}.acro-order-row .btn{font-size:11px;padding:5px}.acro-stage-card{width:85px}.acro-stage-photo{height:60px}#acro-practicable{min-height:340px;aspect-ratio:1}.acro-compose-layout{gap:12px}}
 @media print{.acro-bank,.acro-bank-help,.acro-composer-tools,.acro-order-row .btn,.acro-art-options{display:none!important}.acro-compose-layout{display:block}.acro-stage-panel{border:0}.acro-practicable{break-inside:avoid}}
+
+/* Retirer une pyramide du praticable sans supprimer sa photo */
+.acro-stage-delete{position:absolute;top:-13px;right:-12px;z-index:7;border:2px solid #fff;background:#d52525;color:white;border-radius:50%;width:29px;height:29px;font-size:23px;font-weight:800;line-height:20px;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px #0003;touch-action:manipulation}
+.acro-stage-delete:focus-visible{outline:3px solid #f59e0b}
