@@ -70,11 +70,26 @@ initStage=function(){
   item.style.left=p.x+"%";item.style.top=p.y+"%";
   item.tabIndex=0;
   item.setAttribute("role","button");item.setAttribute("aria-label","Déplacer "+fig(f.id).name+", position "+(i+1));
-  item.innerHTML='<span class="acro-stage-order">'+(i+1)+'</span><span class="acro-stage-photo">'+stageImage(f.id)+'</span><span class="acro-stage-name">'+escapeHtml(fig(f.id).name)+'</span>';
+  item.innerHTML='<span class="acro-stage-order">'+(i+1)+'</span><button type="button" class="acro-stage-delete" data-remove-stage="'+escapeHtml(f.key)+'" aria-label="Retirer '+escapeHtml(fig(f.id).name)+' du praticable" title="Retirer de la scène">×</button><span class="acro-stage-photo">'+stageImage(f.id)+'</span><span class="acro-stage-name">'+escapeHtml(fig(f.id).name)+'</span>';
   el.appendChild(item);
  });
  hydrateImages();
 };
+document.addEventListener("pointerdown",e=>{
+ if(e.target.closest("[data-remove-stage]"))e.stopImmediatePropagation();
+},true);
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-remove-stage]");
+ if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const key=b.dataset.removeStage,step=state.sequence.find(s=>s.key===key);
+ if(!step)return;
+ state.sequence=state.sequence.filter(s=>s.key!==key);
+ delete state.placements[key];
+ if(state.stageLinks)delete state.stageLinks[key];
+ save();render();
+ toast("Pyramide retirée de la scène. Sa photo reste dans le répertoire.");
+},true);
 document.addEventListener("click",e=>{
  const bank=e.target.closest("[data-bank-id]");
  if(bank&&!stageDragged){
