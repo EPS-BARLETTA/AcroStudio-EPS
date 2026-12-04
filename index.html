@@ -97,11 +97,12 @@
    <div class="acro-splash-eyebrow">LE STUDIO DES ACROBATES</div>
    <h1 class="acro-splash-title">Acro<span>Studio</span> <em>EPS</em></h1>
    <p class="acro-splash-subtitle">Imagine. Essaie. Compose.</p>
-   <button class="splash-enter" id="acro-splash-enter" type="button" onclick="document.getElementById('acro-splash').hidden=true;window.scrollTo(0,0)"><span aria-hidden="true">▶</span>&nbsp; Démarrer</button>
+   <button class="splash-enter" id="acro-splash-enter" type="button" onclick="document.getElementById('acro-splash').hidden=true;try{localStorage.setItem('acro_splash_vu','1')}catch(e){};window.scrollTo(0,0)"><span aria-hidden="true">▶</span>&nbsp; Démarrer</button>
    <p class="splash-note">Illustration artistique : figure à ne pas reproduire.</p>
   </div>
  </div>
 </section>
+<script>/* Écran d'accueil : seulement au premier lancement sur cet iPad */try{if(localStorage.getItem('acro_splash_vu'))document.getElementById('acro-splash').hidden=true}catch(e){}</script>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="mark">▲</div><div><strong>AcroStudio</strong><small>EPS · Collège</small></div></div><button class="nav active" data-tab="accueil">⌂ &nbsp; Tableau de bord</button><button class="nav" data-tab="groupe">♧ &nbsp; Mon groupe</button><button class="nav" data-tab="catalogue">▦ &nbsp; Bibliothèque</button><button class="nav" data-tab="repertoire">◉ &nbsp; Répertoire du groupe</button><button class="nav" data-tab="composition">▤ &nbsp; Enchaînement</button><button class="nav" data-tab="sauvegarde">💾 &nbsp; Ma séance</button><button class="nav" data-tab="prof">✦ &nbsp; Espace professeur</button><div class="foot">V1 pilote · Données sur cet appareil<br>Photos jamais envoyées au dépôt GitHub</div></aside><main class="main"><div class="top"><div><div class="eyebrow" id="eyebrow">LE STUDIO DES ACROBATES</div><h1 id="page-title">Créer ensemble, progresser ensemble.</h1><div class="muted" id="page-subtitle">Expérimenter · Valider · Composer</div></div><div class="chip" id="group-label">Groupe 1 · 5 élèves</div></div><div id="view"></div></main></div><div id="modal-root"></div><div id="toast" class="toast hidden"></div>
 <script src="figures-reelles.js?v=planches-16"></script>
 <script src="figure-duo-nv1.js?v=1"></script>
@@ -262,7 +263,7 @@ document.addEventListener("change",async e=>{const t=e.target;if(t.id==="crewCou
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>navigate(b.dataset.tab));
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 render();
-</script><script src="correctifs.js"></script><script src="acro-couverture.js?v=22"></script><script src="acro-fiches.js?v=25"></script><script src="acro-roles.js?v=2.4"></script><script src="acro-evaluation.js?v=2.9"></script><script src="acro-composition.js?v=2.8"></script><script src="acro-sauvegarde.js?v=2.7"></script><script src="acro-ux.js?v=3"></script><script src="acro-lexique.js?v=2"></script><script src="acro-splash-triangle-v5.js?v=5"></script><script>
+</script><script src="correctifs.js"></script><script src="acro-visages.js?v=1"></script><script src="acro-couverture.js?v=22"></script><script src="acro-fiches.js?v=25"></script><script src="acro-roles.js?v=2.4"></script><script src="acro-evaluation.js?v=2.9"></script><script src="acro-composition.js?v=2.8"></script><script src="acro-sauvegarde.js?v=2.7"></script><script src="acro-ux.js?v=4"></script><script src="acro-lexique.js?v=2"></script><script src="acro-code-prof.js?v=1"></script><script src="acro-splash-triangle-v5.js?v=5"></script><script>
 navigate("accueil");
 (function(){
  const cover=document.getElementById("acro-splash-image");

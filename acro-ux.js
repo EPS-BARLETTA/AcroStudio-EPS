@@ -60,6 +60,7 @@ function buildSidebar(){
  '<div class="ux-sec ux-lbl">Mon parcours</div>'+
  STEPS.map(s=>navBtn(s.tab,'<b>'+s.n+'</b>',s.title,ss[s.tab].label,ss[s.tab].done,"",s.color)).join("")+
  '<div class="ux-spacer"></div>'+
+ '<button type="button" class="nav ux-nav" data-lexique="" title="Lexique"><span class="ux-ico">'+SVG.lexique+'</span><span class="ux-lbl"><span class="ux-name">Lexique</span></span></button>'+
  navBtn("sauvegarde",SVG.sauvegarde,"Fin de séance","")+
  navBtn("prof",SVG.prof,"Espace professeur","",false,"ux-prof")+
  '<div class="ux-foot ux-lbl">Données sur cet iPad uniquement</div>';
@@ -109,8 +110,7 @@ function kpi(v,l,c){return '<div class="uxh-kpi" style="--c:'+c+'"><b>'+v+'</b><
 function stepper(cur){
  const st=stats(),ss=stepState(st);
  const i=STEPS.findIndex(s=>s.tab===cur),next=STEPS[i+1],prev=STEPS[i-1];
- return '<nav class="ux-stepper" aria-label="Étapes du parcours">'+STEPS.map(s=>'<button type="button" data-go="'+s.tab+'" style="--c:'+s.color+'" class="ux-pill'+(s.tab===cur?" current":"")+(ss[s.tab].done?" done":"")+'"><span>'+(ss[s.tab].done&&s.tab!==cur?"✓":s.n)+'</span>'+esc(s.title)+'</button>').join('<i>›</i>')+'</nav>'+
- '<div class="ux-todo" style="--c:'+STEPS[i].color+'"><span class="ux-ring">'+SVG[STEPS[i].tab]+'</span><p>'+esc(STEPS[i].todo)+'</p>'+(next?'<button type="button" class="ux-next" data-go="'+next.tab+'">Étape '+next.n+' →</button>':'')+'</div>';
+ return '<div class="ux-todo" style="--c:'+STEPS[i].color+'"><span class="ux-ring">'+SVG[STEPS[i].tab]+'</span><p>'+esc(STEPS[i].todo)+'</p></div>';
 }
 function bottomNav(cur){
  const i=STEPS.findIndex(s=>s.tab===cur),next=STEPS[i+1],prev=STEPS[i-1];
@@ -121,19 +121,22 @@ function bottomNav(cur){
 function enhanceCatalog(view){
  view.querySelectorAll(".notice.warn").forEach(n=>n.remove());
  const filters=view.querySelector(".filters");
- const all=baseCatalog();
+ const open=openLevels(),allowed=f=>open.includes(f.level)||!!(state.attempts||{})[f.id];
+ if(filterL!=="Tous"&&!open.includes(filterL))filterL="Tous";
+ const all=baseCatalog().filter(allowed);
  const cntN=n=>all.filter(f=>n==="Tous"||f.n===n).length;
  const effectifs=[["Tous","Toutes"],[2,"Duos"],[3,"Trios"],[4,"Quatuors"],[5,"À 5"]];
  const chips='<div class="ux-filters">'+
  '<div class="ux-chiprow"><span class="ux-chiplabel">Effectif</span>'+effectifs.map(([v,l])=>'<button type="button" class="ux-chip'+(String(filterN)===String(v)?" on":"")+'" data-uxn="'+v+'">'+l+' <em>'+cntN(v)+'</em></button>').join("")+'</div>'+
- '<div class="ux-chiprow"><span class="ux-chiplabel">Niveau</span>'+["Tous"].concat(LEVELS).map(l=>'<button type="button" class="ux-chip lvl lvl-'+l+(filterL===l?" on":"")+'" data-uxl="'+l+'">'+l+'</button>').join("")+
+ '<div class="ux-chiprow"><span class="ux-chiplabel">Niveau</span>'+["Tous"].concat(LEVELS.filter(l=>open.includes(l))).map(l=>'<button type="button" class="ux-chip lvl lvl-'+l+(filterL===l?" on":"")+'" data-uxl="'+l+'">'+l+'</button>').join("")+
  '<button type="button" class="ux-chip ux-mine'+(showApprovedOnly?" on":"")+'" data-uxa="1">✅ Nos validées</button></div>'+
- '<p class="ux-hint">⚠ Accord du professeur avant tout essai · Touche une carte pour ouvrir la fiche.</p></div>';
+ '<p class="ux-hint">⚠ Demande l’accord du prof avant d’essayer. '+(open.length<LEVELS.length?'Niveaux ouverts par ton professeur : '+open.join(", ")+'.':'')+'</p></div>';
  if(filters){filters.style.display="none";filters.insertAdjacentHTML("beforebegin",chips)}
  else view.insertAdjacentHTML("afterbegin",chips);
  const st=state.attempts||{},ap=state.approved||{},rl=state.rolesByFigure||{};
  view.querySelectorAll("button[data-detail]").forEach(btn=>{
   const id=btn.dataset.detail,card=btn.closest("article,.card");if(!card||card.dataset.ux)return;
+  const fx=fig(id);if(fx&&!allowed(fx)){card.remove();return}
   card.dataset.ux="1";card.classList.add("ux-card");
   let s=null;
   if(ap[id])s=["ok","✅ Validée"];
@@ -158,14 +161,49 @@ document.addEventListener("click",e=>{
 /* ---------- Répertoire et enchaînement ---------- */
 function enhanceRepertoire(view){
  const st=stats();
+ if(!st.photos)view.innerHTML="";
+ view.querySelectorAll("#exportBackup").forEach(b=>b.remove());
  view.insertAdjacentHTML("afterbegin",
  '<div class="ux-flow"><div><b>1</b>📷 Photo de la pyramide</div><i>›</i><div><b>2</b>🙈 Visages masqués</div><i>›</i><div><b>3</b>👀 Le prof vérifie</div><i>›</i><div><b>4</b>✅ Validée : prête pour l’enchaînement</div></div>'+
  (st.photos?'':'<div class="ux-empty"><span>📷</span><h3>Pas encore de photo</h3><p>Choisis une pyramide dans l’étape 2, entraînez-vous, puis prenez-la en photo.</p><button type="button" class="ux-cta" data-go="catalogue">Choisir une pyramide →</button></div>'));
 }
 function enhanceComposition(view){
  const st=stats();
+ if(!st.approved)view.innerHTML="";
  if(!st.approved)view.insertAdjacentHTML("afterbegin",'<div class="ux-empty small"><span>🔒</span><h3>Aucune pyramide validée pour l’instant</h3><p>Seules les pyramides validées par le professeur peuvent entrer dans l’enchaînement.</p><button type="button" class="ux-cta" data-go="repertoire">Voir mes photos →</button></div>');
 }
+/* ---------- Niveaux ouverts aux élèves (réglés par le professeur) ---------- */
+function openLevels(){const v=Array.isArray(state.niveauxOuverts)?state.niveauxOuverts.filter(l=>LEVELS.includes(l)):null;return v&&v.length?v:["A","B"]}
+const prevProf=profView;
+profView=function(){
+ const open=openLevels();
+ return '<section class="card ux-levels"><h2>Niveaux proposés aux élèves</h2><p class="muted">Les élèves ne voient dans la bibliothèque que les niveaux cochés. Ouvrez les suivants au fil de la séquence.</p><div class="ux-chiprow">'+
+ LEVELS.map(l=>'<button type="button" class="ux-chip lvl lvl-'+l+(open.includes(l)?" on":"")+'" data-uxopen="'+l+'">'+(open.includes(l)?"✓ ":"")+'Niveau '+l+'</button>').join("")+'</div></section>'+prevProf();
+};
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-uxopen]");if(!b)return;
+ const l=b.dataset.uxopen,open=openLevels().slice(),i=open.indexOf(l);
+ if(i>=0){if(open.length>1)open.splice(i,1)}else open.push(l);
+ state.niveauxOuverts=LEVELS.filter(x=>open.includes(x));save();render();
+});
+/* ---------- Un seul vocabulaire côté élève : « pyramide » et « photo » ---------- */
+function sameCase(m,w){if(/s$/i.test(m))w+="s";if(m===m.toUpperCase())return w.toUpperCase();return m[0]===m[0].toUpperCase()?w[0].toUpperCase()+w.slice(1):w}
+const WORDS=[
+ [/ordre de réalisation/g,"ordre de passage"],
+ [/Répertoire d(e|u) /g,"Photos d$1 "],
+ [/\bréalisations?\b/gi,m=>sameCase(m,"photo")],
+ [/\bconfigurations?\b/gi,m=>sameCase(m,"pyramide")],
+ [/\bfigures?\b/gi,m=>sameCase(m,"pyramide")],
+ [/\bQuintettes?\b/g,"À 5"]
+];
+function simplifyWords(root){
+ if(!root||(root.closest&&root.closest(".lx")))return;
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.tagName)||p.closest(".lx,.ux-levels"))return NodeFilter.FILTER_REJECT;return /figure|réalisation|configuration|Répertoire|Quintette/i.test(n.data)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});
+ const list=[];while(w.nextNode())list.push(w.currentNode);
+ for(const n of list){let t=n.data;for(const [a,b] of WORDS)t=t.replace(a,b);if(t!==n.data)n.data=t}
+}
+const modalRoot=document.getElementById("modal-root");
+if(modalRoot)new MutationObserver(()=>{if(tab!=="prof")simplifyWords(modalRoot)}).observe(modalRoot,{childList:true,subtree:true});
 /* ---------- Rendu ---------- */
 const prevRender=render;
 render=function(){
@@ -187,13 +225,9 @@ render=function(){
   document.getElementById("page-title").textContent="Notre atelier acrosport";
   document.getElementById("page-subtitle").textContent="";
  }
- const top=document.querySelector(".top");
- if(top&&!document.getElementById("uxSaveTop")){
-  const chip=document.getElementById("group-label");
-  const wrap=document.createElement("div");wrap.className="ux-topright";
-  const b=document.createElement("button");b.type="button";b.id="uxSaveTop";b.className="ux-save-top";b.dataset.go="sauvegarde";b.innerHTML=SVG.sauvegarde+"<span>Fin de séance</span>";
-  if(chip){chip.replaceWith(wrap);wrap.append(b,chip)}else{top.append(wrap);wrap.append(b)}
- }
+ const chip=document.getElementById("group-label");if(chip)chip.style.display="none";
+ if(tab==="groupe")view.querySelectorAll('.acro-simple-actions [data-go="catalogue"]').forEach(b=>b.remove());
+ if(tab!=="prof")simplifyWords(view);
  buildSidebar();applyCollapsed(document.body.classList.contains("ux-collapsed"));
 };
 document.body.classList.add("ux-on");
