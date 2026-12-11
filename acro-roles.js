@@ -18,8 +18,8 @@ function roleTags(id){
 }
 function roleMarkup(id){
  const names=currentNames(),assignments=getAssignment(id),f=fig(id);
- const rows=names.map((name,i)=>'<label class="acro-role-person"><span class="acro-role-firstname">'+escapeHtml(name)+'</span><select class="acro-role-select" data-person="'+i+'" aria-label="Rôle de '+escapeHtml(name)+' pour '+escapeHtml(f?.name||"cette figure")+'">'+Object.entries(ROLE_NAMES).map(([v,label])=>'<option value="'+v+'" '+(assignments[i]===v?'selected':'')+'>'+label+'</option>').join("")+'</select></label>').join("");
- return '<section class="acro-roles-editor" data-figure="'+escapeHtml(id)+'"><div class="acro-roles-head"><div><strong>👥 Qui fait quoi dans cette pyramide ?</strong><p>Choisissez le rôle de chaque élève. Il peut changer à chaque figure.</p></div><button type="button" class="btn sm secondary" id="acro-open-group">Modifier le groupe</button></div><div class="acro-roles-grid">'+rows+'</div><div class="acro-roles-actions"><span class="acro-roles-status" role="status">'+Object.values(assignments).filter(Boolean).length+' rôle(s) attribué(s)</span><button type="button" class="btn sm" id="acro-save-roles">Enregistrer les rôles</button></div><p class="acro-roles-help">Le code couleur identifie les rôles : <span class="acro-role-P">Porteur</span>, <span class="acro-role-V">Voltigeur</span>, <span class="acro-role-A">Aide</span>, <span class="acro-role-S">Pareur</span>. Vérifier leur répartition avec le professeur (figure de '+(f?.n||"?")+' participants).</p></section>';
+ const rows=names.map((name,i)=>'<label class="acro-role-person" data-role="'+(ROLE_CLASSES[assignments[i]]?assignments[i]:"")+'"><span class="acro-role-firstname">'+escapeHtml(name)+'</span><select class="acro-role-select" data-person="'+i+'" aria-label="Rôle de '+escapeHtml(name)+' pour '+escapeHtml(f?.name||"cette figure")+'">'+Object.entries(ROLE_NAMES).map(([v,label])=>'<option value="'+v+'" '+(assignments[i]===v?'selected':'')+'>'+label+'</option>').join("")+'</select></label>').join("");
+ return '<section class="acro-roles-editor" data-figure="'+escapeHtml(id)+'"><div class="acro-roles-head"><div><strong>👥 Qui fait quoi dans cette pyramide ?</strong><p>Choisissez le rôle de chaque élève. Il peut changer à chaque figure.</p></div><button type="button" class="btn sm secondary" id="acro-open-group">Modifier le groupe</button></div><div class="acro-roles-grid">'+rows+'</div><div class="acro-roles-actions"><span class="acro-roles-status" role="status">'+Object.values(assignments).filter(Boolean).length+' rôle(s) attribué(s)</span><button type="button" class="btn sm" id="acro-save-roles">Enregistrer les rôles</button></div><p class="acro-roles-help">Couleurs des rôles attribués : <span class="acro-role-P">Porteur</span>, <span class="acro-role-V">Voltigeur</span>, <span class="acro-role-A">Aide</span>, <span class="acro-role-S">Pareur</span>. Les couleurs des tenues sur la photo sont celles de l’illustration d’origine. Vérifiez la répartition des rôles avec le professeur.</p></section>';
 }
 const previousDetail=detail;
 detail=function(id){
@@ -32,6 +32,11 @@ detail=function(id){
  wrap.innerHTML=roleMarkup(id);
  target.before(wrap.firstElementChild);
  const card=modal.querySelector(".acro-roles-editor");
+ card.querySelectorAll(".acro-role-select").forEach(select=>{
+  select.addEventListener("change",()=>{
+   select.closest(".acro-role-person").dataset.role=select.value;
+  });
+ });
  card.querySelector("#acro-open-group").addEventListener("click",()=>{closeModal();navigate("groupe")});
  card.querySelector("#acro-save-roles").addEventListener("click",()=>{
   const vals={};
