@@ -1,4 +1,4 @@
-const CACHE = 'acrostudio-offline-v7-20261211';
+const CACHE = 'acrostudio-offline-v8-20261211';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './correctifs.js',
   './acro-fiches.css?v=2.8', './acro-roles.css?v=2.5',
@@ -9,7 +9,7 @@ const ASSETS = [
   './acro-fiches.js?v=25', './acro-roles.js?v=2.5',
   './acro-evaluation.js?v=2.9', './acro-composition.js?v=2.8',
   './acro-sauvegarde.js?v=2.7', './acro-ux.js?v=3',
-  './acro-lexique.js?v=2', './acro-splash-triangle-v5.js?v=5'
+  './acro-lexique.js?v=2', './acro-splash-triangle-v5.js?v=5', './acro-rappels.js?v=1'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
