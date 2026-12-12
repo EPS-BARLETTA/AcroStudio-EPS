@@ -7,7 +7,7 @@
  #thumbs figure{margin:0;text-align:center;font-size:12px;padding:5px;border-radius:10px;background:#edf5ff}#thumbs figure.wait{background:#ffefcd}
  #thumbs{max-height:270px;overflow:auto;margin-bottom:12px}.bar{font-size:14px}#pinbox[hidden]{display:none}
  #pinbox.match input{background:#e4faee;border:2px solid #11834c}#pinMatch{font-weight:bold;margin:0 0 10px;color:#075337}#pinbox.mismatch #pinMatch{color:#a31b13}
-[hidden]{display:none!important}#mine .tile{min-width:0}#mine{grid-template-columns:repeat(auto-fill,minmax(min(224px,100%),1fr))}#manual{margin-top:16px}#manual summary{padding:10px;color:#164ca4;font-weight:700}.batchActions{background:#edf4ff;padding:14px;border:1px solid #c9daef;border-radius:16px;position:sticky;bottom:5px;z-index:3}.batchActions small{display:block;margin-top:8px}.batchActions button{flex:1}
+[hidden]{display:none!important}#mine .tile{min-width:0}#mine{grid-template-columns:repeat(auto-fill,minmax(min(224px,100%),1fr))}.batchActions{background:#edf4ff;padding:14px;border:1px solid #c9daef;border-radius:16px;position:sticky;bottom:5px;z-index:3}.batchActions small{display:block;margin-top:8px}.batchActions button{flex:1}
 #mine .tile:has(:checked){background:#e7f2ff;border-color:#215de2}#mine label{cursor:pointer}#grid .added{box-shadow:0 0 0 2px #225dd8}#grid .added:before{content:"MA SÉLECTION";display:block;color:#1c4cb1;font-size:12px;font-weight:800}
 #pinbox.match #repeat{background:#b6f5ce!important;border:3px solid #078347!important;box-shadow:0 0 0 3px #d0f8e3;color:#06482b;-webkit-text-fill-color:#06482b}
 #pinbox.mismatch #repeat{background:#ffebeb;border-color:#bb2530}
@@ -37,7 +37,7 @@
 <div class="batchActions"><div class="row"><b id="chosen"></b><button class="primary" id="toPrep">Ajouter à ma prépa →</button><button id="contribute">Partager avec Jérôme</button></div>
 <small>En partageant, je confirme les droits de diffusion et l’absence d’élèves identifiables. Seules les figures sélectionnées sont jointes.</small></div>
 <p id="contribution" role="status"></p><div class="row"><span>Dans Mail, destinataire <b id="address">epsbarletta@gmail.com</b></span><button id="copyAddress">Copier l’adresse</button></div>
-<details id="manual"><summary>Mail prérempli · adresse et objet, pièce jointe à ajouter</summary><p>1. Téléchargez le fichier des figures sélectionnées.</p><button id="getFile">Télécharger le fichier</button><p>2. Ouvrez le brouillon et ajoutez manuellement AcroStudio-contribution.json depuis Fichiers.</p><a id="draft" hidden>Ouvrir le brouillon prérempli ↗</a></details></section></div>
+<button id="getFile" hidden>Télécharger les figures sélectionnées</button></section></div>
 <div id="send" hidden><section><h2 id="review"></h2><p id="summary"></p><div id="thumbs" class="row"></div><button id="more" aria-controls="thumbs" hidden></button>
 <p class="hint">Chaque nouveau lien crée un cycle indépendant. Pour retrouver les travaux d’un groupe, réutilisez son lien sur le même iPad et dans le même navigateur.</p>
 <div id="pinbox"><h3>Mon code professeur</h3><p class="hint" id="purpose"></p>
@@ -55,4 +55,4 @@
 <div class="row"><label class="action">＋ Image des consignes<input id="more" type="file" accept="image/*" hidden></label><button type="button" id="removeMore">Retirer la 2e image</button></div>
 <p class="note">Utilisez uniquement des images autorisées sans élève identifiable. Toute personne ayant le lien ou le fichier pourra les voir.</p>
 <label hidden>Dans le cycle en préparation<select id="destination"><option value="open">Disponible immédiatement</option><option value="wait">Verrouillée au départ</option><option value="off">Bibliothèque uniquement</option></select></label><p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button class="primary" id="saveFig">Enregistrer et ajouter au cycle</button></div></form></dialog>
-<script src="figures-reelles.js?v=planches-16"></script><script src="figure-duo-nv1.js?v=1"></script><script src="figures-planches.js?v=3"></script><script src="seance.js?v=2"></script><script src="prof.js?v=8"></script></body></html>
+<script src="figures-reelles.js?v=planches-16"></script><script src="figure-duo-nv1.js?v=1"></script><script src="figures-planches.js?v=3"></script><script src="seance.js?v=2"></script><script src="prof.js?v=9"></script></body></html>

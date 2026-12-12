@@ -1,7 +1,6 @@
 "use strict";
 (async()=>{
 const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"),types=["","","Duo","Trio","Quatuor","Quintette"];
-const mail=(subject,body)=>"mailto:epsbarletta@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
 const warn=s=>{$("msg").textContent=s;if(s)$("msg").scrollIntoView({block:"center"})};
 const library=await Studio.db("library")||[],history=await Studio.db("links")||[];
 let focusIds=new Set(),basket=new Set();
@@ -169,7 +168,7 @@ function selection(){
  return pack(items.map(Studio.custom));
 }
 function resetShare(){
- info.textContent="";$("manual").open=false;$("draft").hidden=true;
+ info.textContent="";$("getFile").hidden=true;
  const n=values("mine").length;
  $("chosen").textContent=n+(n>1?" figures":" figure");
  $("toPrep").disabled=$("contribute").disabled=!n;
@@ -190,15 +189,14 @@ $("toPrep").onclick=()=>{
  page("setup");
  $("grid").scrollIntoView({block:"start"});
 };
-$("draft").href=mail(subject,message);
 $("getFile").onclick=()=>{
  const raw=selection();if(!raw)return;
- download(raw,"AcroStudio-contribution");$("draft").hidden=false;
- info.textContent="Téléchargement demandé. Vérifiez le fichier dans Fichiers et joignez-le au brouillon.";
+ download(raw,"AcroStudio-contribution");
+ info.textContent="Téléchargement demandé. Vérifiez le fichier dans Fichiers et joignez-le à votre message.";
 };
 $("contribute").onclick=async()=>{
  const raw=selection();if(!raw)return;
- const fallback=()=>{info.textContent="Le partage de fichier est indisponible. Utilisez les deux étapes ci-dessous."; $("manual").open=true};
+ const fallback=()=>{info.textContent="Le partage de fichier est indisponible. Téléchargez le fichier et joignez-le à votre message."; $("getFile").hidden=false};
  if(!navigator.share||!navigator.canShare||!window.File)return fallback();
  const btn=$("contribute");btn.disabled=true;
  try{
@@ -215,7 +213,7 @@ $("contribute").onclick=async()=>{
  await navigator.share(payload);
  info.textContent="Fichier proposé au partage. Vérifiez le destinataire et la pièce jointe dans Mail.";
  }catch(err){
- if(err.name==="AbortError")info.textContent="Partage interrompu. Vous pouvez réessayer ou télécharger le fichier.";
+ if(err.name==="AbortError")info.textContent="Partage interrompu. Vous pouvez réessayer.";
  else fallback();
  }finally{btn.disabled=false}
 };
