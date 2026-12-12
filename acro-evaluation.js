@@ -45,33 +45,43 @@ chooseApproved=function(){
  openModal('<h2>Choisir une réalisation validée</h2><p class="muted">Votre répertoire : duos, trios, quatuors et quintettes.</p>'+(content||'<div class="notice warn">Aucune pyramide encore validée.</div>'));
  hydrateImages();
 };
-document.addEventListener("click",e=>{
- const field=document.querySelector("#teacherPin");
- if(!field||state.teacherHash||tab!=="prof")return;
- if(e.target.id==="generatePin"){
-  let n;do{n=crypto.getRandomValues(new Uint16Array(1))[0]}while(n>=60000);
-  field.value=String(n%10000).padStart(4,"0");field.type="text";
-  document.querySelector("#confirmPin").value="";
- }else if(e.target.id==="showPin")field.type=field.type==="text"?"password":"text";
- else return;
- document.querySelector("#showPin").textContent=field.type==="text"?"Masquer":"Afficher";
-});
-function teacherEntry(){
- const configured=!!state.teacherHash;
- if(!configured)return `<section class="card" style="max-width:560px">
-<small>PREMIÈRE UTILISATION · ENSEIGNANT</small><h2>Choisir mon code professeur</h2>
-<p>À faire par le professeur avant de distribuer l’iPad. Ce code reste dans ce navigateur pour ce cycle. Utilisez la navigation normale pour le conserver.</p>
-<label class="field">Mon code à 4 chiffres<input type="password" maxlength="4" inputmode="numeric" id="teacherPin" autocomplete="off"></label>
-<button class="btn secondary" id="generatePin">Générer un code</button> <button class="btn secondary" id="showPin">Afficher</button>
-<label class="field">Confirmer le code<input type="password" maxlength="4" inputmode="numeric" id="confirmPin" autocomplete="off"></label>
-<button class="btn" id="teacherUnlock">Enregistrer et ouvrir</button>
-<p class="muted">Notez votre code à part. Ce verrou local ne vérifie pas l’identité de l’enseignant.</p></section>`;
- return '<div class="card" style="max-width:550px"><h2>'+(configured?'Déverrouiller le mode professeur':'Configuration initiale du mode professeur')+'</h2>'+
- '<p class="muted">'+(configured?'Code défini sur cet appareil. Validez les photos puis touchez « Terminer et verrouiller ».':'Vous êtes sur la page de configuration locale du professeur : choisissez un code de 4 chiffres, hors de la présence des élèves.')+'</p>'+
- '<label class="field"><span>'+(configured?'Code enseignant':'Créer le code local')+'</span><input id="teacherPin" type="password" inputmode="numeric" autocomplete="off" '+(configured?'':'maxlength="4"')+'></label>'+
- '<button class="btn" id="teacherUnlock">'+(configured?'Déverrouiller':'Créer le code et ouvrir')+'</button>'+
- '<p class="muted" style="font-size:12px">Ce code empêche les manipulations accidentelles, mais les données locales restent techniquement modifiables depuis l’appareil.</p></div>';
+const lockKey="acrostudio.protection.v1";
+function locked(){
+ try{
+ const mode=localStorage.getItem(lockKey);
+ return mode===null?!!state.teacherHash:mode==="on";
+ }catch{return true}
 }
+function canReview(){return tab==="prof"&&(!locked()||teacherUnlocked)}
+const mail=document.getElementById("requestCode");
+function status(){
+ document.getElementById("lockStatus").textContent=locked()?"Validation protégée par code":"Validation libre · tout utilisateur peut valider";
+}
+status();
+function teacherEntry(){
+ const active=locked();
+ return `<section class="card" style="margin-bottom:18px"><h2>${active?"Validation protégée":"Validation libre"}</h2>
+ <p>${active?"Saisissez le code enseignant pour valider les photos.":"Sans protection, les élèves peuvent valider eux-mêmes les photos. L’enseignant reste responsable des validations."}</p>
+ <label class="field">Code enseignant<input id="teacherPin" maxlength="4" type="password" inputmode="numeric" autocomplete="off" placeholder="4 chiffres"></label>
+ <button class="btn" id="teacherUnlock">${active?"Déverrouiller":"Activer la protection"}</button>
+ <a class="btn secondary" href="${mail.href}">Demander le code</a>
+ <p class="muted">Protection locale dans ce navigateur, pour les deux cycles de cet appareil.</p></section>`;
+}
+async function checkPin(value){
+ if(!/^\d{4}$/.test(value))return false;
+ const enc=new TextEncoder();
+ const key=await crypto.subtle.importKey("raw",enc.encode(value),"PBKDF2",false,["deriveBits"]);
+ const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode("AcroStudio-EPS-2026-lock"),iterations:600000,hash:"SHA-256"},key,256);
+ return btoa(String.fromCharCode(...new Uint8Array(bits)))==="5x2stEm0mjcbCLdXxOoV0qyUYDOthJqtSc298DqfbGA=";
+}
+function setMode(on){
+ try{localStorage.setItem(lockKey,on?"on":"off")}catch{return toast("Stockage indisponible. Modification annulée.")}
+ teacherUnlocked=false;status();render();
+ toast(on?"Protection activée. Accès verrouillé.":"Validation libre activée");
+}
+window.addEventListener("storage",e=>{
+ if(e.key===lockKey){teacherUnlocked=false;status();if(tab==="prof"){closeModal();render()}}
+});
 function teacherPanel(){
  const items=assessments().sort((a,b)=>(state.approved[a.id]?1:0)-(state.approved[b.id]?1:0));
  const pending=items.filter(e=>!state.approved[e.id]&&e.a.reviewStatus!=="rework").length;
@@ -89,31 +99,31 @@ function teacherPanel(){
  '</article>').join("");
  const old=previousTeacherPanel();
  const tools=old.includes('<div class="section"><h2>Ajouter une figure')?old.slice(old.indexOf('<div class="section"><h2>Ajouter une figure')):"";
- return '<div class="spread section cr-teacher-toolbar"><div><h2>Validation rapide</h2><p class="muted">Sur l’iPad du groupe : regardez la photo, puis validez ou demandez un nouvel essai.</p></div><button class="btn" data-go="repertoire">Terminer et verrouiller</button></div>'+
+ return '<div class="spread section cr-teacher-toolbar"><div><h2>Validation rapide</h2><p class="muted">Sur l’iPad du groupe : regardez la photo, puis validez ou demandez un nouvel essai.</p></div><button class="btn" data-go="repertoire">'+(locked()?'Terminer et verrouiller':'Terminer')+'</button></div>'+
  '<div class="cr-teacher-stats"><span>⏳ '+pending+' à vérifier</span><span>✓ '+approved+' validée(s)</span><span>↻ '+rework+' à corriger</span></div>'+
  (cards?'<div class="cr-teacher-list">'+cards+'</div>':'<div class="empty">Aucun essai à examiner.</div>')+
- '<details class="cr-teacher-extras"><summary>Outils avancés du professeur</summary>'+tools+'<label class="field">Nouveau code professeur<input id="newTeacherPin" type="password" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="4 chiffres"></label><button class="btn" id="changeTeacherPin">Modifier le code et verrouiller</button></details>';
+ (teacherUnlocked?'<details class="cr-teacher-extras"><summary>Outils avancés du professeur</summary>'+tools+'<label class="field">Confirmer le code pour revenir à la validation libre<input type="password" inputmode="numeric" maxlength="4" autocomplete="off" id="disablePin"></label><button class="btn secondary" id="disableProtection">Désactiver la protection</button></details>':'');
 }
 document.addEventListener("click",async e=>{
- if(!e.target.closest("#changeTeacherPin")||tab!=="prof"||!teacherUnlocked)return;
- const pin=document.getElementById("newTeacherPin").value;
- if(!/^\d{4}$/.test(pin))return toast("Choisissez 4 chiffres");
- const hash=await digest("AcroStudioTeacherV1:"+pin);
- if(tab!=="prof"||!teacherUnlocked)return;
- state.teacherHash=hash;save();teacherUnlocked=false;render();toast("Nouveau code enregistré sur cet appareil");
+ if(!e.target.closest("#disableProtection")||tab!=="prof"||!teacherUnlocked)return;
+ const field=document.querySelector("#disablePin");
+ const valid=await checkPin(field.value);
+ if(!teacherUnlocked||tab!=="prof"||!field.isConnected)return;
+ field.value="";
+ if(!valid)return toast("Code incorrect");
+ if(confirm("Autoriser tous les utilisateurs de cet appareil à valider sans code ?"))setMode(false);
 });
 const previousTeacherPanel=profView;
-profView=function(){return teacherUnlocked?teacherPanel():teacherEntry();};
-const prevUnlock=unlock;
+profView=function(){return (teacherUnlocked?"":teacherEntry())+(canReview()?teacherPanel():"")};
 unlock=async function(){
- const input=document.getElementById("teacherPin")?.value||"";
- if(!state.teacherHash){
-  if(!/^\d{4}$/.test(input))return toast("Choisissez 4 chiffres");
-  if(input!==document.getElementById("confirmPin")?.value)return toast("Les deux codes doivent être identiques");
-  if(JSON.parse(localStorage.getItem(KEY)||"{}").teacherHash)return toast("Un code existe déjà. Rechargez la page.");
- }
- await prevUnlock();
- if(tab!=="prof")teacherUnlocked=false;
+ const field=document.getElementById("teacherPin");
+ if(!field||tab!=="prof")return;
+ const active=locked(),valid=await checkPin(field.value);
+ if(!field.isConnected||tab!=="prof"||active!==locked())return;
+ field.value="";
+ if(!valid)return toast("Code incorrect");
+ if(!active)return setMode(true);
+ teacherUnlocked=true;render();
 };
 function lockAfterDecision(){
  navigate("prof");
@@ -165,14 +175,14 @@ async function openReview(id){
  document.getElementById("cr-undo").onclick=()=>{strokes.pop();canvasPreview()};
  document.getElementById("cr-clear").onclick=()=>{strokes=[];canvasPreview()};
  async function saveCorrection(status){
- if(!teacherUnlocked||tab!=="prof")return toast("Accès professeur requis");
+ if(!canReview())return toast("Accès professeur requis");
  
   if(!rawImage||!activeId)return toast("La photo n'est pas encore chargée");
   canvasPreview();
   const canvas=document.getElementById("cr-review-canvas");
   const data=canvas.toDataURL("image/jpeg",.88);
   await dbSet("review-"+id,data);
- if(!teacherUnlocked||tab!=="prof")return toast("Accès professeur requis");
+ if(!canReview())return toast("Accès professeur requis");
  
   const a=state.attempts[id];a.feedback=document.getElementById("cr-feedback").value.trim().slice(0,800);
   a.reviewDate=new Date().toISOString();
@@ -192,7 +202,7 @@ document.addEventListener("click",e=>{
  e.preventDefault();
  e.stopImmediatePropagation();
  const id=b.dataset.id,status=b.dataset.crQuick;
- if(!teacherUnlocked||tab!=="prof")return toast("Accès professeur requis");
+ if(!canReview())return toast("Accès professeur requis");
  
  if(!state.attempts[id]||!fig(id))return toast("Réalisation introuvable");
  const a=state.attempts[id];
@@ -210,7 +220,7 @@ document.addEventListener("click",e=>{
  if(!button)return;
  if(button.dataset.crFilter){directoryFilter=button.dataset.crFilter;render()}
  if(button.dataset.crReview){
- if(!teacherUnlocked||tab!=="prof")return toast("Accès professeur requis");
+ if(!canReview())return toast("Accès professeur requis");
  e.preventDefault();openReview(button.dataset.crReview)}
 },true);
 const previousNavigate=navigate;
