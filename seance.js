@@ -13,10 +13,13 @@ const Studio=(()=>{
  }
  function read(raw){
  valid(raw.length<24000000);const s=JSON.parse(raw);
- valid(s.v===1&&typeof s.title==="string"&&s.title.length<=60&&typeof s.lock==="boolean"&&Array.isArray(s.ids)&&Array.isArray(s.add)&&s.add.length<=150);
+ valid((s.v===1||s.v===2)&&typeof s.title==="string"&&s.title.length<=60&&typeof s.lock==="boolean"&&Array.isArray(s.ids)&&Array.isArray(s.add)&&s.add.length<=150);
  const list=standard.filter(f=>s.ids.includes(f.id)).concat(s.add.map(custom));
  valid(list.length&&list.length===s.ids.length+s.add.length&&new Set(list.map(f=>f.id)).size===list.length);
- return {title:s.title,lock:s.lock,list};
+ if(s.v===1)return {title:s.title,lock:s.lock,list,reserve:[],version:1};
+ valid(Array.isArray(s.reserve)&&s.reserve.length<list.length&&s.reserve.every(id=>list.some(f=>f.id===id)));
+ valid(/^[a-f0-9]{20}$/.test(s.key)&&(!(s.lock||s.reserve.length)||typeof s.proof==="string"&&/^[a-zA-Z0-9+/]{43}=$/.test(s.proof)));
+ return {title:s.title,lock:s.lock,list,reserve:s.reserve,key:s.key,proof:s.proof,version:2};
  }
  async function db(key,value){
  const conn=await new Promise((ok,no)=>{const a=indexedDB.open("AcroStudioPreparation",1);a.onupgradeneeded=()=>a.result.createObjectStore("data");a.onsuccess=()=>ok(a.result);a.onerror=()=>no(a.error)});
@@ -24,12 +27,14 @@ const Studio=(()=>{
  }
  function encode(raw){return btoa(unescape(encodeURIComponent(raw))).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"")}
  function decode(s){return decodeURIComponent(escape(atob(s.replaceAll("-","+").replaceAll("_","/"))))}
- async function check(value){
+ async function derive(value,salt){
  if(!/^\d{4}$/.test(value))return false;
  const enc=new TextEncoder();
  const key=await crypto.subtle.importKey("raw",enc.encode(value),"PBKDF2",false,["deriveBits"]);
- const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode("AcroStudio-EPS-2026-lock"),iterations:600000,hash:"SHA-256"},key,256);
- return btoa(String.fromCharCode(...new Uint8Array(bits)))==="5x2stEm0mjcbCLdXxOoV0qyUYDOthJqtSc298DqfbGA=";
+ const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:600000,hash:"SHA-256"},key,256);
+ return btoa(String.fromCharCode(...new Uint8Array(bits)));
  }
- return {standard,uid,hash,custom,read,db,encode,decode,check};
+ async function check(value){return (await derive(value,"AcroStudio-EPS-2026-lock"))==="5x2stEm0mjcbCLdXxOoV0qyUYDOthJqtSc298DqfbGA=";
+ }
+ return {standard,uid,hash,custom,read,db,encode,decode,check,derive};
 })();

@@ -60,17 +60,20 @@ function status(){
 }
 status();
 function teacherEntry(){
+ if(sessionMode&&!locked()&&hasReserve())return '<section class="card"><h3>Validation libre · Déverrouillage réservé au professeur</h3><label class="field">Code du cycle<input type="password" maxlength="4" id="teacherPin" inputmode="numeric" autocomplete="off"></label><button class="btn" id="teacherUnlock">Gérer les figures verrouillées</button></section>';
  if(sessionMode)return locked()?`<section class="card"><h2>Validation professeur</h2><label class="field">Code enseignant<input type="password" id="teacherPin" maxlength="4" inputmode="numeric" autocomplete="off"></label><button class="btn" id="teacherUnlock">Déverrouiller</button></section>`:'<p class="notice warn">Validation libre choisie pour cette séance.</p>';
 
  const active=locked();
+ if(!active)return '<p class="notice warn">Mode libre hors cycle. Pour choisir votre code et les figures à déverrouiller, préparez un cycle puis ouvrez le lien élève.</p>';
  return `<section class="card" style="margin-bottom:18px"><h2>${active?"Validation protégée":"Validation libre"}</h2>
  <p>${active?"Saisissez le code enseignant pour valider les photos.":"Sans protection, les élèves peuvent valider eux-mêmes les photos. L’enseignant reste responsable des validations."}</p>
  <label class="field">Code enseignant<input id="teacherPin" maxlength="4" type="password" inputmode="numeric" autocomplete="off" placeholder="4 chiffres"></label>
  <button class="btn" id="teacherUnlock">${active?"Déverrouiller":"Activer la protection"}</button>
- <a class="btn secondary" href="${mail.href}">Demander le code</a>
+ <a class="btn secondary" href="${mail.href}">Contacter le concepteur</a>
  <p class="muted">Protection locale dans ce navigateur, pour les deux cycles de cet appareil.</p></section>`;
 }
-const checkPin=Studio.check;
+const checkPin=async value=>sessionMode&&studentSession.version===2?
+  !!studentSession.proof&&(await Studio.derive(value,studentSession.key))===studentSession.proof:Studio.check(value);
 function setMode(on){
  if(sessionMode)return;
  try{localStorage.setItem(lockKey,on?"on":"off")}catch{return toast("Stockage indisponible. Modification annulée.")}
@@ -97,7 +100,7 @@ function teacherPanel(){
  '</article>').join("");
  const old=previousTeacherPanel();
  const tools=old.includes('<div class="section"><h2>Ajouter une figure')?old.slice(old.indexOf('<div class="section"><h2>Ajouter une figure')):"";
- return '<div class="spread section cr-teacher-toolbar"><div><h2>Validation rapide</h2><p class="muted">Sur l’iPad du groupe : regardez la photo, puis validez ou demandez un nouvel essai.</p></div><button class="btn" data-go="repertoire">'+(locked()?'Terminer et verrouiller':'Terminer')+'</button></div>'+
+ return '<div class="spread section cr-teacher-toolbar"><div><h2>Validation rapide</h2><p class="muted">Sur l’iPad du groupe : regardez la photo, puis validez ou demandez un nouvel essai.</p></div><button class="btn" data-go="repertoire">'+(locked()||teacherUnlocked?'Terminer et verrouiller':'Terminer')+'</button></div>'+
  '<div class="cr-teacher-stats"><span>⏳ '+pending+' à vérifier</span><span>✓ '+approved+' validée(s)</span><span>↻ '+rework+' à corriger</span></div>'+
  (cards?'<div class="cr-teacher-list">'+cards+'</div>':'<div class="empty">Aucun essai à examiner.</div>')+
  (teacherUnlocked&&!sessionMode?'<details class="cr-teacher-extras"><summary>Outils avancés du professeur</summary>'+tools+'<label class="field">Confirmer le code pour revenir à la validation libre<input type="password" inputmode="numeric" maxlength="4" autocomplete="off" id="disablePin"></label><button class="btn secondary" id="disableProtection">Désactiver la protection</button></details>':'');
@@ -111,8 +114,51 @@ document.addEventListener("click",async e=>{
  if(!valid)return toast("Code incorrect");
  if(confirm("Autoriser tous les utilisateurs de cet appareil à valider sans code ?"))setMode(false);
 });
+let reserveView=false;
+const hasReserve=()=>sessionMode&&studentSession.reserve?.length;
+const availableLater=()=>studentSession.list.filter(f=>isReserved(f.id));
+function renderReview(){
+ if(!teacherUnlocked||!hasReserve())return teacherPanel();
+ const left=availableLater();
+ const header=`<div class="cyNav"><button class="btn ${reserveView?"secondary":""}" id="reviewTab">Valider les photos</button><button class="btn ${reserveView?"":"secondary"}" id="reserveTab">Débloquer des figures · ${left.length}</button></div>`;
+ if(!reserveView)return header+teacherPanel();
+ return header+`<section class="card"><h2>${escapeHtml(state.group)} · Figures à débloquer</h2>
+ <p>Les changements concernent uniquement ce groupe sur cet appareil. Ils seront inclus dans sa sauvegarde.</p>
+ ${left.length?`<div id="bulkCy">${["A","B","C","D","E",2,3,4,5,"*"].filter(k=>left.some(f=>k==="*"||k===f.level||k===f.n)).map(k=>`<button class="btn secondary sm" data-batch="${k}">${k==="*"?"Tout sélectionner":typeof k==="number"?["","","Duos","Trios","Quatuors","Quintettes"][k]:"Niveau "+k}</button>`).join("")}<button class="btn secondary sm" data-batch="-">Effacer la sélection</button></div>
+ <div id="cyChoices">${left.map(f=>`<label><img src="${f.imageData}" alt=""><input type="checkbox" value="${escapeHtml(f.id)}"> ${escapeHtml(f.name)}<small>${f.n} élèves · Niveau ${f.level}</small></label>`).join("")}</div>`:"<p>Toutes les figures de ce cycle sont disponibles.</p>"}
+ <div class="cyNav cyBottom"><button class="btn secondary" data-go="repertoire">Terminer et verrouiller</button>${left.length?'<button class="btn" id="applyRelease" disabled>Débloquer la sélection</button>':""}</div></section>`;
+}
+const choices=()=>Array.from(document.querySelectorAll("#cyChoices input:checked"));
+function recount(){
+ const n=choices().length,b=document.querySelector("#applyRelease");
+ if(!b)return;
+ b.disabled=!n;b.textContent=n?"Débloquer · "+n:"Débloquer la sélection";
+}
+document.addEventListener("change",e=>{if(e.target.matches("#cyChoices input"))recount()});
+document.addEventListener("click",e=>{
+ if(!teacherUnlocked||tab!=="prof"||!hasReserve())return;
+ const b=e.target.closest("button");if(!b)return;
+ if(["reviewTab","reserveTab"].includes(b.id)){reserveView=b.id==="reserveTab";render();scrollTo(0,0);return}
+ const k=b.dataset.batch;
+ if(k){
+ const ids=new Set(availableLater().filter(f=>k==="*"||k===String(f.n)||k===f.level).map(f=>f.id));
+ document.querySelectorAll("#cyChoices input").forEach(el=>{if(k==="-")el.checked=false;else if(ids.has(el.value))el.checked=true});
+ recount();return;
+ }
+ if(b.id!=="applyRelease")return;
+ const ids=choices().map(el=>el.value),figures=availableLater().filter(f=>ids.includes(f.id));
+ if(!figures.length||!confirm("Débloquer pour "+state.group+" uniquement ?\n\n"+figures.map(f=>f.name).join(" · ")+"\n\nLes figures resteront accessibles pour la suite du cycle."))return;
+ const opened=[...new Set([...(state.opened||[]),...ids])],fresh=[...new Set([...(state.fresh||[]),...ids])];
+ try{localStorage.setItem(KEY,JSON.stringify({...state,opened,fresh}))}catch{return toast("Stockage indisponible. Aucun déverrouillage enregistré.")}
+ Object.assign(state,{opened,fresh});
+ teacherUnlocked=false;reserveView=false;filterN=filterL="Tous";showApprovedOnly=false;
+ navigate("catalogue");
+ openModal(`<div class="cyCelebrate"><span>🔓</span><h2>${ids.length===1?"Nouvelle pyramide débloquée !":ids.length+" nouvelles pyramides débloquées !"}</h2><p>Votre professeur a ouvert de nouvelles possibilités pour ${escapeHtml(state.group)}.</p><button class="btn" id="discoverCy">Découvrir</button></div>`);
+ document.querySelector("#discoverCy").onclick=()=>{closeModal();document.querySelector(".cyNew")?.closest(".card")?.scrollIntoView({block:"center"})};
+});
+
 const previousTeacherPanel=profView;
-profView=function(){return (sessionMode?"":'<p><a class="btn secondary" href="prof.html">Préparer une séance et gérer mes figures →</a></p>')+(teacherUnlocked?"":teacherEntry())+(canReview()?teacherPanel():"")};
+profView=function(){return (sessionMode?"":'<p><a class="btn secondary" href="prof.html">Préparer un cycle et gérer mes figures →</a></p>')+(teacherUnlocked?"":teacherEntry())+(canReview()?renderReview():"")};
 unlock=async function(){
  const field=document.getElementById("teacherPin");
  if(!field||tab!=="prof")return;
@@ -120,7 +166,8 @@ unlock=async function(){
  if(!field.isConnected||tab!=="prof"||active!==locked())return;
  field.value="";
  if(!valid)return toast("Code incorrect");
- if(!active)return setMode(true);
+ if(!active&&!sessionMode)return;
+ reserveView=!active&&!!hasReserve();
  teacherUnlocked=true;render();
 };
 function lockAfterDecision(){

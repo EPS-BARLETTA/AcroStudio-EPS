@@ -97,7 +97,20 @@
 #prepare{color:white;text-decoration:none;font-weight:650;margin-top:12px;padding:10px 14px;border:1px solid #86baf3;border-radius:12px;background:#102e58e6}
 .studentSession #prepare,.studentSession #requestCode{display:none}
 @media(min-width:801px) and (max-height:650px){#acro-splash .acro-splash-left{padding:18px!important}}
-</style></head>
+.cyNav,#bulkCy{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+ .cyBottom{position:sticky;bottom:6px;z-index:3;justify-content:space-between;background:#eff5ff;padding:12px;border-radius:16px}
+ #cyChoices,.cyLocks{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin:18px 0}
+ #cyChoices label,.cyLocks article{border:2px solid #dfe6f3;border-radius:16px;padding:12px;cursor:pointer;overflow:hidden;font-weight:bold;overflow-wrap:anywhere}
+ #cyChoices label:has(:checked){background:#e8f2ff;border-color:#1d5ccd}
+ #cyChoices img,.cyLocks img{display:block;width:100%;height:104px;object-fit:contain}
+ #cyChoices input{width:22px;height:22px;vertical-align:middle;accent-color:#2563eb}
+ #cyChoices small,.cyLocks small{display:block;color:#546380;margin-top:8px}
+ .cyLocks article{cursor:default;background:#f8faff}.cyLocks img{filter:blur(7px);opacity:.55;pointer-events:none}
+ .cyLocks div{position:relative}.cyLocks b{position:absolute;inset:30px 0;text-align:center;font-size:30px}
+ .cyNew{display:block;text-align:center;background:#d4f7e6;color:#05603f;font-weight:850;font-size:13px;padding:7px;letter-spacing:1px}
+ .cyCelebrate{text-align:center;padding:30px}.cyCelebrate span{display:block;font-size:54px}
+ @media(prefers-reduced-motion:no-preference){.cyCelebrate{animation:appearCy .45s ease-out}@keyframes appearCy{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}}
+ </style></head>
 <body>
 <section id="acro-splash" role="dialog" aria-modal="true" aria-label="Bienvenue dans AcroStudio EPS">
  <div class="splash-panel">
@@ -107,15 +120,15 @@
    <h1 class="acro-splash-title">Acro<span>Studio</span> <em>EPS</em></h1>
    <p class="acro-splash-subtitle">Imagine. Essaie. Compose.</p>
    <button class="splash-enter" id="acro-splash-enter" type="button" onclick="document.getElementById('acro-splash').hidden=true;window.scrollTo(0,0)"><span aria-hidden="true">▶</span>&nbsp; Démarrer</button>
-   <a id="prepare" href="prof.html">Préparer ma séance · Professeur →</a><p class="splash-note">Illustration artistique : figure à ne pas reproduire.</p>
+   <a id="prepare" href="prof.html">Préparer mon cycle · Professeur →</a><p class="splash-note">Illustration artistique : figure à ne pas reproduire.</p>
   </div>
  </div>
-<footer id="acro-credit"><div>Conception et développement pédagogique<br><b>Jérôme Barletta · Professeur d’EPS</b><br>Lycée Vauban – Luxembourg</div><div><b id="lockStatus"></b><br>Protection facultative sous la responsabilité de l’enseignant.</div><a id="requestCode" href="mailto:epsbarletta@gmail.com?subject=AcroStudio%20EPS%20%E2%80%93%20Demande%20de%20code%20enseignant&amp;body=Bonjour%20J%C3%A9r%C3%B4me%2C%0D%0A%0D%0AJe%20souhaite%20utiliser%20AcroStudio%20EPS%20avec%20mes%20%C3%A9l%C3%A8ves.%20Pourrais-tu%20me%20communiquer%20le%20code%20permettant%20de%20s%C3%A9curiser%20la%20validation%20des%20pyramides%20%3F%0D%0A%0D%0AMerci%20pour%20le%20partage%20de%20cette%20application%20%21%0D%0A%0D%0ABien%20cordialement%2C%0D%0A">✉　Demander le code</a></footer>
+<footer id="acro-credit"><div>Conception et développement pédagogique<br><b>Jérôme Barletta · Professeur d’EPS</b><br>Lycée Vauban – Luxembourg</div><div><b id="lockStatus"></b><br>Protection facultative sous la responsabilité de l’enseignant.</div><a id="requestCode" href="mailto:epsbarletta@gmail.com?subject=AcroStudio%20EPS%20-%20Contact">Contacter le concepteur</a></footer>
 </section>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="mark">▲</div><div><strong>AcroStudio</strong><small>EPS · Collège</small></div></div><button class="nav active" data-tab="accueil">⌂ &nbsp; Tableau de bord</button><button class="nav" data-tab="groupe">♧ &nbsp; Mon groupe</button><button class="nav" data-tab="catalogue">▦ &nbsp; Bibliothèque</button><button class="nav" data-tab="repertoire">◉ &nbsp; Répertoire du groupe</button><button class="nav" data-tab="composition">▤ &nbsp; Enchaînement</button><button class="nav" data-tab="sauvegarde">💾 &nbsp; Ma séance</button><button class="nav" data-tab="prof">✦ &nbsp; Espace professeur</button><div class="foot">V1 pilote · Données sur cet appareil<br>Photos jamais envoyées au dépôt GitHub</div></aside><main class="main"><div class="top"><div><div class="eyebrow" id="eyebrow">LE STUDIO DES ACROBATES</div><h1 id="page-title">Créer ensemble, progresser ensemble.</h1><div class="muted" id="page-subtitle">Expérimenter · Valider · Composer</div></div><div class="chip" id="group-label">Groupe 1 · 5 élèves</div></div><div id="view"></div></main></div><div id="modal-root"></div><div id="toast" class="toast hidden"></div>
 <script src="figures-reelles.js?v=planches-16"></script>
 <script src="figure-duo-nv1.js?v=1"></script>
-<script src="figures-planches.js?v=3"></script><script src="seance.js?v=1"></script>
+<script src="figures-planches.js?v=3"></script><script src="seance.js?v=2"></script>
 <script>
 "use strict";
 const sessionId=new URLSearchParams(location.search).get("seance"),sessionMode=sessionId!==null;
@@ -134,7 +147,8 @@ for(let n=2;n<=5;n++){for(let i=1;i<=5;i++){const id="EX"+n+"-"+String(i).padSta
 // Conserver la fiche originale Duo B2 et masquer les deux copies visuelles.
 // Aucune photo ni validation déjà enregistrée n'est effacée.
 const hiddenDuplicateFigure=f=>["DUO-B2","DUO-NV1"].includes(f.id)||/^duo complément 2$/i.test(String(f.name||"").trim());
-const baseCatalog=()=>sessionMode?studentSession.list:[...builtInFigures,...state.figures.filter(f=>!builtInFigures.some(b=>b.id===f.id))].filter(f=>!hiddenDuplicateFigure(f));
+const isReserved=id=>sessionMode&&studentSession.reserve?.includes(id)&&!state.opened?.includes(id);
+const baseCatalog=()=>sessionMode?studentSession.list.filter(f=>!isReserved(f.id)):[...builtInFigures,...state.figures.filter(f=>!builtInFigures.some(b=>b.id===f.id))].filter(f=>!hiddenDuplicateFigure(f));
 const fig=id=>baseCatalog().find(f=>f.id===id);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert("Stockage saturé. Exporter une sauvegarde avant de poursuivre.");}};
 const uid=()=>String(Date.now())+"-"+Math.random().toString(36).slice(2,7);
@@ -276,7 +290,7 @@ document.addEventListener("change",async e=>{const t=e.target;if(t.id==="crewCou
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>navigate(b.dataset.tab));
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 render();
-</script><script src="correctifs.js"></script><script src="acro-couverture.js?v=22"></script><script src="acro-fiches.js?v=26"></script><script src="acro-roles.js?v=2.5"></script><script src="acro-evaluation.js?v=3.3"></script><script src="acro-composition.js?v=2.8"></script><script src="acro-sauvegarde.js?v=2.8"></script><script src="acro-ux.js?v=6"></script><script src="acro-lexique.js?v=4"></script><script src="acro-splash-triangle-v5.js?v=5"></script><script>
+</script><script src="correctifs.js"></script><script src="acro-couverture.js?v=22"></script><script src="acro-fiches.js?v=26"></script><script src="acro-roles.js?v=2.5"></script><script src="acro-evaluation.js?v=3.4"></script><script src="acro-composition.js?v=2.8"></script><script src="acro-sauvegarde.js?v=2.9"></script><script src="acro-ux.js?v=7"></script><script src="acro-lexique.js?v=4"></script><script src="acro-splash-triangle-v5.js?v=5"></script><script>
 navigate("accueil");
 (function(){
  const cover=document.getElementById("acro-splash-image");

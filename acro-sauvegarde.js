@@ -105,7 +105,7 @@ async function downloadSession(button){
   const now=new Date(),date=now.toISOString(),name=dateName(now,state.group);
   const copy=JSON.parse(JSON.stringify(state));delete copy.teacherHash;
   copy.lastBackupAt=date;
-  const backup={format:FORMAT,version:1,savedAt:date,group:state.group,state:copy,images:pictures};
+  const backup={cycle:sessionMode?sessionId:null,format:FORMAT,version:1,savedAt:date,group:state.group,state:copy,images:pictures};
   const blob=new Blob([JSON.stringify(backup)],{type:"application/json"});
   if(blob.size>LIMIT)throw Error("Fichier trop volumineux (plus de 120 Mo).");
   readySave={blob,name,file:new File([blob],name,{type:"application/json"}),date};
@@ -151,6 +151,11 @@ async function restore(file){
  if(file.size>LIMIT)return notice("Fichier trop volumineux pour être réimporté.",true);
  try{
   const data=JSON.parse(await file.text()),incoming=valid(data);
+  if((data.cycle&&data.cycle!==sessionId)||(sessionMode&&studentSession.version===2&&data.cycle!==sessionId))throw Error("Cette sauvegarde appartient à un autre cycle. Ouvrez son lien d’origine.");
+  if(sessionMode){
+   incoming.opened=(studentSession.reserve||[]).filter(id=>Array.isArray(incoming.opened)&&incoming.opened.includes(id));
+   incoming.fresh=incoming.opened.filter(id=>Array.isArray(incoming.fresh)&&incoming.fresh.includes(id));
+  }
   const msg="Fichier : "+file.name+"\nGroupe : "+incoming.group+"\nSauvegardé le : "+readDate(data.savedAt)+"\n\nRemplacer le travail actuellement présent sur cet iPad ? Les photos actuelles seront remplacées.";
   if(!confirm(msg))return notice("Import annulé : rien n’a été modifié.");
   await replaceMedias(data.images);

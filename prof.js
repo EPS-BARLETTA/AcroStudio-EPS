@@ -2,46 +2,60 @@
 (async()=>{
 const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"),types=["","","Duo","Trio","Quatuor","Quintette"];
 const mail=(subject,body)=>"mailto:epsbarletta@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
-$("mail").href=mail("AcroStudio EPS – Demande de code enseignant","Bonjour Jérôme,\r\n\r\nJe souhaite utiliser AcroStudio EPS avec mes élèves. Pourrais-tu me communiquer le code permettant de sécuriser la validation des pyramides ?\r\n\r\nMerci pour le partage de cette application !\r\n\r\nBien cordialement,");
 const warn=s=>{$("msg").textContent=s;if(s)$("msg").scrollIntoView({block:"center"})};
 const library=await Studio.db("library")||[],history=await Studio.db("links")||[];
-let missing=new Set(),shown=[],current,images,loading=0;
+let reserve=new Set(),missing=new Set(),shown=[],current,images,loading=0;
 function chips(id,list){$(id).innerHTML=list.map(k=>`<label class="chip"><input type="checkbox" checked value="${k}"> ${types[k]||k}</label>`).join("")}
 chips("counts",[2,3,4,5]);chips("levels",["A","B","C","D","E"]);
 const values=id=>Array.from($(id).querySelectorAll(":checked"),el=>el.value);
 const selected=()=>shown.filter(f=>!missing.has(f.id));
-function tile(f,mine=false){
- return `<div class="tile"><label><img loading="lazy" src="${f.imageData}" alt=""><input type="checkbox" value="${f.id}" ${!mine&&!missing.has(f.id)?"checked":""}> ${esc(f.name)}<small>${types[f.n]} · Niveau ${f.level}</small></label>${mine?'<button data-edit="'+f.id+'">Modifier</button> <button data-del="'+f.id+'">Retirer</button>':""}</div>`;
+const mode=f=>missing.has(f.id)?"off":reserve.has(f.id)?"wait":"open";
+ function setMode(id,m){
+  m==="off"?missing.add(id):missing.delete(id);
+  m==="wait"?reserve.add(id):reserve.delete(id);
+ }
+ function tile(f,mine=false){
+ if(!mine)return `<div class="tile" data-mode="${mode(f)}"><img loading="lazy" src="${f.imageData}" alt=""><b>${esc(f.name)}</b><small>${types[f.n]} · Niveau ${f.level}</small><select data-id="${f.id}" aria-label="Accès · ${esc(f.name)}">${[["open","Disponible"],["wait","🔒 Verrouillée"],["off","Exclue"]].map(([k,t])=>`<option value="${k}" ${mode(f)===k?"selected":""}>${t}</option>`).join("")}</select></div>`;
+  return `<div class="tile"><label><img loading="lazy" src="${f.imageData}" alt=""><input type="checkbox" value="${f.id}" ${!mine&&!missing.has(f.id)?"checked":""}> ${esc(f.name)}<small>${types[f.n]} · Niveau ${f.level}</small></label>${mine?'<button data-edit="'+f.id+'">Modifier</button> <button data-del="'+f.id+'">Retirer</button>':""}</div>`;
 }
-function count(){$("total").textContent=selected().length+" / "+shown.length+" figures retenues"}
-function grid(){
+function count(){
+ const n=selected().length,l=selected().filter(f=>reserve.has(f.id)).length;
+ $("total").textContent=(n-l)+" disponibles · "+l+" verrouillées · "+(shown.length-n)+" exclues";
+ }
+ function grid(){
  const s=$("source").value,ns=values("counts"),ls=values("levels");
  shown=[...(s==="own"?[]:Studio.standard),...(s==="base"?[]:library)].filter(f=>ns.includes(String(f.n))&&ls.includes(f.level));
  $("grid").innerHTML=shown.map(f=>tile(f)).join("")||"Aucune figure pour ces filtres.";
  count();$("secure").hidden=!$("lock").checked;$("free").hidden=$("lock").checked;
 }
-$("grid").onchange=e=>{e.target.checked?missing.delete(e.target.value):missing.add(e.target.value);count();e.stopPropagation()};
-$("setup").onchange=grid;
-$("all").onclick=()=>{shown.forEach(f=>missing.delete(f.id));grid()};
-$("none").onclick=()=>{shown.forEach(f=>missing.add(f.id));grid()};
-function personal(){
+$("grid").onchange=e=>{const el=e.target;setMode(el.dataset.id,el.value);el.closest(".tile").dataset.mode=el.value;count();e.stopPropagation()};
+ $("setup").onchange=grid;
+ for(const [id,m] of [["all","open"],["later","wait"],["none","off"]])$(id).onclick=()=>{shown.forEach(f=>setMode(f.id,m));grid()};
+ for(const k of ["A","B","C","D","E",2,3,4,5])$("batch").add(new Option(types[k]||"Niveau "+k,k));
+ $("batch").onchange=e=>{const k=e.target.value;shown.filter(f=>f.level===k||String(f.n)===k).forEach(f=>setMode(f.id,"wait"));e.target.value=""};
+ function showCode(show){$("pin").type=show?"text":"password";$("show").textContent=show?"Masquer":"Afficher"}
+ $("show").onclick=()=>showCode($("pin").type==="password");
+ $("generate").onclick=()=>{let x;do{x=crypto.getRandomValues(new Uint16Array(1))[0]}while(x>=60000);$("pin").value=String(x%10000).padStart(4,"0");$("repeat").value="";showCode(true)};
+ function personal(){
  $("mine").innerHTML=library.map(f=>tile(f,true)).join("")||"Ajoutez votre première figure pour la retrouver ici.";
  $("contribution").innerHTML="";$("rights").checked=false;
 }
 function page(id){
  warn("");for(const k of ["setup","library","send"])$(k).hidden=k!==id;
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",String(id===b.dataset.page)));
- $("pin").value="";$("out").innerHTML="";
+ $("pin").value=$("repeat").value="";showCode(false);$("out").innerHTML="";
  if(id==="setup")grid();
  if(id==="library")personal();
  if(id==="send"){
  const items=selected();
  $("review").textContent=$("title").value.trim()||"Acrosport";
- $("summary").textContent=items.length+" figures dont "+items.filter(f=>f.id.startsWith("PS-")).length+" personnelles · Niveaux "+[...new Set(items.map(f=>f.level))].sort().join(", ")+" · Validation "+($("lock").checked?"protégée":"libre");
- $("thumbs").innerHTML=items.map(f=>`<img style="width:68px;height:53px;object-fit:contain" src="${f.imageData}" alt="${esc(f.name)}" title="${esc(f.name)}">`).join("");
- $("pinbox").hidden=!$("lock").checked;$("build").disabled=!items.length;
- if(!items.length)warn("Choisissez au moins une figure.");
- links();
+ const later=items.filter(f=>reserve.has(f.id)).length;
+ $("summary").textContent=(items.length-later)+" disponibles · "+later+" verrouillées · "+items.filter(f=>f.id.startsWith("PS-")).length+" personnelles · Validation "+($("lock").checked?"protégée":"libre");
+ $("thumbs").innerHTML=items.map(f=>`<figure class="${mode(f)}"><img style="width:68px;height:53px;object-fit:contain" src="${f.imageData}" alt="${esc(f.name)}"><figcaption>${reserve.has(f.id)?"🔒 ":""}${esc(f.name)}</figcaption></figure>`).join("");
+ $("pinbox").hidden=!$("lock").checked&&!later;$("build").disabled=items.length===later;
+ $("purpose").textContent=$("lock").checked?"Un seul code pour la validation et le déverrouillage des figures.":"La validation reste libre. Seul le déverrouillage des figures nécessite le code.";
+ if(items.length===later)warn("Laissez au moins une figure disponible au début du cycle.");
+  links();
  }
  scrollTo(0,0);
 }
@@ -125,7 +139,7 @@ $("hist").onclick=async e=>{
  if(absent.length){if(!confirm("Réimporter les figures manquantes depuis ce lien dans votre bibliothèque ?"))return;await persist(library.concat(absent.map(Studio.custom)))}
  $("title").value=s.title;$("lock").checked=s.lock;$("source").value=s.add.length?(s.ids.length?"all":"own"):"base";
  const ids=new Set([...s.ids,...s.add.map(f=>f.id)]);
- missing=new Set([...Studio.standard,...library].filter(f=>!ids.has(f.id)).map(f=>f.id));
+ reserve=new Set(s.reserve||[]);missing=new Set([...Studio.standard,...library].filter(f=>!ids.has(f.id)).map(f=>f.id));
  document.querySelectorAll("#counts input,#levels input").forEach(c=>c.checked=true);page("setup");
 };
 function display(h){
@@ -143,9 +157,13 @@ $("build").onclick=async()=>{
  warn("");$("build").disabled=true;
  try{
  const lock=$("lock").checked,items=selected(),title=$("title").value.trim()||"Acrosport",pin=$("pin").value;$("pin").value="";
- if(lock&&!await Studio.check(pin))return warn("Code incorrect. Demandez le code depuis Ma séance.");
+ const later=items.filter(f=>reserve.has(f.id)).map(f=>f.id),needs=lock||later.length;
+ const confirmation=$("repeat").value;$("repeat").value="";showCode(false);
+ if(needs&&(!/^\d{4}$/.test(pin)||pin!==confirmation))return warn("Saisissez deux fois le même code à 4 chiffres.");
+ if(items.length===later.length)return warn("Gardez au moins une figure disponible.");
  const add=items.filter(f=>f.id.startsWith("PS-")),ids=items.filter(f=>!f.id.startsWith("PS-")).map(f=>f.id);
- const config={v:1,key:Studio.uid(),title,lock,ids,add};
+ const key=Studio.uid();
+ const config={v:2,key,title,lock,ids,add,reserve:later,proof:needs?await Studio.derive(pin,key):""};
  let raw=JSON.stringify(config);
  if(add.length&&raw.length>44000){
  const shrink=async src=>{

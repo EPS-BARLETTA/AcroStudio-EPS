@@ -150,7 +150,7 @@ function bottomNav(cur){
 function enhanceCatalog(view){
  view.querySelectorAll(".notice.warn").forEach(n=>n.remove());
  const filters=view.querySelector(".filters");
- const all=baseCatalog();
+ const all=sessionMode?studentSession.list:baseCatalog();
  const cntN=n=>all.filter(f=>n==="Tous"||f.n===n).length;
  const effectifs=[["Tous","Toutes"],[2,"Duos"],[3,"Trios"],[4,"Quatuors"],[5,"À 5"]];
  const chips='<div class="ux-filters">'+
@@ -164,6 +164,9 @@ function enhanceCatalog(view){
  view.querySelectorAll("button[data-detail]").forEach(btn=>{
   const id=btn.dataset.detail,card=btn.closest("article,.card");if(!card||card.dataset.ux)return;
   card.dataset.ux="1";card.classList.add("ux-card");
+  if(state.fresh?.includes(id)){
+   const mark=document.createElement("span");mark.className="cyNew";mark.textContent="NOUVEAU";card.prepend(mark);
+  }
   let s=null;
   if(ap[id])s=["ok","✅ Validée"];
   else if(st[id]&&st[id].reviewStatus==="rework")s=["redo","↻ À refaire"];
@@ -176,7 +179,23 @@ function enhanceCatalog(view){
   const ill=card.querySelector(".illustration,img");
   if(ill&&!ill.dataset.uxClick){ill.dataset.uxClick="1";ill.style.cursor="pointer";ill.addEventListener("click",()=>detail(id))}
  });
+ if(sessionMode&&!showApprovedOnly){
+  const closed=all.filter(f=>isReserved(f.id)&&(filterN==="Tous"||Number(filterN)===f.n)&&(filterL==="Tous"||filterL===f.level));
+  if(closed.length){
+   view.querySelector(".empty")?.remove();
+   view.insertAdjacentHTML("beforeend",`<h3>À débloquer avec le professeur · ${closed.length}</h3><div class="cyLocks">${closed.map(f=>`<article><div><img loading="lazy" src="${f.imageData}" alt=""><b>🔒</b></div>${esc(f.name)}<small>${f.n} élèves · Niveau ${f.level}</small></article>`).join("")}</div>`);
+  }
+ }
 }
+const previousDetail=detail;
+detail=function(id){
+ if(isReserved(id))return;
+ if(state.fresh?.includes(id)){
+ state.fresh=state.fresh.filter(x=>x!==id);save();
+ Array.from(document.querySelectorAll("[data-detail]")).find(el=>el.dataset.detail===id)?.closest(".card")?.querySelector(".cyNew")?.remove();
+ }
+ return previousDetail(id);
+};
 document.addEventListener("click",e=>{
  const b=e.target.closest("button[data-uxn],button[data-uxl],button[data-uxa]");if(!b)return;
  if(b.dataset.uxn)filterN=b.dataset.uxn;
