@@ -11,6 +11,7 @@
 #mine .tile:has(:checked){background:#e7f2ff;border-color:#215de2}#mine label{cursor:pointer}#grid .added{box-shadow:0 0 0 2px #225dd8}#grid .added:before{content:"MA SÉLECTION";display:block;color:#1c4cb1;font-size:12px;font-weight:800}
 #pinbox.match #repeat{background:#b6f5ce!important;border:3px solid #078347!important;box-shadow:0 0 0 3px #d0f8e3;color:#06482b;-webkit-text-fill-color:#06482b}
 #pinbox.mismatch #repeat{background:#ffebeb;border-color:#bb2530}
+#thumbs.full{max-height:none}#thumbs figure.perso{box-shadow:inset 0 0 0 2px #245ce1}#thumbs strong{display:block;color:#1649aa}#more[hidden]{display:none}
 </style></head>
 <body><header><div><b>▲　AcroStudio EPS</b>　/　Espace professeur<a href="memo.html" target="_blank" rel="noopener">Mémo professeur ↗</a><a href="./">Retour à l’accueil</a></div></header>
 <main><h1>Préparer mon cycle</h1><p class="hint">Sélectionnez les figures, puis partagez le même lien avec tous les groupes.</p>
@@ -37,14 +38,14 @@
 <small>En partageant, je confirme les droits de diffusion et l’absence d’élèves identifiables. Seules les figures sélectionnées sont jointes.</small></div>
 <p id="contribution" role="status"></p><div class="row"><span>Dans Mail, destinataire <b id="address">epsbarletta@gmail.com</b></span><button id="copyAddress">Copier l’adresse</button></div>
 <details id="manual"><summary>Mail prérempli · adresse et objet, pièce jointe à ajouter</summary><p>1. Téléchargez le fichier des figures sélectionnées.</p><button id="getFile">Télécharger le fichier</button><p>2. Ouvrez le brouillon et ajoutez manuellement AcroStudio-contribution.json depuis Fichiers.</p><a id="draft" hidden>Ouvrir le brouillon prérempli ↗</a></details></section></div>
-<div id="send" hidden><section><h2 id="review"></h2><p id="summary"></p><div id="thumbs" class="row"></div>
+<div id="send" hidden><section><h2 id="review"></h2><p id="summary"></p><div id="thumbs" class="row"></div><button id="more" aria-controls="thumbs" hidden></button>
 <p class="hint">Chaque nouveau lien crée un cycle indépendant. Pour retrouver les travaux d’un groupe, réutilisez son lien sur le même iPad et dans le même navigateur.</p>
 <div id="pinbox"><h3>Mon code professeur</h3><p class="hint" id="purpose"></p>
  <div class="row"><label>4 chiffres<input type="password" maxlength="4" autocomplete="off" inputmode="numeric" id="pin"></label><label>Confirmation<input type="password" maxlength="4" autocomplete="off" inputmode="numeric" id="repeat"></label></div>
  <div id="pinMatch" role="status"></div><div class="row"><button id="generate">Générer un code</button><button id="show">Afficher</button></div><p class="note">Notez le code avant de diffuser le lien. Ce verrou local reste une aide en classe. Choisissez un code dédié, sans réutiliser un code personnel.</p></div>
 <div class="row"><button data-page="setup">Modifier ma sélection</button><button id="build" class="primary">Créer le lien élève</button></div>
 <div id="out" aria-live="polite"></div></section>
-<section><h2>Mes cycles enregistrés</h2><p class="hint">Un lien enregistré conserve ses réglages d’origine. Pour changer le code ou les figures, reprenez les réglages et créez un nouveau lien.</p><div id="hist"></div></section></div>
+<section><h2>Mes cycles enregistrés</h2><p class="hint">Renommer ou retirer un cycle modifie uniquement cette liste sur cet appareil. Les liens envoyés et les travaux des élèves restent inchangés. Pour changer le code ou les figures, reprenez les réglages et créez un nouveau lien.</p><div id="hist"></div></section></div>
 <details style="margin:22px 0"><summary>Contacter le concepteur</summary><p class="row"><a href="mailto:epsbarletta@gmail.com?subject=AcroStudio%20-%20Suggestion">Proposer une amélioration</a><a href="mailto:epsbarletta@gmail.com?subject=AcroStudio%20-%20Dysfonctionnement">Signaler un dysfonctionnement</a><button data-page="library">Partager mes pyramides</button></p></details></main>
 <dialog id="edit"><form id="form"><h2>Figure personnelle</h2>
 <div class="row"><label>Effectif<select id="n"><option value="2">Duo</option><option value="3">Trio</option><option value="4">Quatuor</option><option value="5">Quintette</option></select></label><label>Niveau<select id="lvl"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></label></div>
@@ -54,4 +55,4 @@
 <div class="row"><label class="action">＋ Image des consignes<input id="more" type="file" accept="image/*" hidden></label><button type="button" id="removeMore">Retirer la 2e image</button></div>
 <p class="note">Utilisez uniquement des images autorisées sans élève identifiable. Toute personne ayant le lien ou le fichier pourra les voir.</p>
 <label hidden>Dans le cycle en préparation<select id="destination"><option value="open">Disponible immédiatement</option><option value="wait">Verrouillée au départ</option><option value="off">Bibliothèque uniquement</option></select></label><p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button class="primary" id="saveFig">Enregistrer et ajouter au cycle</button></div></form></dialog>
-<script src="figures-reelles.js?v=planches-16"></script><script src="figure-duo-nv1.js?v=1"></script><script src="figures-planches.js?v=3"></script><script src="seance.js?v=2"></script><script src="prof.js?v=7"></script></body></html>
+<script src="figures-reelles.js?v=planches-16"></script><script src="figure-duo-nv1.js?v=1"></script><script src="figures-planches.js?v=3"></script><script src="seance.js?v=2"></script><script src="prof.js?v=8"></script></body></html>
