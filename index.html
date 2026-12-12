@@ -90,12 +90,9 @@
 
 #acro-splash .splash-panel{flex:1 0 405px!important;max-height:100%}
 #acro-splash{justify-content:flex-start!important}
-#acro-credit{width:min(100%,1400px);display:flex;align-items:center;justify-content:space-between;gap:12px;color:#c5dcf8;line-height:1.45;font-size:13px;padding:13px 4px 0;flex:none}
-#acro-credit b{color:white}
-#requestCode{display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:white;text-decoration:none;border:1px solid #6f9fe0;background:#113768;border-radius:12px;padding:8px 14px;font-weight:700}
-@media(max-width:800px){#acro-credit{flex-wrap:wrap;font-size:12px;justify-content:center;text-align:center}#acro-splash .splash-panel{flex-basis:520px!important}}
+@media(max-width:800px){#acro-splash .splash-panel{flex-basis:520px!important}}
 #prepare{color:white;text-decoration:none;font-weight:650;margin-top:12px;padding:10px 14px;border:1px solid #86baf3;border-radius:12px;background:#102e58e6}
-#acro-splash #prepare{display:flex;text-decoration:none} .studentSession #acro-splash #prepare,.studentSession #requestCode{display:none}
+#acro-splash #prepare{display:flex;text-decoration:none} .studentSession #acro-splash #prepare{display:none}
 @media(min-width:801px) and (max-height:650px){#acro-splash .acro-splash-left{padding:18px!important}}
 .cyNav,#bulkCy{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
  .cyBottom{position:sticky;bottom:6px;z-index:3;justify-content:space-between;background:#eff5ff;padding:12px;border-radius:16px}
@@ -123,8 +120,8 @@
    <a class="splash-enter" id="prepare" href="prof.html?v=23">Préparer mon cycle · Professeur →</a><p class="splash-note">Illustration artistique : figure à ne pas reproduire.</p>
   </div>
  </div>
-<footer id="acro-credit"><div>Conception et développement pédagogique<br><b>Jérôme Barletta · Professeur d’EPS</b><br>Lycée Vauban – Luxembourg</div><div><b id="lockStatus"></b><br>Protection facultative sous la responsabilité de l’enseignant.</div><a id="requestCode" href="mailto:epsbarletta@gmail.com?subject=AcroStudio%20EPS%20-%20Contact">Contacter le concepteur</a></footer>
 </section>
+<div hidden><span id="lockStatus"></span><a id="requestCode" href="mailto:epsbarletta@gmail.com?subject=AcroStudio%20EPS%20-%20Contact"></a></div>
 <div class="shell" inert><aside class="sidebar"><div class="brand"><div class="mark">▲</div><div><strong>AcroStudio</strong><small>EPS · Collège</small></div></div><button class="nav active" data-tab="accueil">⌂ &nbsp; Tableau de bord</button><button class="nav" data-tab="groupe">♧ &nbsp; Mon groupe</button><button class="nav" data-tab="catalogue">▦ &nbsp; Bibliothèque</button><button class="nav" data-tab="repertoire">◉ &nbsp; Répertoire du groupe</button><button class="nav" data-tab="composition">▤ &nbsp; Enchaînement</button><button class="nav" data-tab="sauvegarde">💾 &nbsp; Ma séance</button><button class="nav" data-tab="prof">✦ &nbsp; Espace professeur</button><div class="foot">V1 pilote · Données sur cet appareil<br>Photos jamais envoyées au dépôt GitHub</div></aside><main class="main"><div class="top"><div><div class="eyebrow" id="eyebrow">LE STUDIO DES ACROBATES</div><h1 id="page-title">Créer ensemble, progresser ensemble.</h1><div class="muted" id="page-subtitle">Expérimenter · Valider · Composer</div></div><div class="chip" id="group-label">Groupe 1 · 5 élèves</div></div><div id="view"></div></main></div><div id="modal-root"></div><div id="toast" class="toast hidden"></div>
 <script src="figures-reelles.js?v=planches-16"></script>
 <script src="figure-duo-nv1.js?v=1"></script>
