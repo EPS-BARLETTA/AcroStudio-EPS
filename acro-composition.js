@@ -25,12 +25,14 @@ function bankItem(id){
 function linksAndTransitions(){
  const figures=placedFigures();
  if(!figures.length)return "";
- return '<div class="acro-order-panel"><div class="acro-order-head"><h3>Ordre de passage</h3><span>Déplacez les cartes pour changer leur position sur scène</span></div>'+
+ const suggestions=["Déplacement","Roulade avant","Roulade arrière","Roue","Saut","Pivot","Passage au sol","Canon","Miroir"];
+ return '<datalist id="transitionIdeas">'+suggestions.map(x=>'<option value="'+x+'"></option>').join("")+'</datalist><div class="acro-order-panel"><div class="acro-order-head"><h3>Ordre de passage</h3><span>Déplacez les cartes pour changer leur position sur scène</span></div>'+
  figures.map((f,i)=>{
  const idx=state.sequence.findIndex(x=>x.key===f.key);
+ const previous=state.stageLinks?.[f.key];
+ const text=previous==="Liaison libre"?state.stageLinkTexts?.[f.key]||"":previous==="À choisir"?"":previous||"";
  return '<div class="acro-order-row"><span class="acro-order-number">'+(i+1)+'</span><strong>'+escapeHtml(fig(f.id).name)+'</strong><span>3 s</span><button class="btn sm secondary" data-left="'+idx+'" aria-label="Avancer cette figure">←</button><button class="btn sm secondary" data-right="'+idx+'" aria-label="Reculer cette figure">→</button><button class="btn sm secondary" data-remove="'+idx+'" aria-label="Retirer de la scène">Retirer</button></div>'+
- (i<figures.length-1?'<div class="acro-link-row"><span>↳ Liaison vers la suivante</span><select data-link-key="'+escapeHtml(f.key)+'" aria-label="Liaison après '+escapeHtml(fig(f.id).name)+'">'+["À choisir","Déplacement","Roulade avant","Roulade arrière","Roue","Saut","Pivot","Passage au sol","Canon","Miroir","Liaison libre"].map(x=>'<option '+((state.stageLinks?.[f.key]||"À choisir")===x?'selected':'')+'>'+x+'</option>').join("")+'</select></div>'+
- '<div class="free-transition" '+(state.stageLinks?.[f.key]==="Liaison libre"?"":"hidden")+'><label style="display:block;margin:10px 0 16px;font-weight:600">Notre liaison entre les figures '+(i+1)+' et '+(i+2)+'<textarea style="width:100%;margin-top:6px;min-height:84px;font-size:16px" rows="3" data-free-key="'+escapeHtml(f.key)+'" placeholder="Ex. On avance en miroir, puis on se rejoint au centre.">'+escapeHtml(state.stageLinkTexts?.[f.key]||"")+'</textarea></label></div>':"");
+ (i<figures.length-1?'<label class="acro-link-row" style="flex-wrap:wrap;padding:12px"><strong style="color:#244875;font-size:14px">↳ Liaison '+(i+1)+' → '+(i+2)+'</strong><input type="text" list="transitionIdeas" style="flex:1 1 270px;min-width:0;font-size:16px;background:white" data-free-key="'+escapeHtml(f.key)+'" placeholder="Ex. Marche de l’astronaute" value="'+escapeHtml(text)+'"></label>':"");
  }).join("")+'</div>';
 }
 composition=function(){
@@ -112,18 +114,11 @@ document.addEventListener("click",e=>{
   if(pos)insertAt(stageSelected,pos);
  }
 });
-document.addEventListener("change",e=>{
- const el=e.target.closest("select[data-link-key]");
- if(!el)return;
- state.stageLinks=state.stageLinks||{};
- state.stageLinks[el.dataset.linkKey]=el.value;save();
- const field=el.closest(".acro-link-row").nextElementSibling;
- field.hidden=el.value!=="Liaison libre";
- if(!field.hidden)field.querySelector("textarea").focus();
-});
 document.addEventListener("input",e=>{
- const field=e.target.closest("textarea[data-free-key]");
+ const field=e.target.closest("input[data-free-key]");
  if(!field)return;
+ state.stageLinks??={};
+ state.stageLinks[field.dataset.freeKey]="Liaison libre";
  state.stageLinkTexts??={};
  state.stageLinkTexts[field.dataset.freeKey]=field.value;
  save();
