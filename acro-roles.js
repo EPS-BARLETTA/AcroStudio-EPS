@@ -2,14 +2,14 @@
 (function(){
 "use strict";
 state.rolesByFigure=state.rolesByFigure&&typeof state.rolesByFigure==="object"?state.rolesByFigure:{};
-const ROLE_NAMES={"":"Non participant / à définir",P:"Porteur",V:"Voltigeur",A:"Aide",S:"Pareur"};
-const ROLE_CLASSES={P:"acro-role-P",V:"acro-role-V",A:"acro-role-A",S:"acro-role-S"};
+const ROLE_NAMES={"":"Choisir un rôle",P:"Porteur",V:"Voltigeur",A:"Aide",S:"Pareur",O:"Observateur / photographe"};
+const ROLE_CLASSES={P:"acro-role-P",V:"acro-role-V",A:"acro-role-A",S:"acro-role-S",O:"acro-role-O"};
 function currentNames(){
  const count=Math.max(4,Math.min(6,Number(state.members)||5));
  const names=Array.isArray(state.prenoms)?state.prenoms:[];
  return Array.from({length:count},(_,i)=>(typeof names[i]==="string"&&names[i].trim()?names[i].trim():"Élève "+(i+1)));
 }
-function getAssignment(id){const a=state.rolesByFigure[id];return a&&typeof a==="object"?a:{};}
+function getAssignment(id){const a=state.rolesByFigure?.[id];return a&&typeof a==="object"?a:{};}
 function roleLabel(role){return ROLE_NAMES[role]||ROLE_NAMES[""];}
 function roleTags(id){
  const people=currentNames(),a=getAssignment(id);
@@ -21,6 +21,22 @@ function roleMarkup(id){
  const rows=names.map((name,i)=>'<label class="acro-role-person" data-role="'+(ROLE_CLASSES[assignments[i]]?assignments[i]:"")+'"><span class="acro-role-firstname">'+escapeHtml(name)+'</span><select class="acro-role-select" data-person="'+i+'" aria-label="Rôle de '+escapeHtml(name)+' pour '+escapeHtml(f?.name||"cette figure")+'">'+Object.entries(ROLE_NAMES).map(([v,label])=>'<option value="'+v+'" '+(assignments[i]===v?'selected':'')+'>'+label+'</option>').join("")+'</select></label>').join("");
  return '<section class="acro-roles-editor" data-figure="'+escapeHtml(id)+'"><div class="acro-roles-head"><div><strong>👥 Qui fait quoi dans cette pyramide ?</strong><p>Choisissez le rôle de chaque élève. Il peut changer à chaque figure.</p></div><button type="button" class="btn sm secondary" id="acro-open-group">Modifier le groupe</button></div><div class="acro-roles-grid">'+rows+'</div><div class="acro-roles-actions"><span class="acro-roles-status" role="status">'+Object.values(assignments).filter(Boolean).length+' rôle(s) attribué(s)</span><button type="button" class="btn sm" id="acro-save-roles">Enregistrer les rôles</button></div><p class="acro-roles-help">Couleurs des rôles attribués : <span class="acro-role-P">Porteur</span>, <span class="acro-role-V">Voltigeur</span>, <span class="acro-role-A">Aide</span>, <span class="acro-role-S">Pareur</span>. Les couleurs des tenues sur la photo sont celles de l’illustration d’origine. Vérifiez la répartition des rôles avec le professeur.</p></section>';
 }
+function progress(id){
+ const roles=getAssignment(id),names=currentNames();
+ const assigned=names.map((_,i)=>roles[i]).filter(r=>Object.prototype.hasOwnProperty.call(ROLE_CLASSES,r));
+ const count=assigned.length+"/"+names.length+" rôles";
+ if(assigned.length<names.length)return {msg:count+" · Choisis un rôle pour chacun."};
+ if(!assigned.includes("P")||!assigned.includes("V"))return {msg:count+" · Il faut au moins un porteur et un voltigeur."};
+ return {ok:true,msg:"✓ "+count+" · Photo disponible"};
+}
+const capture=openCapture;
+openCapture=function(id){
+ if(!fig(id))return;
+ if(progress(id).ok)return capture(id);
+ detail(id);
+ document.querySelector("#modal-root .acro-roles-editor")?.scrollIntoView({block:"center"});
+ toast(progress(id).msg);
+};
 const previousDetail=detail;
 detail=function(id){
  previousDetail(id);
@@ -32,20 +48,27 @@ detail=function(id){
  wrap.innerHTML=roleMarkup(id);
  target.before(wrap.firstElementChild);
  const card=modal.querySelector(".acro-roles-editor");
- card.querySelectorAll(".acro-role-select").forEach(select=>{
-  select.addEventListener("change",()=>{
-   select.closest(".acro-role-person").dataset.role=select.value;
-  });
- });
- card.querySelector("#acro-open-group").addEventListener("click",()=>{closeModal();navigate("groupe")});
- card.querySelector("#acro-save-roles").addEventListener("click",()=>{
-  const vals={};
-  card.querySelectorAll(".acro-role-select").forEach(select=>{if(select.value) vals[select.dataset.person]=select.value});
-  state.rolesByFigure[id]=vals;save();
-  const status=card.querySelector(".acro-roles-status");
-  status.textContent=Object.keys(vals).length+" rôle(s) enregistré(s) pour "+(fig(id)?.name||"cette figure");
-  toast("Rôles enregistrés pour cette pyramide");
- });
+ const controls=[...card.querySelectorAll(".acro-role-select")];
+ const photo=modal.querySelector("#modalPhoto");
+ const status=card.querySelector(".acro-roles-status");
+ function refresh(){
+  const result=progress(id);
+  status.textContent=result.msg;
+  status.style.color=result.ok?"#08734c":"#924500";
+  photo.disabled=!result.ok;
+  photo.style.opacity=result.ok?"1":".62";
+  photo.textContent=result.ok?"📷 Photographier notre essai":"🔒 Compléter les rôles";
+ }
+ controls.forEach(select=>select.addEventListener("change",()=>{
+  select.closest(".acro-role-person").dataset.role=select.value;
+  state.rolesByFigure??={};
+  state.rolesByFigure[id]=Object.fromEntries(controls.filter(el=>el.value).map(el=>[el.dataset.person,el.value]));
+  save();refresh();
+ }));
+ card.querySelector("#acro-open-group").onclick=()=>{closeModal();navigate("groupe")};
+ card.querySelector("#acro-save-roles").remove();
+ card.querySelector(".acro-roles-head p").textContent="Attribuez un rôle à chacun pour ouvrir la caméra. Enregistrement automatique.";
+ refresh();
 };
 const previousRender=render;
 render=function(){
