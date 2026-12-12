@@ -27,24 +27,24 @@ function stats(){
  const names=(Array.isArray(state.prenoms)?state.prenoms:[]).filter(x=>String(x||"").trim());
  const att=state.attempts||{},appr=state.approved||{};
  const ids=Object.keys(att);
- const approved=Object.keys(appr).filter(k=>appr[k]).length;
+ const approved=ids.filter(k=>appr[k]&&att[k]&&fig(k)).length;
  const rework=ids.filter(k=>!appr[k]&&att[k]&&att[k].reviewStatus==="rework").length;
  const pending=ids.filter(k=>!appr[k]&&!(att[k]&&att[k].reviewStatus==="rework")).length;
  const roles=Object.keys(state.rolesByFigure||{}).filter(k=>Object.keys(state.rolesByFigure[k]||{}).length).length;
- const seq=(state.sequence||[]).filter(s=>s.type==="figure").length;
- return {names:names.length,groupDone:names.length>=2,photos:ids.length,approved,pending,rework,roles,seq};
+ const seq=(state.sequence||[]).filter(s=>s.type==="figure"&&appr[s.id]&&att[s.id]&&fig(s.id)).length;
+ return {names:names.length,groupDone:names.length>=2&&names.length===Number(state.members),photos:ids.length,approved,pending,rework,roles,seq};
 }
 function stepState(st){
  return {
   groupe:{done:st.groupDone,label:st.groupDone?st.names+" prénoms":"À compléter"},
   catalogue:{done:st.photos>0,label:st.photos?st.photos+" photo"+(st.photos>1?"s":"")+" prise"+(st.photos>1?"s":""):(st.roles?st.roles+" pyramide(s) préparée(s)":"À faire")},
   repertoire:{done:st.approved>0,label:st.approved+" validée"+(st.approved>1?"s":"")+(st.pending?" · "+st.pending+" en attente":"")+(st.rework?" · "+st.rework+" à refaire":"")},
-  composition:{done:st.seq>0,label:st.seq?st.seq+" pyramide(s) placée(s)":"À construire"}
+  composition:{done:false,label:st.seq?st.seq+" pyramide(s) placée(s)":"À construire"}
  };
 }
 function nextStep(st){
  if(!st.groupDone)return STEPS[0];
- if(!st.photos||(!st.approved&&!st.pending))return STEPS[1];
+ if(!st.photos)return STEPS[1];
  if(!st.approved)return STEPS[2];
  return STEPS[3];
 }
@@ -86,36 +86,64 @@ document.addEventListener("click",e=>{
 },true);
 /* ---------- Accueil guidé ---------- */
 function groupNames(){const n=(Array.isArray(state.prenoms)?state.prenoms:[]).map(x=>String(x||"").trim()).filter(Boolean);return n.length?n.join(", "):(state.members||"")+" ÉLÈVES"}
+const sheet=`<small>ACROSTUDIO · LYCÉE VAUBAN</small><h2>La sécurité en acrosport</h2>
+<strong>Avant chaque essai, obtenez l’accord du professeur. Au moindre déséquilibre ou en cas de douleur, dites « Stop » et démontez ensemble, sans sauter.</strong>
+<h3>01　Avant de monter</h3>
+<p>Vérifiez que les tapis sont joints, stables et la zone dégagée. Retirez bijoux et montres, attachez les cheveux. Pour les lunettes, suivez la consigne du professeur. Tenue ajustée, pieds nus ou chaussettes antidérapantes selon la consigne Vauban.</p>
+<p>Échauffez les articulations et préparez le gainage. Commencez simple. Répartissez les rôles, prévoyez la descente et attendez le « prêt » de chacun.</p>
+<h3>02　Chacun son rôle</h3>
+<p><b>Porteur</b> · Je stabilise mes appuis, je garde le dos plat et le corps gainé. Je pousse avec les jambes. Je préviens dès que je fatigue.</p>
+<p><b>Voltigeur</b> · Je monte doucement, près de l’axe du porteur. Si le porteur est à quatre pattes, je pose mes appuis uniquement aux endroits montrés par le professeur, à l’aplomb des genoux ou des mains, côté bassin ou omoplates. <b>Jamais au milieu du dos.</b></p>
+<p><b>Pareur</b> · Je reste proche, attentif et disponible jusqu’au retour au sol. Je garde les mains libres. Je ne prends pas la photo.</p>
+<h3>03　Du montage à la descente</h3>
+<p>Utilisez les prises apprises en cours, aux poignets plutôt que par les doigts. Communiquez pendant toute la figure. Ne prolongez jamais le maintien pour une photo.</p>
+<p>Au signal, redescendez lentement dans l’ordre inverse du montage. Le porteur reste stable jusqu’au retour au sol du voltigeur. En fin de séance, rangez les tapis.</p>
+<small>Fiche Vauban · Complément pédagogique : Programme EPS, « La sécurité en acrosport » (2023).</small>`;
+const style=document.createElement('style');
+style.textContent=`
+#uxSaveTop,#group-label{display:none!important}
+#safeBtn{background:#fff8e9;color:#874100;border:2px solid #e6a544;border-radius:12px;font-weight:800;padding:0 16px;min-height:44px}
+#safeSheet{max-width:min(660px,92vw);max-height:88dvh;border:0;border-radius:20px;padding:24px;color:#152640;line-height:1.48}
+#safeSheet::backdrop{background:#11223db0}
+#safeSheet h3,#safeSheet small,.parcours small{color:#2155b0;font-weight:800;letter-spacing:1px}
+#safeSheet strong,.goldRule{display:block;color:#763909;background:#fff5da;padding:15px;border-radius:12px}
+#safeSheet button{position:sticky;top:0;float:right}
+.parcours{display:grid;gap:16px;color:#132541}
+.parcours section{padding:clamp(18px,2.4vw,36px);background:white;border-radius:20px;border:1px solid #dde5f1}
+.parcours section:first-child{background:linear-gradient(110deg,#e1ecff,#f9fbff);border-color:#b9cefa}
+.parcours h2{margin:10px 0 18px;font-size:clamp(21px,2.4vw,34px);line-height:1.2}
+.parcours h3{margin:0 0 8px;font-size:18px}
+.parcours p{margin:0;color:#465c77;overflow-wrap:anywhere}
+.acnums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-block:1px solid #dde5f1;padding:20px 0;margin:20px 0}
+.acnums b{display:block;font-size:30px}
+.acnums div{font-weight:650;font-size:14px}
+.goldRule{font-size:15px}
+@media(max-width:600px){.acnums{grid-template-columns:1fr}.acnums b{display:inline;margin-right:10px;font-size:20px}}
+`;
+document.head.append(style);
+const dlg=document.createElement('dialog');dlg.id='safeSheet';dlg.innerHTML='<form method="dialog"><button class="btn">Fermer ×</button></form>'+sheet;document.body.append(dlg);
+document.addEventListener('click',e=>{if(e.target.closest('#safeBtn')){dlg.showModal();dlg.scrollTop=0}});
 home=function(){
- const st=stats(),ss=stepState(st),nx=nextStep(st);
- const done=STEPS.filter(x=>ss[x.tab].done).length;
- return '<section class="uxh">'+
- '<div class="uxh-main"><span class="ux-kicker">'+esc((state.group||"Mon groupe").toUpperCase())+' · '+esc(groupNames())+'</span>'+
- '<h2>Notre parcours acrosport</h2><p>Quatre étapes pour construire, faire valider et présenter vos pyramides.</p>'+
- '<div class="uxh-progress"><div class="uxh-bar"><i style="width:'+(done*25)+'%"></i></div><span>'+done+' / 4 étapes</span></div>'+
- '<button type="button" class="ux-cta" data-go="'+nx.tab+'" style="--c:'+nx.color+'">Continuer · Étape '+nx.n+' : '+esc(nx.title)+'<span aria-hidden="true">→</span></button></div>'+
- '<div class="uxh-kpis">'+
- kpi(st.approved,"Pyramides validées","#16a34a")+kpi(st.pending,"En attente du professeur","#ea6a0c")+kpi(st.seq,"Dans l’enchaînement","#9333ea")+
- '</div></section>'+
- '<div class="ux-steps-grid">'+STEPS.map(s=>{const x=ss[s.tab],cur=s.tab===nx.tab;
-  return '<button type="button" class="ux-step-card'+(x.done?" done":"")+(cur?" current":"")+'" data-go="'+s.tab+'" style="--c:'+s.color+'">'+
-  '<span class="ux-step-top"><span class="ux-ring">'+SVG[s.tab]+'</span><span class="ux-step-n">Étape '+s.n+'</span>'+(x.done?'<span class="ux-step-ok">✓ Fait</span>':cur?'<span class="ux-step-now">En cours</span>':'')+'</span>'+
-  '<strong>'+esc(s.title)+'</strong><span class="ux-step-todo">'+esc(s.todo)+'</span>'+
-  '<span class="ux-step-foot"><span class="ux-step-status">'+esc(x.label)+'</span><span class="ux-step-open">Ouvrir →</span></span></button>'}).join("")+'</div>'+
- '<div class="ux-safety"><span class="ux-ring sm" style="--c:#b7791f">'+SVG.safe+'</span><div><b>Règle d’or</b> — aucune pyramide sans l’accord du professeur. Dos plat, appuis sur les épaules et le bassin, jamais au milieu du dos.</div></div>';
+ const s=stats(), nx=nextStep(s);
+ const msg=[['Saisissez les prénoms du groupe.','Compléter notre groupe'],['Choisissez une pyramide et répartissez les rôles.','Choisir nos pyramides'],['Montrez vos photos au professeur.','Faire valider nos pyramides'],[s.seq?'Poursuivez votre enchaînement.':'Placez vos pyramides validées sur le praticable.','Ouvrir notre enchaînement']][nx.n-1];
+ if(nx.n===3&&s.rework&&!s.pending)msg.splice(0,2,'Consultez les corrections du professeur.','Voir les pyramides à refaire');
+ return `<div class="parcours"><section><small>ÉTAPE ${nx.n} SUR 4</small><h2>${msg[0]}</h2><button class="ux-cta" style="background:${nx.color}!important;outline-color:${nx.color}!important" data-go="${nx.tab}">${msg[1]}　→</button></section>
+ <section><h3>${esc(state.group)} · ${s.names}/${Number(state.members)} prénoms</h3><p>${s.names?esc(groupNames()):'Aucun prénom saisi'}</p>
+ <div class="acnums"><div><b>${s.photos}</b>Pyramides photographiées</div><div style="color:#955000"><b>${s.pending}</b>En attente du prof</div><div style="color:#087552"><b>${s.approved}</b>Validées</div></div>
+ ${s.rework?'<p><b>À refaire · '+s.rework+'</b></p><br>':''}
+ <h3>Notre enchaînement</h3><p>${s.seq?'En construction · '+s.seq+(s.seq===1?' pyramide placée':' pyramides placées'):'À construire'}</p></section>
+ <div class="goldRule"><b>Avant tout essai</b> · Attendez l’accord du professeur. Jamais d’appui au milieu du dos.</div></div>`;
 };
-function kpi(v,l,c){return '<div class="uxh-kpi" style="--c:'+c+'"><b>'+v+'</b><span>'+esc(l)+'</span></div>'}
-/* ---------- Barre d'étapes ---------- */
 function stepper(cur){
  const st=stats(),ss=stepState(st);
  const i=STEPS.findIndex(s=>s.tab===cur),next=STEPS[i+1],prev=STEPS[i-1];
  return '<nav class="ux-stepper" aria-label="Étapes du parcours">'+STEPS.map(s=>'<button type="button" data-go="'+s.tab+'" style="--c:'+s.color+'" class="ux-pill'+(s.tab===cur?" current":"")+(ss[s.tab].done?" done":"")+'"><span>'+(ss[s.tab].done&&s.tab!==cur?"✓":s.n)+'</span>'+esc(s.title)+'</button>').join('<i>›</i>')+'</nav>'+
- '<div class="ux-todo" style="--c:'+STEPS[i].color+'"><span class="ux-ring">'+SVG[STEPS[i].tab]+'</span><p>'+esc(STEPS[i].todo)+'</p>'+(next?'<button type="button" class="ux-next" data-go="'+next.tab+'">Étape '+next.n+' →</button>':'')+'</div>';
+ '<div class="ux-todo" style="--c:'+STEPS[i].color+'"><span class="ux-ring">'+SVG[STEPS[i].tab]+'</span><p>'+esc(STEPS[i].todo)+'</p>'+(cur==="repertoire"&&!stats().approved?'<button class="btn" data-go="prof">Validation professeur →</button>':next?'<button type="button" class="ux-next" data-go="'+next.tab+'">Étape '+next.n+' →</button>':'')+'</div>';
 }
 function bottomNav(cur){
  const i=STEPS.findIndex(s=>s.tab===cur),next=STEPS[i+1],prev=STEPS[i-1];
  return '<div class="ux-bottom">'+(prev?'<button type="button" class="btn secondary" data-go="'+prev.tab+'">← '+esc(prev.title)+'</button>':'<span></span>')+
- (next?'<button type="button" class="btn ux-bottom-next" data-go="'+next.tab+'">Étape suivante : '+esc(next.title)+' →</button>':'<button type="button" class="btn ux-bottom-next" data-go="sauvegarde">💾 Enregistrer ma séance</button>')+'</div>';
+ (cur==="repertoire"&&!stats().approved?'<button class="btn" data-go="prof">Validation professeur →</button>':next?'<button type="button" class="btn ux-bottom-next" data-go="'+next.tab+'">Étape suivante : '+esc(next.title)+' →</button>':'<button type="button" class="btn ux-bottom-next" data-go="sauvegarde">💾 Enregistrer ma séance</button>')+'</div>';
 }
 /* ---------- Bibliothèque : filtres en boutons + statut ---------- */
 function enhanceCatalog(view){
@@ -180,11 +208,11 @@ render=function(){
   if(tab==="catalogue")enhanceCatalog(view);
   if(tab==="repertoire")enhanceRepertoire(view);
   if(tab==="composition")enhanceComposition(view);
-  view.insertAdjacentHTML("afterbegin",stepper(tab));
+
   view.insertAdjacentHTML("beforeend",bottomNav(tab));
  }else if(tab==="accueil"){
-  document.getElementById("eyebrow").textContent="TABLEAU DE BORD";
-  document.getElementById("page-title").textContent="Notre atelier acrosport";
+  document.getElementById("eyebrow").textContent="ACROSTUDIO";
+  document.getElementById("page-title").textContent="Notre parcours acrosport";
   document.getElementById("page-subtitle").textContent="";
  }
  const top=document.querySelector(".top");
@@ -194,6 +222,7 @@ render=function(){
   const b=document.createElement("button");b.type="button";b.id="uxSaveTop";b.className="ux-save-top";b.dataset.go="sauvegarde";b.innerHTML=SVG.sauvegarde+"<span>Fin de séance</span>";
   if(chip){chip.replaceWith(wrap);wrap.append(b,chip)}else{top.append(wrap);wrap.append(b)}
  }
+ if(top&&!document.getElementById("safeBtn"))top.querySelector(".ux-topright").insertAdjacentHTML("beforeend",'<button id="safeBtn" type="button">Sécurité</button>');
  buildSidebar();applyCollapsed(document.body.classList.contains("ux-collapsed"));
 };
 document.body.classList.add("ux-on");

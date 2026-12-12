@@ -27,14 +27,13 @@ repertoire=function(){
  pairs(id,f)+
  (a.reviewStatus==="rework"?'<p class="cr-feedback-text">↻ Le professeur demande un nouvel essai. '+escapeHtml(a.feedback||"")+'</p>':a.feedback?'<p class="cr-feedback-text">'+escapeHtml(a.feedback)+'</p>':'')+
  '<div class="cr-annotation-preview" data-cr-annotation="'+escapeHtml(id)+'"></div>'+
- '<div class="cr-direct-validation"><button type="button" class="btn cr-quick-approve" data-cr-quick="approve" data-id="'+escapeHtml(id)+'">✓ Valider</button><button type="button" class="btn secondary cr-quick-rework" data-cr-quick="rework" data-id="'+escapeHtml(id)+'">↻ À retravailler</button><button type="button" class="btn secondary" data-cr-review="'+escapeHtml(id)+'">✎ Annoter</button></div>'+
  '<div class="cr-repertoire-actions"><button class="btn sm secondary" data-attempt="'+escapeHtml(id)+'">Refaire la photo</button><button class="btn sm secondary" data-edit-roles="'+escapeHtml(id)+'">Rôles</button>'+
  (state.approved[id]?'<button class="btn sm" data-add="'+escapeHtml(id)+'">+ Enchaînement</button>':'')+
  '<button class="btn sm danger" data-delete-photo="'+escapeHtml(id)+'">Supprimer la photo</button></div>'+
  '</article>').join("");
  return '<section class="cr-group"><div class="cr-group-heading"><h2>'+TYPES_NAME[n]+'</h2><span>'+thisGroup.length+' réalisation(s)</span></div>'+(cards||'<div class="cr-empty">Aucune photo enregistrée. Choisissez une figure dans la bibliothèque et photographiez votre essai.</div>')+'</section>';
  }).join("");
- return '<div class="spread section"><h2>Répertoire de '+escapeHtml(state.group)+'</h2><button class="btn secondary sm" id="exportBackup">Sauvegarder le projet</button></div><p class="muted">Comparez chaque réalisation au modèle. Seules les photos validées par le professeur peuvent être ajoutées à l’enchaînement.</p>'+filters+groups;
+ return '<div class="spread section"><h2>Répertoire de '+escapeHtml(state.group)+'</h2><button class="btn secondary sm" data-go="prof">Validation professeur</button></div><p class="muted">Comparez chaque réalisation au modèle. Seules les photos validées par le professeur peuvent être ajoutées à l’enchaînement.</p>'+filters+groups;
 };
 chooseApproved=function(){
  const entries=assessments().filter(e=>state.approved[e.id]);
@@ -53,8 +52,8 @@ function teacherEntry(){
   return '<div class="card" style="max-width:560px"><h2>Configuration du mode professeur nécessaire</h2><p>Le code ne peut plus être créé simplement depuis cet onglet élève. L’enseignant doit configurer le verrou local sur cet iPad, avant la séance.</p><p class="notice warn">Attention : cette protection locale ne remplace pas un véritable compte enseignant sécurisé.</p></div>';
  }
  return '<div class="card" style="max-width:550px"><h2>'+(configured?'Déverrouiller le mode professeur':'Configuration initiale du mode professeur')+'</h2>'+
- '<p class="muted">'+(configured?'Code défini sur cet appareil. Un déverrouillage suffit pour vérifier les figures de cette séance.':'Vous êtes sur la page de configuration locale du professeur : choisissez un code de 6 chiffres minimum, hors de la présence des élèves.')+'</p>'+
- '<label class="field"><span>'+(configured?'Code enseignant':'Créer le code local')+'</span><input id="teacherPin" type="password" inputmode="numeric" autocomplete="off"></label>'+
+ '<p class="muted">'+(configured?'Code défini sur cet appareil. Validez les photos puis touchez « Terminer et verrouiller ».':'Vous êtes sur la page de configuration locale du professeur : choisissez un code de 4 chiffres, hors de la présence des élèves.')+'</p>'+
+ '<label class="field"><span>'+(configured?'Code enseignant':'Créer le code local')+'</span><input id="teacherPin" type="password" inputmode="numeric" autocomplete="off" '+(configured?'':'maxlength="4"')+'></label>'+
  '<button class="btn" id="teacherUnlock">'+(configured?'Déverrouiller':'Créer le code et ouvrir')+'</button>'+
  '<p class="muted" style="font-size:12px">Ce code empêche les manipulations accidentelles, mais les données locales restent techniquement modifiables depuis l’appareil.</p></div>';
 }
@@ -75,19 +74,28 @@ function teacherPanel(){
  '</article>').join("");
  const old=previousTeacherPanel();
  const tools=old.includes('<div class="section"><h2>Ajouter une figure')?old.slice(old.indexOf('<div class="section"><h2>Ajouter une figure')):"";
- return '<div class="spread section cr-teacher-toolbar"><div><h2>Validation rapide</h2><p class="muted">Sur l’iPad du groupe : regardez la photo, puis validez ou demandez un nouvel essai. Aucun code.</p></div></div>'+
+ return '<div class="spread section cr-teacher-toolbar"><div><h2>Validation rapide</h2><p class="muted">Sur l’iPad du groupe : regardez la photo, puis validez ou demandez un nouvel essai.</p></div><button class="btn" data-go="repertoire">Terminer et verrouiller</button></div>'+
  '<div class="cr-teacher-stats"><span>⏳ '+pending+' à vérifier</span><span>✓ '+approved+' validée(s)</span><span>↻ '+rework+' à corriger</span></div>'+
  (cards?'<div class="cr-teacher-list">'+cards+'</div>':'<div class="empty">Aucun essai à examiner.</div>')+
- '<details class="cr-teacher-extras"><summary>Outils avancés du professeur</summary>'+tools+'</details>';
+ '<details class="cr-teacher-extras"><summary>Outils avancés du professeur</summary>'+tools+'<label class="field">Nouveau code professeur<input id="newTeacherPin" type="password" maxlength="4" inputmode="numeric" autocomplete="off" placeholder="4 chiffres"></label><button class="btn" id="changeTeacherPin">Modifier le code et verrouiller</button></details>';
 }
+document.addEventListener("click",async e=>{
+ if(!e.target.closest("#changeTeacherPin")||tab!=="prof"||!teacherUnlocked)return;
+ const pin=document.getElementById("newTeacherPin").value;
+ if(!/^\d{4}$/.test(pin))return toast("Choisissez 4 chiffres");
+ const hash=await digest("AcroStudioTeacherV1:"+pin);
+ if(tab!=="prof"||!teacherUnlocked)return;
+ state.teacherHash=hash;save();teacherUnlocked=false;render();toast("Nouveau code enregistré sur cet appareil");
+});
 const previousTeacherPanel=profView;
-profView=function(){return teacherPanel();};
+profView=function(){return teacherUnlocked?teacherPanel():teacherEntry();};
 const prevUnlock=unlock;
 unlock=async function(){
  const input=document.getElementById("teacherPin")?.value||"";
  if(!state.teacherHash&&!new URLSearchParams(location.search).has("configuration-prof"))return toast("Configuration enseignant nécessaire");
- if(!state.teacherHash&&!/^\d{6,}$/.test(input))return toast("Choisissez au minimum 6 chiffres");
+ if(!state.teacherHash&&!/^\d{4}$/.test(input))return toast("Choisissez 4 chiffres");
  await prevUnlock();
+ if(tab!=="prof")teacherUnlocked=false;
 };
 function lockAfterDecision(){
  navigate("prof");
@@ -139,11 +147,15 @@ async function openReview(id){
  document.getElementById("cr-undo").onclick=()=>{strokes.pop();canvasPreview()};
  document.getElementById("cr-clear").onclick=()=>{strokes=[];canvasPreview()};
  async function saveCorrection(status){
+ if(!teacherUnlocked||tab!=="prof")return toast("Accès professeur requis");
+ 
   if(!rawImage||!activeId)return toast("La photo n'est pas encore chargée");
   canvasPreview();
   const canvas=document.getElementById("cr-review-canvas");
   const data=canvas.toDataURL("image/jpeg",.88);
   await dbSet("review-"+id,data);
+ if(!teacherUnlocked||tab!=="prof")return toast("Accès professeur requis");
+ 
   const a=state.attempts[id];a.feedback=document.getElementById("cr-feedback").value.trim().slice(0,800);
   a.reviewDate=new Date().toISOString();
   if(status==="approved"){state.approved[id]=true;a.reviewStatus="approved"}
@@ -162,6 +174,8 @@ document.addEventListener("click",e=>{
  e.preventDefault();
  e.stopImmediatePropagation();
  const id=b.dataset.id,status=b.dataset.crQuick;
+ if(!teacherUnlocked||tab!=="prof")return toast("Accès professeur requis");
+ 
  if(!state.attempts[id]||!fig(id))return toast("Réalisation introuvable");
  const a=state.attempts[id];
  if(status==="approve"){
@@ -177,12 +191,15 @@ document.addEventListener("click",e=>{
  const button=e.target.closest('button');
  if(!button)return;
  if(button.dataset.crFilter){directoryFilter=button.dataset.crFilter;render()}
- if(button.dataset.crReview){e.preventDefault();openReview(button.dataset.crReview)}
+ if(button.dataset.crReview){
+ if(!teacherUnlocked||tab!=="prof")return toast("Accès professeur requis");
+ e.preventDefault();openReview(button.dataset.crReview)}
 },true);
 const previousNavigate=navigate;
-navigate=function(target){previousNavigate(target);};
+navigate=function(target){if(target!=="prof")teacherUnlocked=false;previousNavigate(target);};
 const previousRender=render;
 render=function(){
+ if(tab!=="prof")teacherUnlocked=false;
  previousRender();
  const ref=document.getElementById("view");
  if(!ref)return;
