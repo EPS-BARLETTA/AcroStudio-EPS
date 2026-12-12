@@ -47,6 +47,7 @@ chooseApproved=function(){
 };
 const lockKey="acrostudio.protection.v1";
 function locked(){
+ if(sessionMode)return studentSession.lock;
  try{
  const mode=localStorage.getItem(lockKey);
  return mode===null?!!state.teacherHash:mode==="on";
@@ -59,6 +60,8 @@ function status(){
 }
 status();
 function teacherEntry(){
+ if(sessionMode)return locked()?`<section class="card"><h2>Validation professeur</h2><label class="field">Code enseignant<input type="password" id="teacherPin" maxlength="4" inputmode="numeric" autocomplete="off"></label><button class="btn" id="teacherUnlock">Déverrouiller</button></section>`:'<p class="notice warn">Validation libre choisie pour cette séance.</p>';
+
  const active=locked();
  return `<section class="card" style="margin-bottom:18px"><h2>${active?"Validation protégée":"Validation libre"}</h2>
  <p>${active?"Saisissez le code enseignant pour valider les photos.":"Sans protection, les élèves peuvent valider eux-mêmes les photos. L’enseignant reste responsable des validations."}</p>
@@ -67,14 +70,9 @@ function teacherEntry(){
  <a class="btn secondary" href="${mail.href}">Demander le code</a>
  <p class="muted">Protection locale dans ce navigateur, pour les deux cycles de cet appareil.</p></section>`;
 }
-async function checkPin(value){
- if(!/^\d{4}$/.test(value))return false;
- const enc=new TextEncoder();
- const key=await crypto.subtle.importKey("raw",enc.encode(value),"PBKDF2",false,["deriveBits"]);
- const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode("AcroStudio-EPS-2026-lock"),iterations:600000,hash:"SHA-256"},key,256);
- return btoa(String.fromCharCode(...new Uint8Array(bits)))==="5x2stEm0mjcbCLdXxOoV0qyUYDOthJqtSc298DqfbGA=";
-}
+const checkPin=Studio.check;
 function setMode(on){
+ if(sessionMode)return;
  try{localStorage.setItem(lockKey,on?"on":"off")}catch{return toast("Stockage indisponible. Modification annulée.")}
  teacherUnlocked=false;status();render();
  toast(on?"Protection activée. Accès verrouillé.":"Validation libre activée");
@@ -102,7 +100,7 @@ function teacherPanel(){
  return '<div class="spread section cr-teacher-toolbar"><div><h2>Validation rapide</h2><p class="muted">Sur l’iPad du groupe : regardez la photo, puis validez ou demandez un nouvel essai.</p></div><button class="btn" data-go="repertoire">'+(locked()?'Terminer et verrouiller':'Terminer')+'</button></div>'+
  '<div class="cr-teacher-stats"><span>⏳ '+pending+' à vérifier</span><span>✓ '+approved+' validée(s)</span><span>↻ '+rework+' à corriger</span></div>'+
  (cards?'<div class="cr-teacher-list">'+cards+'</div>':'<div class="empty">Aucun essai à examiner.</div>')+
- (teacherUnlocked?'<details class="cr-teacher-extras"><summary>Outils avancés du professeur</summary>'+tools+'<label class="field">Confirmer le code pour revenir à la validation libre<input type="password" inputmode="numeric" maxlength="4" autocomplete="off" id="disablePin"></label><button class="btn secondary" id="disableProtection">Désactiver la protection</button></details>':'');
+ (teacherUnlocked&&!sessionMode?'<details class="cr-teacher-extras"><summary>Outils avancés du professeur</summary>'+tools+'<label class="field">Confirmer le code pour revenir à la validation libre<input type="password" inputmode="numeric" maxlength="4" autocomplete="off" id="disablePin"></label><button class="btn secondary" id="disableProtection">Désactiver la protection</button></details>':'');
 }
 document.addEventListener("click",async e=>{
  if(!e.target.closest("#disableProtection")||tab!=="prof"||!teacherUnlocked)return;
@@ -114,7 +112,7 @@ document.addEventListener("click",async e=>{
  if(confirm("Autoriser tous les utilisateurs de cet appareil à valider sans code ?"))setMode(false);
 });
 const previousTeacherPanel=profView;
-profView=function(){return (teacherUnlocked?"":teacherEntry())+(canReview()?teacherPanel():"")};
+profView=function(){return (sessionMode?"":'<p><a class="btn secondary" href="prof.html">Préparer une séance et gérer mes figures →</a></p>')+(teacherUnlocked?"":teacherEntry())+(canReview()?teacherPanel():"")};
 unlock=async function(){
  const field=document.getElementById("teacherPin");
  if(!field||tab!=="prof")return;

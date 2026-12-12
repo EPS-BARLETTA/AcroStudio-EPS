@@ -1,0 +1,43 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Préparer une séance · AcroStudio EPS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142744;background:#f2f5fb;font:16px/1.45 system-ui}header{background:#0d2344;color:white}header>div,main{max-width:1180px;margin:auto;padding:22px 4%}header>div,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header a{color:#c6dcff;margin-left:auto}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1px}h2{font-size:21px}small,.hint{color:#50637e;font-size:14px}a{color:#184eb9}button,.action,input,select,textarea{font:inherit;border:1px solid #c7d4e6;background:white;padding:11px 14px;border-radius:12px;color:#183558;max-width:100%}button,.action{font-weight:680;cursor:pointer;min-height:44px;text-decoration:none}button:hover,.action:hover{border-color:#2563eb}button:disabled{opacity:.55}.primary,nav button[aria-current=true]{background:#205ade;color:white;border-color:#205ade}section,dialog{background:white;border-radius:21px;border:1px solid #dfe7f3;padding:22px;margin:15px 0}label{display:block;font-weight:650}label>input:not([type=checkbox]),textarea,select{display:block;width:100%;margin:6px 0 12px}input[type=checkbox]{width:21px;height:21px;vertical-align:middle;accent-color:#225dd8}nav{gap:7px;margin:20px 0}nav button{flex:1;white-space:nowrap}#grid,#mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin:14px 0}.tile{min-width:0;padding:10px;border:2px solid #e1e9f4;border-radius:16px;overflow-wrap:anywhere;cursor:pointer;font-size:14px}.tile:has(:checked){background:#eff5ff;border-color:#316ee8}.tile img{width:100%;height:106px;object-fit:contain;display:block;background:white;border-radius:10px;margin-bottom:8px}.tile small{display:block;margin:6px}.tile button{padding:7px;font-size:14px}.chip{padding:7px 12px;background:#eef3fb;border-radius:11px;cursor:pointer}.bar{position:sticky;bottom:8px;justify-content:space-between;background:#0d2344;color:white;border-radius:16px;padding:12px 18px;box-shadow:0 5px 16px #13254b25}.note{background:#fff5d8;border-radius:14px;padding:13px;margin:12px 0}.ok{background:#e2f6ec;padding:14px;border-radius:12px}dialog{margin:auto;width:min(580px,95vw);max-height:92dvh;color:inherit}dialog::backdrop{background:#0d234499}#preview img{max-height:125px;max-width:42%;margin:6px}#msg{color:#933817;font-weight:650}#msg:empty{display:none}#hist article{border-top:1px solid #dbe4f3;padding:14px 0}#hist b{flex:1;overflow-wrap:anywhere}#out{overflow-wrap:anywhere}#out a{display:inline-block}#out textarea{height:74px}summary{cursor:pointer}button:focus-visible{outline:3px solid #ef972d}
+</style></head>
+<body><header><div><b>▲　AcroStudio EPS</b>　/　Espace professeur<a href="./">Retour à l’accueil</a></div></header>
+<main><h1>Préparer ma séance</h1><p class="hint">Sélectionnez les figures, puis partagez le même lien avec tous les groupes.</p>
+<nav><button data-page="setup">1　Ma séance</button><button data-page="library">Mes figures</button><button data-page="send">2　Diffuser</button></nav>
+<div id="msg" role="alert"></div>
+<div id="setup">
+<section><label>Nom de la séance<input id="title" maxlength="60" value="Acrosport" placeholder="4e B · Les équilibres"></label>
+<h2>Validation des pyramides</h2>
+<label class="chip"><input type="checkbox" id="lock" checked> Réserver la validation au professeur</label>
+<div id="secure"><p class="hint">Le code sera demandé à la création du lien puis pour chaque ouverture de la validation sur les iPad.</p><a id="mail">Demander le code par mail ↗</a></div>
+<p class="note" id="free" hidden>Validation libre. Les élèves pourront eux-mêmes valider leurs photos.</p></section>
+<section><h2>Catalogue des élèves</h2>
+<label>Source<select id="source"><option value="base">AcroStudio uniquement</option><option value="all">AcroStudio + mes figures</option><option value="own">Mes figures uniquement</option></select></label>
+<p><b>Effectifs</b></p><div id="counts" class="row"></div><br><p><b>Niveaux</b></p><div id="levels" class="row"></div>
+<hr style="border:0;border-top:1px solid #dee5ef;margin:20px 0">
+<div class="row"><button id="all">Tout cocher</button><button id="none">Tout décocher</button><button id="add">＋ Créer une figure</button></div>
+<p class="hint">Décochez les figures à masquer. Seules les cartes cochées visibles ici seront diffusées.</p>
+<div id="grid"></div></section>
+<div class="bar row"><b id="total"></b><button class="primary" data-page="send">Vérifier et diffuser →</button></div></div>
+<div id="library" hidden><section><h2>Ma bibliothèque personnelle</h2><p>Vos figures restent dans ce navigateur, séparées des séances élèves. Exportez-les pour en garder une copie.</p>
+<div class="row"><button class="primary" id="new">＋ Créer une figure</button><button id="backup">Sauvegarder mes figures</button><label class="action">Importer un fichier<input id="import" type="file" accept=".json,application/json" hidden></label></div>
+<div id="mine"></div></section>
+<section><h2>Contribuer à AcroStudio</h2><p>Cochez les figures à proposer à Jérôme. Aucune séance élève ne sera jointe.</p><label><input id="rights" type="checkbox"> Je peux autoriser leur diffusion et mes illustrations ne permettent pas d’identifier d’élève.</label><br>
+<button id="contribute">Préparer ma contribution</button><div id="contribution"></div></section></div>
+<div id="send" hidden><section><h2 id="review"></h2><p id="summary"></p><div id="thumbs" class="row"></div>
+<p class="hint">Chaque nouveau lien crée une séance indépendante. Pour retrouver les travaux d’un groupe, réutilisez son lien sur le même iPad et dans le même navigateur.</p>
+<label id="pinbox">Code enseignant<input type="password" maxlength="4" autocomplete="off" inputmode="numeric" id="pin"></label>
+<div class="row"><button data-page="setup">Modifier ma sélection</button><button id="build" class="primary">Créer le lien élève</button></div>
+<div id="out" aria-live="polite"></div></section>
+<section><h2>Mes liens enregistrés</h2><div id="hist"></div></section></div>
+</main>
+<dialog id="edit"><form id="form"><h2>Figure personnelle</h2>
+<div class="row"><label>Effectif<select id="n"><option value="2">Duo</option><option value="3">Trio</option><option value="4">Quatuor</option><option value="5">Quintette</option></select></label><label>Niveau<select id="lvl"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></label></div>
+<label>Nom facultatif<input id="name" maxlength="70" placeholder="Nom automatique"></label>
+<p><b>Modèle de la pyramide</b></p><div class="row"><label class="action">Appareil photo<input type="file" id="cam" accept="image/*" capture="environment" hidden></label><label class="action">Photothèque<input type="file" id="pic" accept="image/*" hidden></label></div>
+<div id="preview"></div><label>Consignes facultatives<textarea rows="3" maxlength="1200" id="desc"></textarea></label>
+<div class="row"><label class="action">＋ Image des consignes<input id="more" type="file" accept="image/*" hidden></label><button type="button" id="removeMore">Retirer la 2e image</button></div>
+<p class="note">Utilisez uniquement des images autorisées sans élève identifiable. Toute personne ayant le lien ou le fichier pourra les voir.</p>
+<p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button class="primary" id="saveFig">Enregistrer la figure</button></div></form></dialog>
+<script src="figures-reelles.js?v=planches-16"></script><script src="figure-duo-nv1.js?v=1"></script><script src="figures-planches.js?v=3"></script><script src="seance.js?v=1"></script><script src="prof.js?v=1"></script></body></html>

@@ -1,14 +1,14 @@
-const CACHE = 'acrostudio-offline-v11-20261212';
+const CACHE = 'acrostudio-offline-v12-20261212';
 const ASSETS = [
-  './', './index.html', './manifest.webmanifest', './correctifs.js',
+  './prof.html','./prof.js?v=1','./seance.js?v=1','./eleves.js?v=1', './', './index.html', './manifest.webmanifest', './correctifs.js',
   './acro-fiches.css?v=2.8', './acro-roles.css?v=2.5',
   './acro-evaluation.css?v=2.9', './acro-composition.css?v=2.8',
   './acro-sauvegarde.css?v=2.7', './acro-ux.css?v=2',
   './figures-reelles.js?v=planches-16', './figure-duo-nv1.js?v=1',
   './figures-planches.js?v=3', './acro-couverture.js?v=22',
-  './acro-fiches.js?v=25', './acro-roles.js?v=2.5',
-  './acro-evaluation.js?v=3.2', './acro-composition.js?v=2.8',
-  './acro-sauvegarde.js?v=2.8', './acro-ux.js?v=5',
+  './acro-fiches.js?v=26', './acro-roles.js?v=2.5',
+  './acro-evaluation.js?v=3.3', './acro-composition.js?v=2.8',
+  './acro-sauvegarde.js?v=2.8', './acro-ux.js?v=6',
   './acro-lexique.js?v=4', './acro-splash-triangle-v5.js?v=5'
 ];
 self.addEventListener('install', e => {
@@ -31,7 +31,7 @@ self.addEventListener('fetch', e => {
       const cached = await cache.match(e.request);
       if (cached) return cached;
       if (e.request.mode === 'navigate') {
-        const page = await cache.match('./index.html');
+        const page = await cache.match(new URL(e.request.url).pathname.endsWith('/prof.html')?'./prof.html':'./index.html');
         if (page) return page;
       }
       return Response.error();

@@ -1,0 +1,178 @@
+"use strict";
+(async()=>{
+const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"),types=["","","Duo","Trio","Quatuor","Quintette"];
+const mail=(subject,body)=>"mailto:epsbarletta@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+$("mail").href=mail("AcroStudio EPS – Demande de code enseignant","Bonjour Jérôme,\r\n\r\nJe souhaite utiliser AcroStudio EPS avec mes élèves. Pourrais-tu me communiquer le code permettant de sécuriser la validation des pyramides ?\r\n\r\nMerci pour le partage de cette application !\r\n\r\nBien cordialement,");
+const warn=s=>{$("msg").textContent=s;if(s)$("msg").scrollIntoView({block:"center"})};
+const library=await Studio.db("library")||[],history=await Studio.db("links")||[];
+let missing=new Set(),shown=[],current,images,loading=0;
+function chips(id,list){$(id).innerHTML=list.map(k=>`<label class="chip"><input type="checkbox" checked value="${k}"> ${types[k]||k}</label>`).join("")}
+chips("counts",[2,3,4,5]);chips("levels",["A","B","C","D","E"]);
+const values=id=>Array.from($(id).querySelectorAll(":checked"),el=>el.value);
+const selected=()=>shown.filter(f=>!missing.has(f.id));
+function tile(f,mine=false){
+ return `<div class="tile"><label><img loading="lazy" src="${f.imageData}" alt=""><input type="checkbox" value="${f.id}" ${!mine&&!missing.has(f.id)?"checked":""}> ${esc(f.name)}<small>${types[f.n]} · Niveau ${f.level}</small></label>${mine?'<button data-edit="'+f.id+'">Modifier</button> <button data-del="'+f.id+'">Retirer</button>':""}</div>`;
+}
+function count(){$("total").textContent=selected().length+" / "+shown.length+" figures retenues"}
+function grid(){
+ const s=$("source").value,ns=values("counts"),ls=values("levels");
+ shown=[...(s==="own"?[]:Studio.standard),...(s==="base"?[]:library)].filter(f=>ns.includes(String(f.n))&&ls.includes(f.level));
+ $("grid").innerHTML=shown.map(f=>tile(f)).join("")||"Aucune figure pour ces filtres.";
+ count();$("secure").hidden=!$("lock").checked;$("free").hidden=$("lock").checked;
+}
+$("grid").onchange=e=>{e.target.checked?missing.delete(e.target.value):missing.add(e.target.value);count();e.stopPropagation()};
+$("setup").onchange=grid;
+$("all").onclick=()=>{shown.forEach(f=>missing.delete(f.id));grid()};
+$("none").onclick=()=>{shown.forEach(f=>missing.add(f.id));grid()};
+function personal(){
+ $("mine").innerHTML=library.map(f=>tile(f,true)).join("")||"Ajoutez votre première figure pour la retrouver ici.";
+ $("contribution").innerHTML="";$("rights").checked=false;
+}
+function page(id){
+ warn("");for(const k of ["setup","library","send"])$(k).hidden=k!==id;
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",String(id===b.dataset.page)));
+ $("pin").value="";$("out").innerHTML="";
+ if(id==="setup")grid();
+ if(id==="library")personal();
+ if(id==="send"){
+ const items=selected();
+ $("review").textContent=$("title").value.trim()||"Acrosport";
+ $("summary").textContent=items.length+" figures dont "+items.filter(f=>f.id.startsWith("PS-")).length+" personnelles · Niveaux "+[...new Set(items.map(f=>f.level))].sort().join(", ")+" · Validation "+($("lock").checked?"protégée":"libre");
+ $("thumbs").innerHTML=items.map(f=>`<img style="width:68px;height:53px;object-fit:contain" src="${f.imageData}" alt="${esc(f.name)}" title="${esc(f.name)}">`).join("");
+ $("pinbox").hidden=!$("lock").checked;$("build").disabled=!items.length;
+ if(!items.length)warn("Choisissez au moins une figure.");
+ links();
+ }
+ scrollTo(0,0);
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>page(b.dataset.page));
+function preview(){$("preview").innerHTML=images.map(src=>src?'<img src="'+src+'" alt="Aperçu">':"").join("")}
+function edit(f){
+ current=f;$("form").reset();$("err").textContent="";images=[f?.imageData||"",f?.extra||""];
+ if(f){$("name").value=f.name;$("n").value=f.n;$("lvl").value=f.level;$("desc").value=f.description}
+ preview();$("edit").showModal();
+}
+$("new").onclick=$("add").onclick=()=>edit();
+$("cancel").onclick=()=>$("edit").close();
+$("removeMore").onclick=()=>{images[1]="";preview()};
+for(const k of ["cam","pic","more"])$(k).onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const target=images,url=URL.createObjectURL(file);loading++;$("saveFig").disabled=true;
+ try{
+ const im=new Image();im.src=url;await im.decode();
+ const cv=document.createElement("canvas"),scale=Math.min(1,1080/Math.max(im.width,im.height));
+ cv.width=Math.max(1,Math.round(im.width*scale));cv.height=Math.max(1,Math.round(im.height*scale));
+ const ctx=cv.getContext("2d");ctx.fillStyle="white";ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(im,0,0,cv.width,cv.height);
+ target[k==="more"?1:0]=cv.toDataURL("image/jpeg",.78);preview();$("err").textContent="";
+ }catch{$("err").textContent="Image illisible. Essayez une photo JPEG ou PNG."}
+ finally{URL.revokeObjectURL(url);$("saveFig").disabled=!!(--loading)}
+};
+async function persist(next){
+ const merged=JSON.stringify(next);if(merged.length>22000000||next.length>150)throw Error("Bibliothèque trop volumineuse. Exportez vos figures avant de libérer de la place.");
+ await Studio.db("library",next);library.splice(0,library.length,...next);personal();grid();
+}
+$("form").onsubmit=async e=>{
+ e.preventDefault();if(loading)return;
+ if(!images[0])return $("err").textContent="Ajoutez une image du modèle.";
+ const n=+$("n").value,level=$("lvl").value;
+ try{
+ const f=Studio.custom({id:current?.id||"PS-"+Studio.uid(),n,level,name:$("name").value.trim()||types[n]+" "+level+" · "+(library.length+1),description:$("desc").value.trim(),imageData:images[0],extra:images[1]});
+ await persist(current?library.map(x=>x.id===f.id?f:x):library.concat(f));
+ $("edit").close();
+ if(!$("setup").hidden){
+ if($("source").value==="base")$("source").value="all";
+ for(const k of [n,level])document.querySelector('#setup input[value="'+k+'"]').checked=true;
+ missing.delete(f.id);grid();
+ }
+ warn("Figure enregistrée. Retrouvez-la dans Mes figures pour la partager.");
+ }catch(err){$("err").textContent=err.message}
+};
+$("mine").onclick=async e=>{
+ const {edit:id,del}=e.target.dataset;
+ if(id)edit(library.find(f=>f.id===id));
+ if(del&&confirm("Retirer cette figure de la bibliothèque ? Les liens déjà créés resteront identiques."))try{await persist(library.filter(f=>f.id!==del))}catch(err){warn(err.message)}
+};
+function download(raw,name){
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([raw],{type:"application/json"}));a.download=name+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+const pack=figures=>JSON.stringify({format:"AcroStudio-figures-1",figures});
+$("backup").onclick=()=>library.length?download(pack(library),"AcroStudio-figures"):warn("Bibliothèque vide.");
+$("import").onchange=async e=>{
+ try{
+ const file=e.target.files[0];if(!file||file.size>24000000)throw Error("Fichier absent ou trop volumineux.");
+ const data=JSON.parse(await file.text());
+ if(data.format!=="AcroStudio-figures-1"||!Array.isArray(data.figures))throw Error("Choisissez une bibliothèque de figures.");
+ const seen=new Set(library.map(f=>f.id)),add=data.figures.map(Studio.custom).filter(f=>!seen.has(f.id)&&seen.add(f.id));
+ await persist([...library,...add]);warn(add.length+" figure(s) ajoutée(s). Les doublons sont ignorés.");
+ }catch(err){warn(err.message)}finally{e.target.value=""}
+};
+$("contribute").onclick=()=>{
+ const items=library.filter(f=>values("mine").includes(f.id));
+ if(!items.length||!$("rights").checked)return warn("Cochez les figures à proposer et confirmez les droits de diffusion.");
+ warn("");download(pack(items),"AcroStudio-contribution");
+ $("contribution").innerHTML='<p class="ok">Fichier préparé. Joignez AcroStudio-contribution.json au message avant de l’envoyer.</p><a id="letter">Ouvrir mon brouillon de mail ↗</a>';
+ $("letter").href=mail("Contribution au catalogue AcroStudio EPS","Bonjour Jérôme,\r\n\r\nJe te propose ces figures pour enrichir le catalogue AcroStudio EPS. Je confirme avoir les droits nécessaires et j’autorise leur diffusion dans l’application.\r\n\r\nBien cordialement,");
+};
+function links(){
+ $("hist").innerHTML=history.map((h,i)=>`<article class="row"><b>${esc(h.title)}<br><small>${esc(h.date)} · ${h.count} figures · ${h.lock?"protégée":"libre"}</small></b><button data-open="${i}">Retrouver le lien</button><button data-copy="${i}">Reprendre les réglages</button></article>`).join("")||"Vos liens seront conservés dans ce navigateur.";
+}
+$("hist").onclick=async e=>{
+ const {open,copy}=e.target.dataset;
+ if(open!==undefined)return display(history[open]);
+ if(copy===undefined)return;
+ const s=JSON.parse(history[copy].raw);
+ const absent=s.add.filter(f=>!library.some(g=>g.id===f.id));
+ if(absent.length){if(!confirm("Réimporter les figures manquantes depuis ce lien dans votre bibliothèque ?"))return;await persist(library.concat(absent.map(Studio.custom)))}
+ $("title").value=s.title;$("lock").checked=s.lock;$("source").value=s.add.length?(s.ids.length?"all":"own"):"base";
+ const ids=new Set([...s.ids,...s.add.map(f=>f.id)]);
+ missing=new Set([...Studio.standard,...library].filter(f=>!ids.has(f.id)).map(f=>f.id));
+ document.querySelectorAll("#counts input,#levels input").forEach(c=>c.checked=true);page("setup");
+};
+function display(h){
+ const short=new URL("./",location.href).href+"?seance="+h.hash,full=short+"#"+Studio.encode(h.raw),long=full.length>60000;
+ const url=long?short:full;
+ $("out").innerHTML=`<h3 style="margin-top:22px">Lien élève · ${esc(h.title)}</h3><p class="${url.length>2000||long?"note":"ok"}">${long?"Photos volumineuses. Envoyez le lien court ET le fichier de séance. Chaque groupe importe le fichier à la première ouverture.":url.length>2000?"Ce lien contient les images. Si la messagerie le coupe, utilisez le lien court et le fichier de séance.":"Le lien suffit. Les élèves ne configurent rien."}</p>
+ <textarea readonly aria-label="Lien élève" id="url"></textarea><div class="row"><button id="copy" class="primary">Copier le lien</button><button id="share">Partager / AirDrop</button><a class="action" target="_blank" rel="noopener" id="test">Tester le lien</a><button id="file">Fichier de séance</button></div>${!long&&url.length>2000?'<details><summary>Lien court de secours à envoyer avec le fichier</summary><textarea readonly>'+short+'</textarea></details>':''}<p id="feedback"></p>`;
+ $("url").value=url;$("test").href=url;
+ $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(url);$("feedback").textContent="Lien copié."}catch{$("url").select();$("feedback").textContent="Utilisez Copier dans le menu de sélection."}};
+ $("file").onclick=()=>download(h.raw,"AcroStudio-seance-"+h.hash.slice(0,6));
+ $("share").hidden=!navigator.share;$("share").onclick=async()=>{try{await navigator.share({title:h.title,url})}catch(err){if(err.name!=="AbortError")$("feedback").textContent="Utilisez Copier le lien."}};
+ $("out").scrollIntoView({block:"center"});
+}
+$("build").onclick=async()=>{
+ warn("");$("build").disabled=true;
+ try{
+ const lock=$("lock").checked,items=selected(),title=$("title").value.trim()||"Acrosport",pin=$("pin").value;$("pin").value="";
+ if(lock&&!await Studio.check(pin))return warn("Code incorrect. Demandez le code depuis Ma séance.");
+ const add=items.filter(f=>f.id.startsWith("PS-")),ids=items.filter(f=>!f.id.startsWith("PS-")).map(f=>f.id);
+ const config={v:1,key:Studio.uid(),title,lock,ids,add};
+ let raw=JSON.stringify(config);
+ if(add.length&&raw.length>44000){
+ const shrink=async src=>{
+ if(!src)return "";
+ const img=new Image();img.src=src;await img.decode();
+ const canvas=document.createElement("canvas"),ratio=Math.min(1,620/Math.max(img.width,img.height));
+ canvas.width=Math.max(1,Math.round(img.width*ratio));canvas.height=Math.max(1,Math.round(img.height*ratio));
+ canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+ const smaller=canvas.toDataURL("image/webp",.68);
+ const candidate=smaller.startsWith("data:image/webp")?smaller:canvas.toDataURL("image/jpeg",.65);
+ return candidate.length<src.length?candidate:src;
+ };
+ const light=[];
+ for(const f of add){
+ light.push({...f,imageData:await shrink(f.imageData),extra:await shrink(f.extra)});
+ if(JSON.stringify(light).length>44000)break;
+ }
+ if(light.length===add.length){
+ const reduced=JSON.stringify({...config,add:light});
+ if(reduced.length<44000)raw=reduced;
+ }
+ }
+ Studio.read(raw);
+ const h={title,lock,raw,hash:await Studio.hash(raw),date:new Date().toLocaleDateString("fr-FR"),count:items.length};
+ history.unshift(h);try{await Studio.db("links",history)}catch{warn("Stockage plein. Copiez le lien et enregistrez le fichier avant de quitter.")}
+ links();display(h);
+ }catch(err){warn(err.message)}finally{$("build").disabled=false}
+};
+page("setup");
+})().catch(err=>{document.getElementById("msg").textContent="Stockage local inaccessible. "+err.message});

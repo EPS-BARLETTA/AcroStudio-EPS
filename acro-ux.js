@@ -61,7 +61,7 @@ function buildSidebar(){
  STEPS.map(s=>navBtn(s.tab,'<b>'+s.n+'</b>',s.title,ss[s.tab].label,ss[s.tab].done,"",s.color)).join("")+
  '<div class="ux-spacer"></div>'+
  navBtn("sauvegarde",SVG.sauvegarde,"Fin de séance","")+
- navBtn("prof",SVG.prof,"Espace professeur","",false,"ux-prof")+
+ navBtn("prof",SVG.prof,sessionMode?"Validation":"Espace professeur","",false,"ux-prof")+
  '<div class="ux-foot ux-lbl">Données sur cet iPad uniquement</div>';
  aside.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));
 }
@@ -154,8 +154,8 @@ function enhanceCatalog(view){
  const cntN=n=>all.filter(f=>n==="Tous"||f.n===n).length;
  const effectifs=[["Tous","Toutes"],[2,"Duos"],[3,"Trios"],[4,"Quatuors"],[5,"À 5"]];
  const chips='<div class="ux-filters">'+
- '<div class="ux-chiprow"><span class="ux-chiplabel">Effectif</span>'+effectifs.map(([v,l])=>'<button type="button" class="ux-chip'+(String(filterN)===String(v)?" on":"")+'" data-uxn="'+v+'">'+l+' <em>'+cntN(v)+'</em></button>').join("")+'</div>'+
- '<div class="ux-chiprow"><span class="ux-chiplabel">Niveau</span>'+["Tous"].concat(LEVELS).map(l=>'<button type="button" class="ux-chip lvl lvl-'+l+(filterL===l?" on":"")+'" data-uxl="'+l+'">'+l+'</button>').join("")+
+ '<div class="ux-chiprow"><span class="ux-chiplabel">Effectif</span>'+effectifs.filter(([v])=>!sessionMode||v==="Tous"||all.some(f=>f.n===v)).map(([v,l])=>'<button type="button" class="ux-chip'+(String(filterN)===String(v)?" on":"")+'" data-uxn="'+v+'">'+l+' <em>'+cntN(v)+'</em></button>').join("")+'</div>'+
+ '<div class="ux-chiprow"><span class="ux-chiplabel">Niveau</span>'+["Tous"].concat(LEVELS.filter(l=>!sessionMode||all.some(f=>f.level===l))).map(l=>'<button type="button" class="ux-chip lvl lvl-'+l+(filterL===l?" on":"")+'" data-uxl="'+l+'">'+l+'</button>').join("")+
  '<button type="button" class="ux-chip ux-mine'+(showApprovedOnly?" on":"")+'" data-uxa="1">✅ Nos validées</button></div>'+
  '<p class="ux-hint">⚠ Accord du professeur avant tout essai · Touche une carte pour ouvrir la fiche.</p></div>';
  if(filters){filters.style.display="none";filters.insertAdjacentHTML("beforebegin",chips)}
@@ -212,7 +212,7 @@ render=function(){
 
   view.insertAdjacentHTML("beforeend",bottomNav(tab));
  }else if(tab==="accueil"){
-  document.getElementById("eyebrow").textContent=cycleSuffix?"ACROSTUDIO · CYCLE CLASSE":"ACROSTUDIO";
+  document.getElementById("eyebrow").textContent=sessionMode?studentSession.title:cycleSuffix?"ACROSTUDIO · CYCLE CLASSE":"ACROSTUDIO";
   document.getElementById("page-title").textContent="Notre parcours acrosport";
   document.getElementById("page-subtitle").textContent="";
  }
