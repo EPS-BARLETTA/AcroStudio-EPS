@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll("&","&amp;")
 const mail=(subject,body)=>"mailto:epsbarletta@gmail.com?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
 const warn=s=>{$("msg").textContent=s;if(s)$("msg").scrollIntoView({block:"center"})};
 const library=await Studio.db("library")||[],history=await Studio.db("links")||[];
+let focusIds=new Set(),basket=new Set();
 let reserve=new Set(),missing=new Set(),shown=[],current,images,loading=0;
 function chips(id,list){$(id).innerHTML=list.map(k=>`<label class="chip"><input type="checkbox" checked value="${k}"> ${types[k]||k}</label>`).join("")}
 chips("counts",[2,3,4,5]);chips("levels",["A","B","C","D","E"]);
@@ -15,10 +16,9 @@ const mode=f=>missing.has(f.id)?"off":reserve.has(f.id)?"wait":"open";
   m==="wait"?reserve.add(id):reserve.delete(id);
  }
  function tile(f,mine=false){
- if(!mine)return `<div class="tile" data-mode="${mode(f)}"><img loading="lazy" src="${f.imageData}" alt=""><b>${esc(f.name)}</b><small>${types[f.n]} · Niveau ${f.level}</small><select data-id="${f.id}" aria-label="Accès · ${esc(f.name)}">${[["open","Disponible"],["wait","🔒 Verrouillée"],["off","Exclue"]].map(([k,t])=>`<option value="${k}" ${mode(f)===k?"selected":""}>${t}</option>`).join("")}</select></div>`;
+ if(!mine)return `<div class="tile ${focusIds.has(f.id)?"added":""}" data-mode="${mode(f)}"><img loading="lazy" src="${f.imageData}" alt=""><b>${esc(f.name)}</b><small>${types[f.n]} · Niveau ${f.level}</small><select data-id="${f.id}" aria-label="Accès · ${esc(f.name)}">${[["open","Disponible"],["wait","🔒 Verrouillée"],["off","Exclue"]].map(([k,t])=>`<option value="${k}" ${mode(f)===k?"selected":""}>${t}</option>`).join("")}</select></div>`;
   const access=shown.some(x=>x.id===f.id)?mode(f):"off";
-  return `<div class="tile"><label><img loading="lazy" src="${f.imageData}" alt="">${esc(f.name)}<small>${types[f.n]} · Niveau ${f.level}</small><input type="checkbox" value="${f.id}"> Proposer à Jérôme</label>
-  <label>Mon cycle<select data-use="${f.id}">${[["off","Hors du cycle"],["open","Disponible"],["wait","🔒 Verrouillée"]].map(([v,t])=>`<option value="${v}" ${access===v?"selected":""}>${t}</option>`).join("")}</select></label>
+  return `<div class="tile"><label><img loading="lazy" src="${f.imageData}" alt="">${esc(f.name)}<small>${types[f.n]} · Niveau ${f.level}</small><input type="checkbox" value="${f.id}" ${basket.has(f.id)?"checked":""}> Sélectionner</label><small>${access==="off"?"Bibliothèque":access==="wait"?"🔒 Verrouillée dans la prépa":"✓ Disponible dans la prépa"}</small>
   <button data-edit="${f.id}">Modifier</button> <button data-del="${f.id}">Retirer</button></div>`;
 }
 function count(){
@@ -28,7 +28,7 @@ function count(){
  function grid(){
  const s=$("source").value,ns=values("counts"),ls=values("levels");
  shown=[...(s==="own"?[]:Studio.standard),...(s==="base"?[]:library)].filter(f=>ns.includes(String(f.n))&&ls.includes(f.level));
- $("grid").innerHTML=shown.map(f=>tile(f)).join("")||"Aucune figure pour ces filtres.";
+ $("grid").innerHTML=[...shown].sort((a,b)=>Number(focusIds.has(b.id))-Number(focusIds.has(a.id))).map(f=>tile(f)).join("")||"Aucune figure pour ces filtres.";
  count();$("secure").hidden=!$("lock").checked;$("free").hidden=$("lock").checked;
 }
 $("grid").onchange=e=>{const el=e.target;setMode(el.dataset.id,el.value);el.closest(".tile").dataset.mode=el.value;count();e.stopPropagation()};
@@ -42,12 +42,13 @@ $("grid").onchange=e=>{const el=e.target;setMode(el.dataset.id,el.value);el.clos
  $("pinbox").classList.toggle("match",ok);$("pinbox").classList.toggle("mismatch",wrong);
  $("pinMatch").textContent=ok?"✓ Les deux codes correspondent. Créez le lien pour enregistrer ce code.":wrong?"Les codes doivent comporter quatre chiffres identiques dans les deux champs.":"";
  }
+ for(const k of ["pin","repeat"])$(k).addEventListener("change",pinFeedback);
  function showCode(show){pinFeedback();$("pin").type=show?"text":"password";$("show").textContent=show?"Masquer":"Afficher"}
  $("show").onclick=()=>showCode($("pin").type==="password");
  $("generate").onclick=()=>{let x;do{x=crypto.getRandomValues(new Uint16Array(1))[0]}while(x>=60000);$("pin").value=String(x%10000).padStart(4,"0");$("repeat").value="";showCode(true)};
  function personal(){
  $("mine").innerHTML=library.map(f=>tile(f,true)).join("")||"Ajoutez votre première figure pour la retrouver ici.";
- $("rights").checked=false;resetShare();
+ resetShare();
 }
 function page(id){
  warn("");for(const k of ["setup","library","send"])$(k).hidden=k!==id;
@@ -80,13 +81,12 @@ function place(f,m,previous){
  setMode(f.id,m);grid();
 }
 function saveLabel(){
- $("saveFig").textContent=$("destination").value==="off"?"Enregistrer dans ma bibliothèque":current?"Enregistrer les modifications":"Enregistrer et ajouter au cycle";
+ $("saveFig").textContent=current?"Enregistrer les modifications":$("library").hidden?"Ajouter à ma prépa":"Enregistrer et sélectionner";
 }
-$("destination").onchange=saveLabel;
 function edit(f){
  current=f;$("form").reset();$("err").textContent="";images=[f?.imageData||"",f?.extra||""];
  if(f){$("name").value=f.name;$("n").value=f.n;$("lvl").value=f.level;$("desc").value=f.description}
- $("destination").value=f?(shown.some(x=>x.id===f.id)?mode(f):"off"):"open";saveLabel();preview();$("edit").showModal();
+ $("destination").value=f?(shown.some(x=>x.id===f.id)?mode(f):"off"):($("library").hidden?"open":"off");saveLabel();preview();$("edit").showModal();
 }
 $("new").onclick=$("add").onclick=()=>edit();
 $("cancel").onclick=()=>$("edit").close();
@@ -115,7 +115,11 @@ $("form").onsubmit=async e=>{
  const f=Studio.custom({id:current?.id||"PS-"+Studio.uid(),n,level,name:$("name").value.trim()||types[n]+" "+level+" · "+(library.length+1),description:$("desc").value.trim(),imageData:images[0],extra:images[1]});
  const previous=new Set(shown.map(x=>x.id)),dest=$("destination").value;
  await persist(current?library.map(x=>x.id===f.id?f:x):library.concat(f));
- place(f,dest,previous);personal();$("edit").close();
+ if(!current&&$("library").hidden)focusIds=new Set([f.id]);
+ place(f,dest,previous);
+ if(!$("library").hidden)basket.add(f.id);
+ personal();$("edit").close();
+ if(!$("library").hidden){$("chosen").scrollIntoView({block:"center"});return}
  warn(f.name+" · "+(dest==="off"?"Enregistrée dans la bibliothèque uniquement.":(dest==="wait"?"Verrouillée":"Disponible")+" dans le cycle en préparation. Passez à Diffuser pour créer le lien."));
  }catch(err){$("err").textContent=err.message}
 };
@@ -147,20 +151,30 @@ $("copyAddress").onclick=async()=>{
 };
 function selection(){
  const ids=new Set(values("mine")),items=library.filter(f=>ids.has(f.id));
- if(!items.length||!$("rights").checked){info.textContent="Cochez les figures à proposer et confirmez les droits de diffusion.";return null}
+ if(!items.length){info.textContent="Sélectionnez une figure.";return null}
  return pack(items.map(Studio.custom));
 }
 function resetShare(){
  info.textContent="";$("manual").open=false;$("draft").hidden=true;
- $("contribute").textContent="Partager ma contribution"+(values("mine").length?" · "+values("mine").length:"");
+ const n=values("mine").length;
+ $("chosen").textContent=n+(n>1?" figures":" figure");
+ $("toPrep").disabled=$("contribute").disabled=!n;
 }
-$("rights").onchange=resetShare;
-$("mine").onchange=e=>{
- const el=e.target;
- if(!el.dataset.use)return resetShare();
- const f=library.find(x=>x.id===el.dataset.use);
- place(f,el.value,new Set(shown.map(x=>x.id)));
- warn(f.name+" · "+el.selectedOptions[0].textContent+" · "+$("total").textContent);
+$("mine").onchange=()=>{basket=new Set(values("mine"));resetShare()};
+$("toPrep").onclick=()=>{
+ focusIds=new Set(values("mine"));
+ const items=library.filter(f=>focusIds.has(f.id));
+ if(!items.length)return;
+ const previous=new Set(shown.map(f=>f.id));
+ if($("source").value==="base")$("source").value="all";
+ for(const f of items)for(const k of [f.n,f.level])document.querySelector('#setup input[value="'+k+'"]').checked=true;
+ grid();
+ for(const f of shown){
+ if(focusIds.has(f.id))setMode(f.id,reserve.has(f.id)?"wait":"open");
+ else if(!previous.has(f.id))setMode(f.id,"off");
+ }
+ page("setup");
+ $("grid").scrollIntoView({block:"start"});
 };
 $("draft").href=mail(subject,message);
 $("getFile").onclick=()=>{
@@ -216,7 +230,7 @@ $("hist").onclick=async e=>{
  if(absent.length){if(!confirm("Réimporter les figures manquantes depuis ce lien dans votre bibliothèque ?"))return;await persist(library.concat(absent.map(Studio.custom)))}
  $("title").value=s.title;$("lock").checked=s.lock;$("source").value=s.add.length?(s.ids.length?"all":"own"):"base";
  const ids=new Set([...s.ids,...s.add.map(f=>f.id)]);
- reserve=new Set(s.reserve||[]);missing=new Set([...Studio.standard,...library].filter(f=>!ids.has(f.id)).map(f=>f.id));
+ focusIds.clear();reserve=new Set(s.reserve||[]);missing=new Set([...Studio.standard,...library].filter(f=>!ids.has(f.id)).map(f=>f.id));
  document.querySelectorAll("#counts input,#levels input").forEach(c=>c.checked=true);page("setup");
  if(s.v===1)warn("Sélection reprise. Les autres figures sont exclues. Passez celles à ouvrir plus tard en mode Verrouillée, puis créez un nouveau lien avec votre code.");
 };
