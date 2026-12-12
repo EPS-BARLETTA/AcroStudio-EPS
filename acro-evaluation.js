@@ -9,8 +9,30 @@ let directoryFilter="all";
 function modelPhoto(f){return '<div class="cr-comparison-media">'+art(f)+'</div>'}
 function actualPhoto(id,review=false){return '<div class="cr-comparison-media"><img data-media="'+(review?'review-':'photo-')+escapeHtml(id)+'" alt="Photo anonymisée du groupe"></div>'}
 function categoryCount(n){return assessments().filter(e=>e.f.n===n).length}
+function abandoned(id){return state.attempts[id]?.reviewStatus==="abandoned"}
+function studentActions(id){
+ const key=escapeHtml(id),roles='<button class="btn sm secondary" data-edit-roles="'+key+'">'+(photoLock(id)?"Voir les rôles":"Rôles")+'</button>';
+ const add=state.approved[id]?'<button class="btn sm" data-add="'+key+'">+ Enchaînement</button>':"";
+ if(studentSession.auto)return roles+add+'<button class="btn sm secondary" data-attempt="'+key+'">Refaire la photo</button><button class="btn sm danger" data-delete-photo="'+key+'">Supprimer la photo</button>';
+ if(photoLock(id))return roles+add+(abandoned(id)?'<button class="btn sm secondary" data-alternative>Choisir une autre pyramide</button>':"");
+ return roles+'<button class="btn sm" data-attempt="'+key+'">Remplacer la photo</button><button class="btn sm danger" data-abandon="'+key+'">Abandonner cette pyramide</button>';
+}
+function alternatives(){
+ filterN=filterL="Tous";showApprovedOnly=false;navigate("catalogue");
+}
+document.addEventListener("click",event=>{
+ const btn=event.target.closest("button");if(!btn)return;
+ if(btn.hasAttribute("data-alternative"))return alternatives();
+ const id=btn.dataset.abandon,a=state.attempts[id];
+ if(!id||a?.reviewStatus!=="rework"||state.approved[id])return;
+ if(!confirm("Abandonner "+fig(id).name+" ? La photo et les remarques seront conservées. La pyramide restera non validée."))return;
+ a.reviewStatus="abandoned";a.abandonedAt=new Date().toISOString();
+ state.sequence=state.sequence.filter(x=>x.id!==id);
+ save();alternatives();toast("Pyramide abandonnée. Choisissez une autre figure.");
+});
 function reviewState(id){
- if(state.approved[id])return '<span class="cr-review-state approved">✓ Validée</span>';
+ if(abandoned(id))return '<span class="cr-review-state" style="background:#e2e8f0;color:#334155">Abandonnée · Non validée</span>';
+ if(state.approved[id])return '<span class="cr-review-state approved">'+(studentSession.auto?"✓ Prête":"🔒 Validée")+'</span>';
  if(state.attempts[id]?.reviewStatus==="rework")return '<span class="cr-review-state rework">↻ À retravailler</span>';
  return '<span class="cr-review-state pending">⏳ À valider</span>';
 }
@@ -22,14 +44,12 @@ repertoire=function(){
  const filters='<div class="cr-filters"><button class="cr-filter '+(directoryFilter==="all"?'selected':'')+'" data-cr-filter="all">Toutes <b>'+entries.length+'</b></button>'+TYPES.map(n=>'<button class="cr-filter '+(directoryFilter===String(n)?'selected':'')+'" data-cr-filter="'+n+'">'+TYPES_NAME[n]+' <b>'+categoryCount(n)+'</b></button>').join("")+'</div>';
  const groups=(directoryFilter==="all"?TYPES:[Number(directoryFilter)]).map(n=>{
  const thisGroup=entries.filter(e=>e.f.n===n);
- const cards=thisGroup.map(({id,a,f})=>'<article class="card cr-repertoire-card">'+
+ const cards=thisGroup.map(({id,a,f})=>'<article class="card cr-repertoire-card '+(abandoned(id)?'abandoned':'')+'">'+
  '<div class="cr-repertoire-heading"><h3>'+escapeHtml(f.name)+'</h3>'+badge(f)+reviewState(id)+'</div>'+
  pairs(id,f)+
  (a.reviewStatus==="rework"?'<p class="cr-feedback-text">↻ Le professeur demande un nouvel essai. '+escapeHtml(a.feedback||"")+'</p>':a.feedback?'<p class="cr-feedback-text">'+escapeHtml(a.feedback)+'</p>':'')+
  '<div class="cr-annotation-preview" data-cr-annotation="'+escapeHtml(id)+'"></div>'+
- '<div class="cr-repertoire-actions"><button class="btn sm secondary" data-attempt="'+escapeHtml(id)+'">Refaire la photo</button><button class="btn sm secondary" data-edit-roles="'+escapeHtml(id)+'">Rôles</button>'+
- (state.approved[id]?'<button class="btn sm" data-add="'+escapeHtml(id)+'">+ Enchaînement</button>':'')+
- '<button class="btn sm danger" data-delete-photo="'+escapeHtml(id)+'">Supprimer la photo</button></div>'+
+ '<div class="cr-repertoire-actions">'+studentActions(id)+'</div>'+
  '</article>').join("");
  return '<section class="cr-group"><div class="cr-group-heading"><h2>'+TYPES_NAME[n]+'</h2><span>'+thisGroup.length+' réalisation(s)</span></div>'+(cards||'<div class="cr-empty">Aucune photo enregistrée. Choisissez une figure dans la bibliothèque et photographiez votre essai.</div>')+'</section>';
  }).join("");
@@ -86,23 +106,24 @@ window.addEventListener("storage",e=>{
 });
 function teacherPanel(){
  const items=assessments().sort((a,b)=>(state.approved[a.id]?1:0)-(state.approved[b.id]?1:0));
- const pending=items.filter(e=>!state.approved[e.id]&&e.a.reviewStatus!=="rework").length;
+ const pending=items.filter(e=>!state.approved[e.id]&&!["rework","abandoned"].includes(e.a.reviewStatus)).length;
  const approved=items.filter(e=>state.approved[e.id]).length;
  const rework=items.filter(e=>!state.approved[e.id]&&e.a.reviewStatus==="rework").length;
- const cards=items.map(e=>'<article class="card cr-teacher-card">'+
+ const cards=items.map(e=>'<article class="card cr-teacher-card '+(abandoned(e.id)?'abandoned':'')+'">'+
  '<div class="cr-teacher-head"><div><h3>'+escapeHtml(e.f.name)+'</h3><span class="muted">'+TYPES_NAME[e.f.n]+' · '+escapeHtml(state.group)+'</span></div>'+reviewState(e.id)+'</div>'+
  pairs(e.id,e.f)+
  '<div class="cr-teacher-bottom cr-quick-actions">'+
+ (abandoned(e.id)?'<button class="btn secondary" data-cr-quick="reactivate" data-id="'+escapeHtml(e.id)+'">Réactiver pour correction</button>':
  '<button type="button" class="btn cr-quick-approve" data-cr-quick="approve" data-id="'+escapeHtml(e.id)+'">✓ Valider</button>'+
  '<button type="button" class="btn secondary cr-quick-rework" data-cr-quick="rework" data-id="'+escapeHtml(e.id)+'">↻ À corriger</button>'+
- '<button type="button" class="btn secondary" data-cr-review="'+escapeHtml(e.id)+'">✎ Annoter</button>'+
+ '<button type="button" class="btn secondary" data-cr-review="'+escapeHtml(e.id)+'">✎ Annoter</button>')+
  '</div>'+
  (e.a.feedback?'<p class="cr-feedback-text">'+escapeHtml(e.a.feedback)+'</p>':'')+
  '</article>').join("");
  const old=previousTeacherPanel();
  const tools=old.includes('<div class="section"><h2>Ajouter une figure')?old.slice(old.indexOf('<div class="section"><h2>Ajouter une figure')):"";
  return '<div class="spread section cr-teacher-toolbar"><div><h2>Validation rapide</h2><p class="muted">Sur l’iPad du groupe : regardez la photo, puis validez ou demandez un nouvel essai.</p></div><button class="btn" data-go="repertoire">'+(locked()||teacherUnlocked?'Terminer et verrouiller':'Terminer')+'</button></div>'+
- '<div class="cr-teacher-stats"><span>⏳ '+pending+' à vérifier</span><span>✓ '+approved+' validée(s)</span><span>↻ '+rework+' à corriger</span></div>'+
+ '<div class="cr-teacher-stats"><span>⏳ '+pending+' à vérifier</span><span>✓ '+approved+' validée(s)</span><span>↻ '+rework+' à corriger</span><span>'+items.filter(e=>abandoned(e.id)).length+' abandonnée(s)</span></div>'+
  (cards?'<div class="cr-teacher-list">'+cards+'</div>':'<div class="empty">Aucun essai à examiner.</div>')+
  (teacherUnlocked&&!sessionMode?'<details class="cr-teacher-extras"><summary>Outils avancés du professeur</summary>'+tools+'<label class="field">Confirmer le code pour revenir à la validation libre<input type="password" inputmode="numeric" maxlength="4" autocomplete="off" id="disablePin"></label><button class="btn secondary" id="disableProtection">Désactiver la protection</button></details>':'');
 }
@@ -238,7 +259,7 @@ async function openReview(id){
   await dbSet("review-"+id,data);
  if(!canReview())return toast("Accès professeur requis");
  
-  const a=state.attempts[id];a.feedback=document.getElementById("cr-feedback").value.trim().slice(0,800);
+  const a=state.attempts[id];delete a.priorReview;a.feedback=document.getElementById("cr-feedback").value.trim().slice(0,800);
   a.reviewDate=new Date().toISOString();
   if(status==="approved"){state.approved[id]=true;a.reviewStatus="approved"}
   if(status==="rework"){delete state.approved[id];a.reviewStatus="rework";state.sequence=state.sequence.filter(s=>s.id!==id)}
@@ -260,6 +281,10 @@ document.addEventListener("click",e=>{
  
  if(!state.attempts[id]||!fig(id))return toast("Réalisation introuvable");
  const a=state.attempts[id];
+ if(status==="reactivate"&&abandoned(id)){
+  a.reviewStatus="rework";delete a.abandonedAt;save();render();return toast("Pyramide à retravailler");
+ }
+ if(abandoned(id))return;
  if(status==="approve"){
   state.approved[id]=true;a.reviewStatus="approved";a.reviewDate=new Date().toISOString();
   save();render();toast(fig(id).name+" validée");
@@ -292,7 +317,7 @@ render=function(){
   assessments().forEach(({id})=>{
    const panel=[...ref.querySelectorAll("[data-cr-annotation]")].find(el=>el.dataset.crAnnotation===id);
    if(!panel)return;
-   dbGet("review-"+id).then(img=>{if(img&&panel.isConnected)panel.innerHTML='<img class="cr-annotation-img" src="'+img+'" alt="Photographie avec les remarques encerclées par le professeur"><span>Correction du professeur</span>'}).catch(()=>{});
+   dbGet("review-"+id).then(img=>{if(img&&panel.isConnected)panel.innerHTML='<img class="cr-annotation-img" src="'+img+'" alt="Photographie avec les remarques encerclées par le professeur"><span>'+(state.attempts[id]?.priorReview?'Correction de l’essai précédent':'Correction du professeur')+'</span>'}).catch(()=>{});
   });
  }
 };

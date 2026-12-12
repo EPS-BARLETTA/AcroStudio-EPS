@@ -32,6 +32,7 @@ function progress(id){
 const capture=openCapture;
 openCapture=function(id){
  if(!fig(id))return;
+ if(photoLock(id))return toast(photoLock(id));
  if(progress(id).ok)return capture(id);
  detail(id);
  document.querySelector("#modal-root .acro-roles-editor")?.scrollIntoView({block:"center"});
@@ -51,13 +52,22 @@ detail=function(id){
  const controls=[...card.querySelectorAll(".acro-role-select")];
  const photo=modal.querySelector("#modalPhoto");
  const status=card.querySelector(".acro-roles-status");
+ if(photoLock(id)){
+  controls.forEach(el=>el.disabled=true);
+  card.querySelector("#acro-open-group").remove();
+  card.querySelector("#acro-save-roles").remove();
+  card.querySelector(".acro-roles-head p").textContent="Photo et rôles en lecture seule.";
+  status.textContent=photoLock(id);
+  photo.disabled=true;photo.textContent=photoLock(id);
+  return;
+ }
  function refresh(){
   const result=progress(id);
   status.textContent=result.msg;
   status.style.color=result.ok?"#08734c":"#924500";
   photo.disabled=!result.ok;
   photo.style.opacity=result.ok?"1":".62";
-  photo.textContent=result.ok?"📷 Photographier notre essai":"🔒 Compléter les rôles";
+  photo.textContent=result.ok?(state.attempts[id]?.reviewStatus==="rework"?"📷 Remplacer la photo":"📷 Photographier notre essai"):"🔒 Compléter les rôles";
  }
  controls.forEach(select=>select.addEventListener("change",()=>{
   select.closest(".acro-role-person").dataset.role=select.value;

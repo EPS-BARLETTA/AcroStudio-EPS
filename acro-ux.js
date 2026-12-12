@@ -29,10 +29,11 @@ function stats(){
  const ids=Object.keys(att);
  const approved=ids.filter(k=>appr[k]&&att[k]&&fig(k)).length;
  const rework=ids.filter(k=>!appr[k]&&att[k]&&att[k].reviewStatus==="rework").length;
- const pending=ids.filter(k=>!appr[k]&&!(att[k]&&att[k].reviewStatus==="rework")).length;
+ const abandoned=ids.filter(k=>att[k]?.reviewStatus==="abandoned").length;
+ const pending=ids.length-approved-rework-abandoned;
  const roles=Object.keys(state.rolesByFigure||{}).filter(k=>Object.keys(state.rolesByFigure[k]||{}).length).length;
  const seq=(state.sequence||[]).filter(s=>s.type==="figure"&&appr[s.id]&&att[s.id]&&fig(s.id)).length;
- return {names:names.length,groupDone:names.length>=2&&names.length===Number(state.members),photos:ids.length,approved,pending,rework,roles,seq};
+ return {names:names.length,groupDone:names.length>=2&&names.length===Number(state.members),photos:ids.length,approved,pending,rework,abandoned,roles,seq};
 }
 function stepState(st){
  return {
@@ -131,6 +132,7 @@ home=function(){
  return `<div class="parcours"><section><small>${nx.n===2&&s.approved?"À VOUS DE JOUER":"ÉTAPE "+nx.n+" SUR 4"}</small><h2>${msg[0]}</h2><button class="ux-cta" style="background:${nx.color}!important;outline-color:${nx.color}!important" data-go="${nx.tab}">${msg[1]}　→</button></section>
  <section><h3>${esc(state.group)} · ${s.names}/${Number(state.members)} prénoms</h3><p>${s.names?esc(groupNames()):'Aucun prénom saisi'}</p>
  <div class="acnums"><div><b>${s.photos}</b>Pyramides photographiées</div><div style="color:#955000"><b>${s.pending}</b>En attente du prof</div><div style="color:#087552"><b>${s.approved}</b>Validées</div></div>
+ ${s.abandoned?'<p style="color:#475569">Abandonnées · '+s.abandoned+'</p>':''}
  ${s.rework?'<p><b>À refaire · '+s.rework+'</b></p><br>':''}
  <h3>Notre enchaînement</h3><p>${s.seq?'En construction · '+s.seq+(s.seq===1?' pyramide placée':' pyramides placées'):'À construire'}</p></section>
  <div class="goldRule"><b>Avant tout essai</b> · Attendez l’accord du professeur. Jamais d’appui au milieu du dos.</div></div>`;
@@ -168,13 +170,18 @@ function enhanceCatalog(view){
    const mark=document.createElement("span");mark.className="cyNew";mark.textContent="NOUVEAU";card.prepend(mark);
   }
   let s=null;
-  if(ap[id])s=["ok",studentSession.auto?"✓ Prête":"✅ Validée"];
+  if(ap[id])s=["ok",studentSession.auto?"✓ Prête":"🔒 Validée"];
+  else if(st[id]?.reviewStatus==="abandoned"){s=["abandoned","Abandonnée · Non validée"];card.classList.add("abandoned")}
   else if(st[id]&&st[id].reviewStatus==="rework")s=["redo","↻ À refaire"];
   else if(st[id])s=["wait","⏳ En attente du prof"];
-  else if(rl[id]&&Object.keys(rl[id]).length)s=["roles","👥 Rôles choisis"];
+  else if(rl[id]&&Object.keys(rl[id]).length)s=["roles","À réaliser · Rôles saisis"];
   if(s){const tag=document.createElement("span");tag.className="ux-status "+s[0];tag.textContent=s[1];card.prepend(tag);card.classList.add("ux-has-"+s[0])}
   btn.textContent="Voir la fiche";
-  const ph=card.querySelector("button[data-attempt]");if(ph)ph.textContent="📷 Photo";
+  const ph=card.querySelector("button[data-attempt]");if(ph){
+   if(photoLock(id))ph.remove();
+   else ph.textContent=st[id]?.reviewStatus==="rework"?"Remplacer la photo":"📷 Photo";
+  }
+  if(!s){const label=document.createElement("span");label.className="ux-status";label.style.background="white";label.textContent="À réaliser";card.prepend(label)}
   [...card.querySelectorAll("p,small,span,div")].filter(el=>!el.children.length&&/Planche enseignant|Figure issue|Planche de figures|Statique|Prototype|sous contrôle du professeur|Accord professeur requis/.test(el.textContent)).forEach(el=>{const f=fig(id);if(f&&f.points&&f.points!=="—"){el.textContent="Cotation "+f.points+" pt";el.classList.add("ux-points")}else el.remove()});
   const ill=card.querySelector(".illustration,img");
   if(ill&&!ill.dataset.uxClick){ill.dataset.uxClick="1";ill.style.cursor="pointer";ill.addEventListener("click",()=>detail(id))}
