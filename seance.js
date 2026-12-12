@@ -26,7 +26,26 @@ const Studio=(()=>{
  try{return await new Promise((ok,no)=>{const t=conn.transaction("data",value===undefined?"readonly":"readwrite"),store=t.objectStore("data"),r=value===undefined?store.get(key):store.put(value,key);t.oncomplete=()=>ok(r.result);t.onabort=()=>no(t.error)})}finally{conn.close()}
  }
  function encode(raw){return btoa(unescape(encodeURIComponent(raw))).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"")}
- function decode(s){return decodeURIComponent(escape(atob(s.replaceAll("-","+").replaceAll("_","/"))))}
+ // Stable order for shared links. Append only, never reorder.
+ const codes=['DUO-A1', 'DUO-A2', 'PL-DUOS-A3', 'DUO-B3', 'DUO-A3', 'DUO-B1', 'DUO-C1', 'DUO-C2', 'DUO-C3', 'DUO-C4', 'DUO-D1', 'PL-DUOS-D2', 'DUO-D4', 'PL-DUOS-E1', 'PL-DUOS-E2', 'PL-DUOS-E3', 'DUO-D2', 'TRIO-A1', 'PL-TRIOS-A2', 'TRIO-A3', 'PL-XT-ESCALIER', 'PL-XT-PLANCHE-PYR', 'TRIO-B1', 'TRIO-B2', 'TRIO-B3', 'TRIO-A2', 'TRIO-C2', 'TRIO-C1', 'PL-XT-PORTIQUE-GENOUX', 'TRIO-D2', 'TRIO-D1', 'PL-TRIOS-D2', 'TRIO-C3', 'PL-TRIOS-E1', 'TRIO-D3', 'PL-TRIOS-E3', 'PL-QUATUORS-A1', 'PL-QUATUORS-A2', 'PL-QUATUORS-A3', 'PL-XQ-LIGNE', 'PL-XQ-CUISSES', 'PL-XQ-DEUX-DEBOUT', 'PL-QUATUORS-B1', 'PL-QUATUORS-B2', 'PL-QUATUORS-B3', 'PL-XQ-ESCALIER', 'PL-XQ-CHAINE', 'PL-QUATUORS-C1', 'PL-QUATUORS-C2', 'PL-QUATUORS-C3', 'PL-XQ-EPAULES', 'PL-QUATUORS-D1', 'PL-QUATUORS-D2', 'PL-QUINTETS-A1', 'PL-QUINTETS-A2', 'PL-QUINTETS-B1', 'PL-QUINTETS-B2', 'PL-QUINTETS-C1', 'PL-QUINTETS-C2', 'PL-QUINTETS-D1', 'PL-QUINTETS-D2'];
+ function compact(raw){
+  const c=JSON.parse(raw);
+  if(c.v!==2||c.add.length)return encode(raw);
+  let flags=0n;
+  codes.forEach((id,i)=>{if(c.ids.includes(id))flags|=(c.reserve.includes(id)?2n:1n)<<BigInt(i*2)});
+  const token="~"+encode(JSON.stringify([c.key,c.title,+c.lock,c.proof,flags.toString(16)]));
+  return decode(token)===raw?token:encode(raw);
+ }
+ function decode(s){
+ if(s.startsWith("~")){
+  const [key,title,lock,proof,bits]=JSON.parse(unpack(s.slice(1)));
+  const flags=BigInt("0x"+bits),ids=[],reserve=[];
+  codes.forEach((id,i)=>{const mode=(flags>>BigInt(i*2))&3n;if(mode)ids.push(id);if(mode===2n)reserve.push(id)});
+  return JSON.stringify({v:2,key,title,lock:!!lock,ids,add:[],reserve,proof});
+ }
+ return unpack(s);
+ }
+ function unpack(s){return decodeURIComponent(escape(atob(s.replaceAll("-","+").replaceAll("_","/"))))}
  async function derive(value,salt){
  if(!/^\d{4}$/.test(value))return false;
  const enc=new TextEncoder();
@@ -36,5 +55,5 @@ const Studio=(()=>{
  }
  async function check(value){return (await derive(value,"AcroStudio-EPS-2026-lock"))==="5x2stEm0mjcbCLdXxOoV0qyUYDOthJqtSc298DqfbGA=";
  }
- return {standard,uid,hash,custom,read,db,encode,decode,check,derive};
+ return {standard,uid,hash,custom,read,db,encode,compact,decode,check,derive};
 })();

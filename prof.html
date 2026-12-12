@@ -12,6 +12,15 @@
 #pinbox.match #repeat{background:#b6f5ce!important;border:3px solid #078347!important;box-shadow:0 0 0 3px #d0f8e3;color:#06482b;-webkit-text-fill-color:#06482b}
 #pinbox.mismatch #repeat{background:#ffebeb;border-color:#bb2530}
 #thumbs.full{max-height:none}#thumbs figure.perso{box-shadow:inset 0 0 0 2px #245ce1}#thumbs strong{display:block;color:#1649aa}#expandGrid[hidden]{display:none}
+#send .step{color:#245ac7;font-size:12px;letter-spacing:1.6px;font-weight:800;margin-bottom:8px}
+#send h2,#send h3{margin:0 0 8px}#send .hint{margin:6px 0 14px}
+#send .codes{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:14px;max-width:640px}
+.codes input{letter-spacing:.35em;text-align:center;font-size:21px;min-width:0;height:52px}
+.codes label{min-width:0}#show{height:52px}#pinMatch:not(:empty){margin-top:12px}
+#out:empty{display:none}#out{margin-top:18px;background:#edfaf5;padding:20px;border-radius:16px;border:1px solid #99dac0}
+#out h3{color:#096044}#out .row{margin-top:16px}#out .row>*{flex:1;text-align:center}
+#out details{margin-top:14px}#out #feedback:empty{display:none}
+@media(max-width:580px){#send .codes{grid-template-columns:1fr 1fr}#show{grid-column:span 2}#out .row{display:grid}}
 </style></head>
 <body><header><div><b>▲　AcroStudio EPS</b>　/　Espace professeur<a href="memo.html" target="_blank" rel="noopener">Mémo professeur ↗</a><a href="./">Retour à l’accueil</a></div></header>
 <main><h1>Préparer mon cycle</h1><p class="hint">Sélectionnez les figures, puis partagez le même lien avec tous les groupes.</p>
@@ -35,12 +44,13 @@
 <small>En partageant, je confirme les droits de diffusion et l’absence d’élèves identifiables. Seules les figures sélectionnées sont jointes.</small></div>
 <p id="contribution" role="status"></p><div class="row"><span>Dans Mail, destinataire <b id="address">epsbarletta@gmail.com</b></span><button id="copyAddress">Copier l’adresse</button></div>
 <button id="getFile" hidden>Télécharger les figures sélectionnées</button></section></div>
-<div id="send" hidden><section><h2 id="review"></h2><p id="summary"></p><div id="thumbs" class="row"></div><button id="expandGrid" aria-controls="thumbs" hidden></button>
-<p class="hint">Chaque nouveau lien crée un cycle indépendant. Pour retrouver les travaux d’un groupe, réutilisez son lien sur le même iPad et dans le même navigateur.</p>
-<div id="pinbox"><h3>Mon code professeur</h3><p class="hint" id="purpose"></p>
- <div class="row"><label>4 chiffres<input type="password" maxlength="4" autocomplete="off" inputmode="numeric" id="pin"></label><label>Confirmation<input type="password" maxlength="4" autocomplete="off" inputmode="numeric" id="repeat"></label></div>
- <div id="pinMatch" role="status"></div><div class="row"><button id="generate">Générer un code</button><button id="show">Afficher</button></div><p class="note">Notez le code avant de diffuser le lien. Ce verrou local reste une aide en classe. Choisissez un code dédié, sans réutiliser un code personnel.</p></div>
-<div class="row"><button data-page="setup">Modifier ma sélection</button><button id="build" class="primary">Créer le lien élève</button></div>
+<div id="send" hidden><section><div class="step">APERÇU DU CYCLE</div><h2 id="review"></h2><p id="summary"></p><div id="thumbs" class="row"></div><button id="expandGrid" aria-controls="thumbs" hidden></button>
+</section>
+<section id="pinbox"><div class="step">ACCÈS PROFESSEUR</div><h2>Mon code à 4 chiffres</h2><p class="hint" id="purpose"></p>
+<div class="codes"><label>Code<input type="password" maxlength="4" autocomplete="off" inputmode="numeric" id="pin"></label><label>Confirmation<input type="password" maxlength="4" autocomplete="off" inputmode="numeric" id="repeat"></label><button id="show">Afficher</button></div>
+<div id="pinMatch" role="status"></div></section>
+<section><div class="step">DIFFUSION</div><h2>Un lien pour tous les groupes</h2><p class="hint">Gardez le même lien pendant tout le cycle. Chaque nouveau lien démarre un cycle indépendant.</p>
+<button id="build" class="primary">Créer le lien élève</button>
 <div id="out" aria-live="polite"></div></section>
 <section><h2>Mes cycles enregistrés</h2><p class="hint">Renommer ou retirer un cycle modifie uniquement cette liste sur cet appareil. Les liens envoyés et les travaux des élèves restent inchangés. Pour changer le code ou les figures, reprenez les réglages et créez un nouveau lien.</p><div id="hist"></div></section></div>
 <details style="margin:22px 0"><summary>Contacter le concepteur</summary><p class="row"><a href="mailto:epsbarletta@gmail.com?subject=AcroStudio%20-%20Suggestion">Proposer une amélioration</a><a href="mailto:epsbarletta@gmail.com?subject=AcroStudio%20-%20Dysfonctionnement">Signaler un dysfonctionnement</a><button data-page="library">Partager mes pyramides</button></p></details></main>
@@ -52,4 +62,9 @@
 <div class="row"><label class="action">＋ Image des consignes<input id="more" type="file" accept="image/*" hidden></label><button type="button" id="removeMore">Retirer la 2e image</button></div>
 <p class="note">Utilisez uniquement des images autorisées sans élève identifiable. Toute personne ayant le lien ou le fichier pourra les voir.</p>
 <label hidden>Dans le cycle en préparation<select id="destination"><option value="open">Disponible immédiatement</option><option value="wait">Verrouillée au départ</option><option value="off">Bibliothèque uniquement</option></select></label><p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button class="primary" id="saveFig">Enregistrer et ajouter au cycle</button></div></form></dialog>
-<script src="figures-reelles.js?v=planches-16"></script><script src="figure-duo-nv1.js?v=1"></script><script src="figures-planches.js?v=3"></script><script src="seance.js?v=2"></script><script src="prof.js?v=10"></script></body></html>
+<script src="figures-reelles.js?v=planches-16"></script><script src="figure-duo-nv1.js?v=1"></script><script src="figures-planches.js?v=3"></script><script src="seance.js?v=3"></script><dialog id="qrDialog" aria-labelledby="qrTitle" style="text-align:center;width:min(94vw,740px);padding:20px">
+<h2 id="qrTitle" style="overflow-wrap:anywhere"></h2>
+<p id="qrHint"></p>
+<canvas id="qrCanvas" style="display:block;width:min(100%,60dvh);height:auto;margin:auto;image-rendering:pixelated" aria-label="QR code du cycle"></canvas>
+<form method="dialog"><button class="primary">Fermer</button></form></dialog>
+<script src="cycle-qr.js?v=1"></script><script src="prof.js?v=11"></script></body></html>
