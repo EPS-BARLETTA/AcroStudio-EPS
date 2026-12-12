@@ -1,4 +1,4 @@
-const CACHE = 'acrostudio-offline-v29-20261212';
+const CACHE = 'acrostudio-offline-v30-20261212';
 const ASSETS = [
   './memo.html','./prof.html','./cycle-qr.js?v=1','./prof.js?v=12','./seance.js?v=4','./eleves.js?v=2', './', './index.html', './manifest.webmanifest', './correctifs.js',
   './acro-fiches.css?v=2.8', './acro-roles.css?v=2.5',
@@ -7,7 +7,7 @@ const ASSETS = [
   './figures-reelles.js?v=planches-16', './figure-duo-nv1.js?v=1',
   './figures-planches.js?v=3', './acro-couverture.js?v=22',
   './acro-fiches.js?v=26', './acro-roles.js?v=2.7',
-  './acro-evaluation.js?v=3.7', './acro-composition.js?v=2.8',
+  './acro-evaluation.js?v=3.7', './acro-composition.js?v=2.9',
   './acro-sauvegarde.js?v=3.0', './acro-ux.js?v=9',
   './acro-lexique.js?v=4', './acro-splash-triangle-v5.js?v=5'
 ];
