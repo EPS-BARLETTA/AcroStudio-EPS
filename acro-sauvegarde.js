@@ -11,7 +11,7 @@ const dateName=(date,group)=>DAYS[date.getDay()]+"_"+two(date.getDate())+"-"+two
 function readDate(str){try{return new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}).format(new Date(str))}catch{return str||""}}
 function medias(){
  return new Promise((resolve,reject)=>{
-  const req=indexedDB.open("AcroStudioMedia",1);
+  const req=indexedDB.open("AcroStudioMedia"+cycleSuffix,1);
   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("images"))req.result.createObjectStore("images")};
   req.onerror=()=>reject(req.error);
   req.onsuccess=()=>{
@@ -25,7 +25,7 @@ function medias(){
 }
 function replaceMedias(images){
  return new Promise((resolve,reject)=>{
-  const req=indexedDB.open("AcroStudioMedia",1);
+  const req=indexedDB.open("AcroStudioMedia"+cycleSuffix,1);
   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("images"))req.result.createObjectStore("images")};
   req.onerror=()=>reject(req.error);
   req.onsuccess=()=>{

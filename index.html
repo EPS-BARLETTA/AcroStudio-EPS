@@ -108,7 +108,8 @@
 <script src="figures-planches.js?v=3"></script>
 <script>
 "use strict";
-const KEY="acrostudio_v1_state",LEVELS=["A","B","C","D","E"],ROLE_COLORS={P:"#2563eb",V:"#f97316",A:"#16a34a",S:"#9333ea"};
+const cycleSuffix=new URLSearchParams(location.search).get("cycle")==="classe"?"_classe":"";
+const KEY="acrostudio_v1_state"+cycleSuffix,LEVELS=["A","B","C","D","E"],ROLE_COLORS={P:"#2563eb",V:"#f97316",A:"#16a34a",S:"#9333ea"};
 const initial={group:"Groupe 1",members:5,prenoms:[],teacherHash:"",figures:[],attempts:{},approved:{},sequence:[],placements:{},notes:{},theme:"",start:"",end:""};
 let state;
 try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{state={...initial}}
@@ -124,7 +125,7 @@ const baseCatalog=()=>[...builtInFigures,...state.figures.filter(f=>!builtInFigu
 const fig=id=>baseCatalog().find(f=>f.id===id);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){alert("Stockage saturé. Exporter une sauvegarde avant de poursuivre.");}};
 const uid=()=>String(Date.now())+"-"+Math.random().toString(36).slice(2,7);
-const fileDB=()=>new Promise((resolve,reject)=>{const r=indexedDB.open("AcroStudioMedia",1);r.onupgradeneeded=()=>r.result.createObjectStore("images");r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+const fileDB=()=>new Promise((resolve,reject)=>{const r=indexedDB.open("AcroStudioMedia"+cycleSuffix,1);r.onupgradeneeded=()=>r.result.createObjectStore("images");r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
 async function dbSet(k,v){const db=await fileDB();return new Promise((resolve,reject)=>{const t=db.transaction("images","readwrite");t.objectStore("images").put(v,k);t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
 async function dbGet(k){const db=await fileDB();return new Promise((resolve,reject)=>{const r=db.transaction("images","readonly").objectStore("images").get(k);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error)})}
 async function dbDelete(k){const db=await fileDB();return new Promise(resolve=>{const t=db.transaction("images","readwrite");t.objectStore("images").delete(k);t.oncomplete=resolve;t.onerror=resolve})}
@@ -262,7 +263,7 @@ document.addEventListener("change",async e=>{const t=e.target;if(t.id==="crewCou
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>navigate(b.dataset.tab));
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 render();
-</script><script src="correctifs.js"></script><script src="acro-couverture.js?v=22"></script><script src="acro-fiches.js?v=25"></script><script src="acro-roles.js?v=2.5"></script><script src="acro-evaluation.js?v=3.0"></script><script src="acro-composition.js?v=2.8"></script><script src="acro-sauvegarde.js?v=2.7"></script><script src="acro-ux.js?v=4"></script><script src="acro-lexique.js?v=2"></script><script src="acro-splash-triangle-v5.js?v=5"></script><script>
+</script><script src="correctifs.js"></script><script src="acro-couverture.js?v=22"></script><script src="acro-fiches.js?v=25"></script><script src="acro-roles.js?v=2.5"></script><script src="acro-evaluation.js?v=3.1"></script><script src="acro-composition.js?v=2.8"></script><script src="acro-sauvegarde.js?v=2.8"></script><script src="acro-ux.js?v=5"></script><script src="acro-lexique.js?v=3"></script><script src="acro-splash-triangle-v5.js?v=5"></script><script>
 navigate("accueil");
 (function(){
  const cover=document.getElementById("acro-splash-image");

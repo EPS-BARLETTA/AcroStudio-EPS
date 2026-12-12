@@ -38,15 +38,15 @@ function stepState(st){
  return {
   groupe:{done:st.groupDone,label:st.groupDone?st.names+" prénoms":"À compléter"},
   catalogue:{done:st.photos>0,label:st.photos?st.photos+" photo"+(st.photos>1?"s":"")+" prise"+(st.photos>1?"s":""):(st.roles?st.roles+" pyramide(s) préparée(s)":"À faire")},
-  repertoire:{done:st.approved>0,label:st.approved+" validée"+(st.approved>1?"s":"")+(st.pending?" · "+st.pending+" en attente":"")+(st.rework?" · "+st.rework+" à refaire":"")},
+  repertoire:{done:st.approved>0&&!st.pending&&!st.rework,label:st.approved+" validée"+(st.approved>1?"s":"")+(st.pending?" · "+st.pending+" en attente":"")+(st.rework?" · "+st.rework+" à refaire":"")},
   composition:{done:false,label:st.seq?st.seq+" pyramide(s) placée(s)":"À construire"}
  };
 }
 function nextStep(st){
  if(!st.groupDone)return STEPS[0];
  if(!st.photos)return STEPS[1];
- if(!st.approved)return STEPS[2];
- return STEPS[3];
+ if(st.pending||st.rework)return STEPS[2];
+ return STEPS[1];
 }
 /* ---------- Menu latéral ---------- */
 function buildSidebar(){
@@ -126,8 +126,9 @@ document.addEventListener('click',e=>{if(e.target.closest('#safeBtn')){dlg.showM
 home=function(){
  const s=stats(), nx=nextStep(s);
  const msg=[['Saisissez les prénoms du groupe.','Compléter notre groupe'],['Choisissez une pyramide et répartissez les rôles.','Choisir nos pyramides'],['Montrez vos photos au professeur.','Faire valider nos pyramides'],[s.seq?'Poursuivez votre enchaînement.':'Placez vos pyramides validées sur le praticable.','Ouvrir notre enchaînement']][nx.n-1];
+ if(nx.n===2&&s.approved)msg.splice(0,2,"Quelle pyramide allez-vous essayer ensuite ?","Explorer les pyramides");
  if(nx.n===3&&s.rework&&!s.pending)msg.splice(0,2,'Consultez les corrections du professeur.','Voir les pyramides à refaire');
- return `<div class="parcours"><section><small>ÉTAPE ${nx.n} SUR 4</small><h2>${msg[0]}</h2><button class="ux-cta" style="background:${nx.color}!important;outline-color:${nx.color}!important" data-go="${nx.tab}">${msg[1]}　→</button></section>
+ return `<div class="parcours"><section><small>${nx.n===2&&s.approved?"À VOUS DE JOUER":"ÉTAPE "+nx.n+" SUR 4"}</small><h2>${msg[0]}</h2><button class="ux-cta" style="background:${nx.color}!important;outline-color:${nx.color}!important" data-go="${nx.tab}">${msg[1]}　→</button></section>
  <section><h3>${esc(state.group)} · ${s.names}/${Number(state.members)} prénoms</h3><p>${s.names?esc(groupNames()):'Aucun prénom saisi'}</p>
  <div class="acnums"><div><b>${s.photos}</b>Pyramides photographiées</div><div style="color:#955000"><b>${s.pending}</b>En attente du prof</div><div style="color:#087552"><b>${s.approved}</b>Validées</div></div>
  ${s.rework?'<p><b>À refaire · '+s.rework+'</b></p><br>':''}
@@ -211,7 +212,7 @@ render=function(){
 
   view.insertAdjacentHTML("beforeend",bottomNav(tab));
  }else if(tab==="accueil"){
-  document.getElementById("eyebrow").textContent="ACROSTUDIO";
+  document.getElementById("eyebrow").textContent=cycleSuffix?"ACROSTUDIO · CYCLE CLASSE":"ACROSTUDIO";
   document.getElementById("page-title").textContent="Notre parcours acrosport";
   document.getElementById("page-subtitle").textContent="";
  }

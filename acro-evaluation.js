@@ -45,12 +45,27 @@ chooseApproved=function(){
  openModal('<h2>Choisir une réalisation validée</h2><p class="muted">Votre répertoire : duos, trios, quatuors et quintettes.</p>'+(content||'<div class="notice warn">Aucune pyramide encore validée.</div>'));
  hydrateImages();
 };
+document.addEventListener("click",e=>{
+ const field=document.querySelector("#teacherPin");
+ if(!field||state.teacherHash||tab!=="prof")return;
+ if(e.target.id==="generatePin"){
+  let n;do{n=crypto.getRandomValues(new Uint16Array(1))[0]}while(n>=60000);
+  field.value=String(n%10000).padStart(4,"0");field.type="text";
+  document.querySelector("#confirmPin").value="";
+ }else if(e.target.id==="showPin")field.type=field.type==="text"?"password":"text";
+ else return;
+ document.querySelector("#showPin").textContent=field.type==="text"?"Masquer":"Afficher";
+});
 function teacherEntry(){
  const configured=!!state.teacherHash;
- const setupFlag=new URLSearchParams(location.search).has("configuration-prof");
- if(!configured&&!setupFlag){
-  return '<div class="card" style="max-width:560px"><h2>Configuration du mode professeur nécessaire</h2><p>Le code ne peut plus être créé simplement depuis cet onglet élève. L’enseignant doit configurer le verrou local sur cet iPad, avant la séance.</p><p class="notice warn">Attention : cette protection locale ne remplace pas un véritable compte enseignant sécurisé.</p></div>';
- }
+ if(!configured)return `<section class="card" style="max-width:560px">
+<small>PREMIÈRE UTILISATION · ENSEIGNANT</small><h2>Choisir mon code professeur</h2>
+<p>À faire par le professeur avant de distribuer l’iPad. Ce code reste dans ce navigateur pour ce cycle. Utilisez la navigation normale pour le conserver.</p>
+<label class="field">Mon code à 4 chiffres<input type="password" maxlength="4" inputmode="numeric" id="teacherPin" autocomplete="off"></label>
+<button class="btn secondary" id="generatePin">Générer un code</button> <button class="btn secondary" id="showPin">Afficher</button>
+<label class="field">Confirmer le code<input type="password" maxlength="4" inputmode="numeric" id="confirmPin" autocomplete="off"></label>
+<button class="btn" id="teacherUnlock">Enregistrer et ouvrir</button>
+<p class="muted">Notez votre code à part. Ce verrou local ne vérifie pas l’identité de l’enseignant.</p></section>`;
  return '<div class="card" style="max-width:550px"><h2>'+(configured?'Déverrouiller le mode professeur':'Configuration initiale du mode professeur')+'</h2>'+
  '<p class="muted">'+(configured?'Code défini sur cet appareil. Validez les photos puis touchez « Terminer et verrouiller ».':'Vous êtes sur la page de configuration locale du professeur : choisissez un code de 4 chiffres, hors de la présence des élèves.')+'</p>'+
  '<label class="field"><span>'+(configured?'Code enseignant':'Créer le code local')+'</span><input id="teacherPin" type="password" inputmode="numeric" autocomplete="off" '+(configured?'':'maxlength="4"')+'></label>'+
@@ -92,8 +107,11 @@ profView=function(){return teacherUnlocked?teacherPanel():teacherEntry();};
 const prevUnlock=unlock;
 unlock=async function(){
  const input=document.getElementById("teacherPin")?.value||"";
- if(!state.teacherHash&&!new URLSearchParams(location.search).has("configuration-prof"))return toast("Configuration enseignant nécessaire");
- if(!state.teacherHash&&!/^\d{4}$/.test(input))return toast("Choisissez 4 chiffres");
+ if(!state.teacherHash){
+  if(!/^\d{4}$/.test(input))return toast("Choisissez 4 chiffres");
+  if(input!==document.getElementById("confirmPin")?.value)return toast("Les deux codes doivent être identiques");
+  if(JSON.parse(localStorage.getItem(KEY)||"{}").teacherHash)return toast("Un code existe déjà. Rechargez la page.");
+ }
  await prevUnlock();
  if(tab!=="prof")teacherUnlocked=false;
 };
