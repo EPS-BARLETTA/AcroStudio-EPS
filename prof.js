@@ -10,9 +10,11 @@ chips("counts",[2,3,4,5]);chips("levels",["A","B","C","D","E"]);
 const values=id=>Array.from($(id).querySelectorAll(":checked"),el=>el.value);
 const personalFigure=f=>f.id.startsWith("PS-");
 const priority=f=>focusIds.has(f.id)?2:Number(personalFigure(f));
+const overrides=new Map();
 const selected=()=>shown.filter(f=>!missing.has(f.id));
 const mode=f=>missing.has(f.id)?"off":reserve.has(f.id)?"wait":"open";
  function setMode(id,m){
+  overrides.set(id,m);
   m==="off"?missing.add(id):missing.delete(id);
   m==="wait"?reserve.add(id):reserve.delete(id);
  }
@@ -28,16 +30,25 @@ function count(){
  }
  function grid(){
  const s=$("source").value,ns=values("counts"),ls=values("levels");
- shown=[...(s==="own"?[]:Studio.standard),...(s==="base"?[]:library)].filter(f=>ns.includes(String(f.n))&&ls.includes(f.level));
+ shown=[...(s==="own"?[]:Studio.standard),...(s==="base"?[]:library)];
+ for(const f of shown){
+  const access=overrides.get(f.id)??(ns.includes(String(f.n))&&ls.includes(f.level)?"open":"wait");
+  access==="wait"?reserve.add(f.id):reserve.delete(f.id);
+ }
  shown.sort((a,b)=>priority(b)-priority(a));
  $("grid").innerHTML=shown.map(f=>tile(f)).join("")||"Aucune figure pour ces filtres.";
  count();$("secure").hidden=!$("lock").checked;$("free").hidden=$("lock").checked;
 }
 $("grid").onchange=e=>{const el=e.target;setMode(el.dataset.id,el.value);el.closest(".tile").dataset.mode=el.value;count();e.stopPropagation()};
- $("setup").onchange=grid;
- for(const [id,m] of [["all","open"],["later","wait"],["none","off"]])$(id).onclick=()=>{shown.forEach(f=>setMode(f.id,m));grid()};
- for(const k of ["A","B","C","D","E",2,3,4,5])$("batch").add(new Option(types[k]||"Niveau "+k,k));
- $("batch").onchange=e=>{const k=e.target.value;shown.filter(f=>f.level===k||String(f.n)===k).forEach(f=>setMode(f.id,"wait"));e.target.value=""};
+ $("setup").onchange=e=>{
+ const box=e.target;
+ if(box.matches("#counts input,#levels input")){
+  for(const f of [...Studio.standard,...library]){
+   if((String(f.n)===box.value||f.level===box.value)&&!missing.has(f.id))overrides.delete(f.id);
+  }
+ }
+ grid();
+};
  function pinFeedback(){
  const a=$("pin").value,b=$("repeat").value;
  const ok=/^\d{4}$/.test(a)&&a===b,wrong=b.length===4&&!ok;
@@ -65,7 +76,7 @@ function page(id){
  const mine=items.filter(personalFigure).length;
  $("summary").textContent=(items.length-later)+" disponibles · "+later+" verrouillées · "+mine+(mine===1?" figure personnelle":" figures personnelles")+" · Validation "+($("lock").checked?"protégée":"libre");
  $("thumbs").innerHTML=items.map(f=>`<figure class="${mode(f)}${personalFigure(f)?" perso":""}"><img style="width:68px;height:53px;object-fit:contain" src="${f.imageData}" alt="${esc(f.name)}"><figcaption>${personalFigure(f)?"<strong>Ma figure</strong>":""}${reserve.has(f.id)?"🔒 ":""}${esc(f.name)}</figcaption></figure>`).join("");
- const thumbs=$("thumbs"),more=$("more");
+ const thumbs=$("thumbs"),more=$("expandGrid");
  function expand(full){
   thumbs.classList.toggle("full",full);
   thumbs.scrollTop=0;
@@ -87,7 +98,6 @@ function preview(){$("preview").innerHTML=images.map(src=>src?'<img src="'+src+'
 function place(f,m,previous){
  if(m!=="off"){
  if($("source").value==="base")$("source").value="all";
- for(const k of [f.n,f.level])document.querySelector('#setup input[value="'+k+'"]').checked=true;
  grid();
  for(const x of shown)if(x.id!==f.id&&!previous.has(x.id))setMode(x.id,"off");
  }
@@ -101,7 +111,7 @@ function edit(f){
  if(f){$("name").value=f.name;$("n").value=f.n;$("lvl").value=f.level;$("desc").value=f.description}
  $("destination").value=f?(shown.some(x=>x.id===f.id)?mode(f):"off"):($("library").hidden?"open":"off");saveLabel();preview();$("edit").showModal();
 }
-$("new").onclick=$("add").onclick=()=>edit();
+$("new").onclick=()=>edit();
 $("cancel").onclick=()=>$("edit").close();
 $("removeMore").onclick=()=>{images[1]="";preview()};
 for(const k of ["cam","pic","more"])$(k).onchange=async e=>{
@@ -180,10 +190,9 @@ $("toPrep").onclick=()=>{
  if(!items.length)return;
  const previous=new Set(shown.map(f=>f.id));
  if($("source").value==="base")$("source").value="all";
- for(const f of items)for(const k of [f.n,f.level])document.querySelector('#setup input[value="'+k+'"]').checked=true;
  grid();
  for(const f of shown){
- if(focusIds.has(f.id))setMode(f.id,reserve.has(f.id)?"wait":"open");
+ if(focusIds.has(f.id))setMode(f.id,values("counts").includes(String(f.n))&&values("levels").includes(f.level)?"open":"wait");
  else if(!previous.has(f.id))setMode(f.id,"off");
  }
  page("setup");
@@ -265,7 +274,10 @@ $("hist").onclick=async e=>{
  $("title").value=history[copy].title;$("lock").checked=s.lock;$("source").value=s.add.length?(s.ids.length?"all":"own"):"base";
  const ids=new Set([...s.ids,...s.add.map(f=>f.id)]);
  focusIds.clear();reserve=new Set(s.reserve||[]);missing=new Set([...Studio.standard,...library].filter(f=>!ids.has(f.id)).map(f=>f.id));
- document.querySelectorAll("#counts input,#levels input").forEach(c=>c.checked=true);page("setup");
+ overrides.clear();
+ for(const id of ids)overrides.set(id,reserve.has(id)?"wait":"open");
+ for(const key of ["counts","levels"])document.querySelectorAll("#"+key+" input").forEach(c=>c.checked=history[copy][key]?.includes(c.value)??true);
+ page("setup");
  if(s.v===1)warn("Sélection reprise. Les autres figures sont exclues. Passez celles à ouvrir plus tard en mode Verrouillée, puis créez un nouveau lien avec votre code.");
 };
 function display(h,saved=false){
@@ -315,7 +327,7 @@ $("build").onclick=async()=>{
  }
  }
  Studio.read(raw);
- const h={title,lock,raw,hash:await Studio.hash(raw),date:new Date().toLocaleDateString("fr-FR"),count:items.length};
+ const h={title,lock,counts:values("counts"),levels:values("levels"),raw,hash:await Studio.hash(raw),date:new Date().toLocaleDateString("fr-FR"),count:items.length};
  try{const next=[h,...(await Studio.db("links")||[])];await Studio.db("links",next);history.splice(0,history.length,...next)}catch{warn("Stockage plein. Copiez le lien et enregistrez le fichier avant de quitter.")}
  links();display(h);
  }catch(err){warn(err.message)}finally{$("build").disabled=false;delete $("build").dataset.busy}
@@ -329,3 +341,4 @@ if(openLevels&&/^[ABCDE]+$/.test(openLevels+laterLevels)){
 page("setup");
 if(openLevels)warn("Présélection modifiable · "+$("total").textContent+". Vérifiez les figures puis choisissez votre code dans Diffuser.");
 })().catch(err=>{document.getElementById("msg").textContent="Stockage local inaccessible. "+err.message});
+
