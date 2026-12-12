@@ -37,7 +37,7 @@ function count(){
  }
  shown.sort((a,b)=>priority(b)-priority(a));
  $("grid").innerHTML=shown.map(f=>tile(f)).join("")||"Aucune figure pour ces filtres.";
- count();$("secure").hidden=!$("lock").checked;$("free").hidden=$("lock").checked;
+ count();
 }
 $("grid").onchange=e=>{const el=e.target;setMode(el.dataset.id,el.value);el.closest(".tile").dataset.mode=el.value;count();e.stopPropagation()};
  $("setup").onchange=e=>{
@@ -62,6 +62,9 @@ $("grid").onchange=e=>{const el=e.target;setMode(el.dataset.id,el.value);el.clos
  $("mine").innerHTML=library.map(f=>tile(f,true)).join("")||"Ajoutez votre première figure pour la retrouver ici.";
  resetShare();
 }
+const automatic=()=>$("access").value==="auto";
+const sending=()=>selected().filter(f=>!automatic()||!reserve.has(f.id));
+$("access").onchange=()=>{const y=scrollY;page("send");scrollTo(0,y)};
 function page(id){
  warn("");for(const k of ["setup","library","send"])$(k).hidden=k!==id;
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",String(id===b.dataset.page)));
@@ -69,11 +72,11 @@ function page(id){
  if(id==="setup")grid();
  if(id==="library")personal();
  if(id==="send"){
- const items=selected();
+ const items=sending();
  $("review").textContent=$("title").value.trim()||"Acrosport";
  const later=items.filter(f=>reserve.has(f.id)).length;
  const mine=items.filter(personalFigure).length;
- $("summary").textContent=(items.length-later)+" disponibles · "+later+" verrouillées · "+mine+(mine===1?" figure personnelle":" figures personnelles")+" · Validation "+($("lock").checked?"protégée":"libre");
+ $("summary").textContent=(items.length-later)+" disponibles · "+later+" verrouillées · "+mine+(mine===1?" figure personnelle":" figures personnelles")+(automatic()?" · Mode autonome":" · Validation "+($("access").value==="prof"?"protégée":"par le groupe"));
  $("thumbs").innerHTML=items.map(f=>`<figure class="${mode(f)}${personalFigure(f)?" perso":""}"><img style="width:68px;height:53px;object-fit:contain" src="${f.imageData}" alt="${esc(f.name)}"><figcaption>${personalFigure(f)?"<strong>Ma figure</strong>":""}${reserve.has(f.id)?"🔒 ":""}${esc(f.name)}</figcaption></figure>`).join("");
  const thumbs=$("thumbs"),more=$("expandGrid");
  function expand(full){
@@ -85,8 +88,8 @@ function page(id){
  expand(false);
  more.hidden=thumbs.scrollHeight<=thumbs.clientHeight;
  more.onclick=()=>expand(!thumbs.classList.contains("full"));
- $("pinbox").hidden=!$("lock").checked&&!later;$("build").disabled=items.length===later;
- $("purpose").textContent=$("lock").checked?"Un seul code pour la validation et le déverrouillage des figures.":"La validation reste libre. Seul le déverrouillage des figures nécessite le code.";
+ $("pinFields").hidden=$("access").value!=="prof"&&!later;$("build").disabled=items.length===later;
+ $("purpose").textContent=automatic()?"Chaque photo enregistrée est utilisable directement dans l’enchaînement. Les figures verrouillées ne seront pas envoyées ("+(selected().length-items.length)+").":$("access").value==="prof"?"Un seul code pour la validation et le déverrouillage des figures.":!later?"Les élèves valident eux-mêmes leurs photos.":"La validation reste libre. Seul le déverrouillage des figures nécessite le code.";
  if(items.length===later)warn("Laissez au moins une figure disponible au début du cycle.");
   links();
  }
@@ -227,7 +230,7 @@ $("contribute").onclick=async()=>{
 };
 function linkSummary(h){
  const c=JSON.parse(h.raw),n=c.reserve?.length||0;
- return c.v===1?"Ancien format · sans code personnel ni déverrouillage":(h.count-n)+" disponibles · "+n+" verrouillées · "+(c.lock?"validation par code personnel":n?"validation libre, déverrouillage par code":"validation libre");
+ return c.v===1?"Ancien format · sans code personnel ni déverrouillage":(h.count-n)+" disponibles · "+n+" verrouillées · "+(c.auto?"sans code ni validation prof":c.lock?"validation par code personnel":n?"validation libre, déverrouillage par code":"validation libre");
 }
 function links(){
  $("hist").innerHTML=history.map((h,i)=>{
@@ -270,7 +273,7 @@ $("hist").onclick=async e=>{
  const s=JSON.parse(history[copy].raw);
  const absent=s.add.filter(f=>!library.some(g=>g.id===f.id));
  if(absent.length){if(!confirm("Réimporter les figures manquantes depuis ce lien dans votre bibliothèque ?"))return;await persist(library.concat(absent.map(Studio.custom)))}
- $("title").value=history[copy].title;$("lock").checked=s.lock;$("source").value=s.add.length?(s.ids.length?"all":"own"):"base";
+ $("title").value=history[copy].title;$("access").value=s.auto?"auto":s.lock?"prof":"group";$("source").value=s.add.length?(s.ids.length?"all":"own"):"base";
  const ids=new Set([...s.ids,...s.add.map(f=>f.id)]);
  focusIds.clear();reserve=new Set(s.reserve||[]);missing=new Set([...Studio.standard,...library].filter(f=>!ids.has(f.id)).map(f=>f.id));
  overrides.clear();
@@ -313,7 +316,7 @@ function display(h,saved=false){
 $("build").onclick=async()=>{
  warn("");$("out").replaceChildren();$("build").disabled=true;$("build").dataset.busy="1";
  try{
- const lock=$("lock").checked,items=selected(),title=$("title").value.trim()||"Acrosport",pin=$("pin").value;$("pin").value="";
+ const lock=$("access").value==="prof",items=sending(),title=$("title").value.trim()||"Acrosport",pin=$("pin").value;$("pin").value="";
  const later=items.filter(f=>reserve.has(f.id)).map(f=>f.id),needs=lock||later.length;
  const confirmation=$("repeat").value;$("repeat").value="";showCode(false);
  if(needs&&(!/^\d{4}$/.test(pin)||pin!==confirmation))return warn("Saisissez deux fois le même code à 4 chiffres.");
@@ -321,6 +324,7 @@ $("build").onclick=async()=>{
  const add=items.filter(f=>f.id.startsWith("PS-")),ids=items.filter(f=>!f.id.startsWith("PS-")).map(f=>f.id);
  const key=Studio.uid();
  const config={v:2,key,title,lock,ids,add,reserve:later,proof:needs?await Studio.derive(pin,key):""};
+ if(automatic())config.auto=true;
  let raw=JSON.stringify(config);
  if(add.length&&raw.length>44000){
  const shrink=async src=>{

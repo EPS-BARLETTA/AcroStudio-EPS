@@ -28,10 +28,7 @@
 <div id="msg" role="alert"></div>
 <div id="setup">
 <section><label>Nom du cycle<input id="title" maxlength="60" value="Acrosport" placeholder="4e B · Les équilibres"></label>
-<h2>Validation des pyramides</h2>
-<label class="chip"><input type="checkbox" id="lock" checked> Réserver la validation au professeur</label>
-<div id="secure" class="hint">Choisissez votre propre code à quatre chiffres à l’étape Diffuser. Il sera commun aux groupes de ce cycle.</div>
-<p class="note" id="free" hidden>Validation libre. Les élèves pourront eux-mêmes valider leurs photos.</p></section>
+</section>
 <section><h2>Catalogue des élèves</h2>
 <label>Source<select id="source"><option value="base">AcroStudio uniquement</option><option value="all">AcroStudio + mes figures</option><option value="own">Mes figures uniquement</option></select></label>
 <p><b>Effectifs</b></p><div id="counts" class="row"></div><br><p><b>Niveaux</b></p><div id="levels" class="row"></div>
@@ -46,9 +43,9 @@
 <button id="getFile" hidden>Télécharger les figures sélectionnées</button></section></div>
 <div id="send" hidden><section><div class="step">APERÇU DU CYCLE</div><h2 id="review"></h2><p id="summary"></p><div id="thumbs" class="row"></div><button id="expandGrid" aria-controls="thumbs" hidden></button>
 </section>
-<section id="pinbox"><div class="step">ACCÈS PROFESSEUR</div><h2>Mon code à 4 chiffres</h2><p class="hint" id="purpose"></p>
-<div class="codes"><label>Code<input type="password" maxlength="4" autocomplete="off" inputmode="numeric" id="pin"></label><label>Confirmation<input type="password" maxlength="4" autocomplete="off" inputmode="numeric" id="repeat"></label><button id="show">Afficher</button></div>
-<div id="pinMatch" role="status"></div></section>
+<section id="pinbox"><div class="step">ACCÈS PROFESSEUR</div><label>Validation des pyramides<select id="access"><option value="prof">Avec code et validation du professeur</option><option value="auto">Sans code ni validation prof</option><option value="group">Validation par les élèves · code pour les déverrouillages</option></select></label><p class="hint" id="purpose"></p>
+<div id="pinFields"><div class="codes"><label>Code<input type="password" maxlength="4" autocomplete="off" inputmode="numeric" id="pin"></label><label>Confirmation<input type="password" maxlength="4" autocomplete="off" inputmode="numeric" id="repeat"></label><button id="show">Afficher</button></div>
+<div id="pinMatch" role="status"></div></div></section>
 <section><div class="step">DIFFUSION</div><h2>Un lien pour tous les groupes</h2><p class="hint">Gardez le même lien pendant tout le cycle. Chaque nouveau lien démarre un cycle indépendant.</p>
 <button id="build" class="primary">Créer le lien élève</button>
 <div id="out" aria-live="polite"></div></section>
@@ -62,9 +59,9 @@
 <div class="row"><label class="action">＋ Image des consignes<input id="more" type="file" accept="image/*" hidden></label><button type="button" id="removeMore">Retirer la 2e image</button></div>
 <p class="note">Utilisez uniquement des images autorisées sans élève identifiable. Toute personne ayant le lien ou le fichier pourra les voir.</p>
 <label hidden>Dans le cycle en préparation<select id="destination"><option value="open">Disponible immédiatement</option><option value="wait">Verrouillée au départ</option><option value="off">Bibliothèque uniquement</option></select></label><p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button class="primary" id="saveFig">Enregistrer et ajouter au cycle</button></div></form></dialog>
-<script src="figures-reelles.js?v=planches-16"></script><script src="figure-duo-nv1.js?v=1"></script><script src="figures-planches.js?v=3"></script><script src="seance.js?v=3"></script><dialog id="qrDialog" aria-labelledby="qrTitle" style="text-align:center;width:min(94vw,740px);padding:20px">
+<script src="figures-reelles.js?v=planches-16"></script><script src="figure-duo-nv1.js?v=1"></script><script src="figures-planches.js?v=3"></script><script src="seance.js?v=4"></script><dialog id="qrDialog" aria-labelledby="qrTitle" style="text-align:center;width:min(94vw,740px);padding:20px">
 <h2 id="qrTitle" style="overflow-wrap:anywhere"></h2>
 <p id="qrHint"></p>
 <canvas id="qrCanvas" style="display:block;width:min(100%,60dvh);height:auto;margin:auto;image-rendering:pixelated" aria-label="QR code du cycle"></canvas>
 <form method="dialog"><button class="primary">Fermer</button></form></dialog>
-<script src="cycle-qr.js?v=1"></script><script src="prof.js?v=11"></script></body></html>
+<script src="cycle-qr.js?v=1"></script><script src="prof.js?v=12"></script></body></html>

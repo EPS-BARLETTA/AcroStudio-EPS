@@ -61,7 +61,7 @@ function buildSidebar(){
  STEPS.map(s=>navBtn(s.tab,'<b>'+s.n+'</b>',s.title,ss[s.tab].label,ss[s.tab].done,"",s.color)).join("")+
  '<div class="ux-spacer"></div>'+
  navBtn("sauvegarde",SVG.sauvegarde,"Fin de séance","")+
- navBtn("prof",SVG.prof,sessionMode?"Validation":"Espace professeur","",false,"ux-prof")+
+ (studentSession.auto?"":navBtn("prof",SVG.prof,sessionMode?"Validation":"Espace professeur","",false,"ux-prof"))+
  '<div class="ux-foot ux-lbl">Données sur cet iPad uniquement</div>';
  aside.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));
 }
@@ -139,12 +139,12 @@ function stepper(cur){
  const st=stats(),ss=stepState(st);
  const i=STEPS.findIndex(s=>s.tab===cur),next=STEPS[i+1],prev=STEPS[i-1];
  return '<nav class="ux-stepper" aria-label="Étapes du parcours">'+STEPS.map(s=>'<button type="button" data-go="'+s.tab+'" style="--c:'+s.color+'" class="ux-pill'+(s.tab===cur?" current":"")+(ss[s.tab].done?" done":"")+'"><span>'+(ss[s.tab].done&&s.tab!==cur?"✓":s.n)+'</span>'+esc(s.title)+'</button>').join('<i>›</i>')+'</nav>'+
- '<div class="ux-todo" style="--c:'+STEPS[i].color+'"><span class="ux-ring">'+SVG[STEPS[i].tab]+'</span><p>'+esc(STEPS[i].todo)+'</p>'+(cur==="repertoire"&&!stats().approved?'<button class="btn" data-go="prof">Validation professeur →</button>':next?'<button type="button" class="ux-next" data-go="'+next.tab+'">Étape '+next.n+' →</button>':'')+'</div>';
+ '<div class="ux-todo" style="--c:'+STEPS[i].color+'"><span class="ux-ring">'+SVG[STEPS[i].tab]+'</span><p>'+esc(STEPS[i].todo)+'</p>'+(!studentSession.auto&&cur==="repertoire"&&!stats().approved?'<button class="btn" data-go="prof">Validation professeur →</button>':next?'<button type="button" class="ux-next" data-go="'+next.tab+'">Étape '+next.n+' →</button>':'')+'</div>';
 }
 function bottomNav(cur){
  const i=STEPS.findIndex(s=>s.tab===cur),next=STEPS[i+1],prev=STEPS[i-1];
  return '<div class="ux-bottom">'+(prev?'<button type="button" class="btn secondary" data-go="'+prev.tab+'">← '+esc(prev.title)+'</button>':'<span></span>')+
- (cur==="repertoire"&&!stats().approved?'<button class="btn" data-go="prof">Validation professeur →</button>':next?'<button type="button" class="btn ux-bottom-next" data-go="'+next.tab+'">Étape suivante : '+esc(next.title)+' →</button>':'<button type="button" class="btn ux-bottom-next" data-go="sauvegarde">💾 Enregistrer ma séance</button>')+'</div>';
+ (!studentSession.auto&&cur==="repertoire"&&!stats().approved?'<button class="btn" data-go="prof">Validation professeur →</button>':next?'<button type="button" class="btn ux-bottom-next" data-go="'+next.tab+'">Étape suivante : '+esc(next.title)+' →</button>':'<button type="button" class="btn ux-bottom-next" data-go="sauvegarde">💾 Enregistrer ma séance</button>')+'</div>';
 }
 /* ---------- Bibliothèque : filtres en boutons + statut ---------- */
 function enhanceCatalog(view){
@@ -168,7 +168,7 @@ function enhanceCatalog(view){
    const mark=document.createElement("span");mark.className="cyNew";mark.textContent="NOUVEAU";card.prepend(mark);
   }
   let s=null;
-  if(ap[id])s=["ok","✅ Validée"];
+  if(ap[id])s=["ok",studentSession.auto?"✓ Prête":"✅ Validée"];
   else if(st[id]&&st[id].reviewStatus==="rework")s=["redo","↻ À refaire"];
   else if(st[id])s=["wait","⏳ En attente du prof"];
   else if(rl[id]&&Object.keys(rl[id]).length)s=["roles","👥 Rôles choisis"];
@@ -205,18 +205,28 @@ document.addEventListener("click",e=>{
 });
 /* ---------- Répertoire et enchaînement ---------- */
 function enhanceRepertoire(view){
+ if(studentSession.auto){
+  const header=view.querySelector('[data-go="prof"]');
+  if(header){header.parentElement.nextElementSibling.textContent="Comparez vos photos aux modèles puis choisissez celles à intégrer à votre enchaînement.";header.remove()}
+  return;
+ }
  const st=stats();
  view.insertAdjacentHTML("afterbegin",
  '<div class="ux-flow"><div><b>1</b>📷 Photo de la pyramide</div><i>›</i><div><b>2</b>🙈 Visages masqués</div><i>›</i><div><b>3</b>👀 Le prof vérifie</div><i>›</i><div><b>4</b>✅ Validée : prête pour l’enchaînement</div></div>'+
  (st.photos?'':'<div class="ux-empty"><span>📷</span><h3>Pas encore de photo</h3><p>Choisis une pyramide dans l’étape 2, entraînez-vous, puis prenez-la en photo.</p><button type="button" class="ux-cta" data-go="catalogue">Choisir une pyramide →</button></div>'));
 }
 function enhanceComposition(view){
+ if(studentSession.auto)return;
  const st=stats();
  if(!st.approved)view.insertAdjacentHTML("afterbegin",'<div class="ux-empty small"><span>🔒</span><h3>Aucune pyramide validée pour l’instant</h3><p>Seules les pyramides validées par le professeur peuvent entrer dans l’enchaînement.</p><button type="button" class="ux-cta" data-go="repertoire">Voir mes photos →</button></div>');
 }
 /* ---------- Rendu ---------- */
 const prevRender=render;
 render=function(){
+ if(studentSession.auto){
+  STEPS[2].title="Nos photos";STEPS[2].todo="Comparez vos photos aux modèles.";
+  STEPS[3].todo="Placez vos pyramides et ajoutez des liaisons.";
+ }
  prevRender();
  const view=document.getElementById("view");if(!view)return;
  view.querySelectorAll(".acro-end-actions").forEach(n=>n.remove());
@@ -243,7 +253,19 @@ render=function(){
   if(chip){chip.replaceWith(wrap);wrap.append(b,chip)}else{top.append(wrap);wrap.append(b)}
  }
  if(top&&!document.getElementById("safeBtn"))top.querySelector(".ux-topright").insertAdjacentHTML("beforeend",'<button id="safeBtn" type="button">Sécurité</button>');
- buildSidebar();applyCollapsed(document.body.classList.contains("ux-collapsed"));
+ buildSidebar();
+ if(studentSession.auto){
+  const nums=view.querySelector(".acnums");
+  if(nums)nums.replaceChildren(nums.firstElementChild);
+  const label=document.querySelector('.sidebar [data-tab="repertoire"] small');
+  if(label)label.textContent=stats().photos+(stats().photos>1?" photos":" photo");
+  const empty=view.querySelector(".acro-bank-empty");
+  if(empty)empty.textContent="Photographiez une pyramide pour l’ajouter ici.";
+  for(const node of view.querySelectorAll(".cr-review-state,.acro-bank h3,.acro-bank p,[data-uxa]")){
+   for(const t of node.childNodes)if(t.nodeType===3)t.data=t.data.replace(/Validée/g,"Prête").replace(/validée/g,"photographiée");
+  }
+ }
+ applyCollapsed(document.body.classList.contains("ux-collapsed"));
 };
 document.body.classList.add("ux-on");
 applyCollapsed(collapsedPref());

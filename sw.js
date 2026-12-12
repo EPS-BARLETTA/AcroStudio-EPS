@@ -1,6 +1,6 @@
-const CACHE = 'acrostudio-offline-v26-20261212';
+const CACHE = 'acrostudio-offline-v27-20261212';
 const ASSETS = [
-  './memo.html','./prof.html','./cycle-qr.js?v=1','./prof.js?v=11','./seance.js?v=3','./eleves.js?v=2', './', './index.html', './manifest.webmanifest', './correctifs.js',
+  './memo.html','./prof.html','./cycle-qr.js?v=1','./prof.js?v=12','./seance.js?v=4','./eleves.js?v=2', './', './index.html', './manifest.webmanifest', './correctifs.js',
   './acro-fiches.css?v=2.8', './acro-roles.css?v=2.5',
   './acro-evaluation.css?v=2.9', './acro-composition.css?v=2.8',
   './acro-sauvegarde.css?v=2.7', './acro-ux.css?v=2',
@@ -8,7 +8,7 @@ const ASSETS = [
   './figures-planches.js?v=3', './acro-couverture.js?v=22',
   './acro-fiches.js?v=26', './acro-roles.js?v=2.5',
   './acro-evaluation.js?v=3.6', './acro-composition.js?v=2.8',
-  './acro-sauvegarde.js?v=3.0', './acro-ux.js?v=7',
+  './acro-sauvegarde.js?v=3.0', './acro-ux.js?v=8',
   './acro-lexique.js?v=4', './acro-splash-triangle-v5.js?v=5'
 ];
 self.addEventListener('install', e => {

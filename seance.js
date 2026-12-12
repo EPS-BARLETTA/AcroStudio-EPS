@@ -19,7 +19,8 @@ const Studio=(()=>{
  if(s.v===1)return {title:s.title,lock:s.lock,list,reserve:[],version:1};
  valid(Array.isArray(s.reserve)&&s.reserve.length<list.length&&s.reserve.every(id=>list.some(f=>f.id===id)));
  valid(/^[a-f0-9]{20}$/.test(s.key)&&(!(s.lock||s.reserve.length)||typeof s.proof==="string"&&/^[a-zA-Z0-9+/]{43}=$/.test(s.proof)));
- return {title:s.title,lock:s.lock,list,reserve:s.reserve,key:s.key,proof:s.proof,version:2};
+ valid(s.auto===undefined||(s.auto===true&&!s.lock&&!s.reserve.length&&!s.proof));
+ return {auto:s.auto===true,title:s.title,lock:s.lock,list,reserve:s.reserve,key:s.key,proof:s.proof,version:2};
  }
  async function db(key,value){
  const conn=await new Promise((ok,no)=>{const a=indexedDB.open("AcroStudioPreparation",1);a.onupgradeneeded=()=>a.result.createObjectStore("data");a.onsuccess=()=>ok(a.result);a.onerror=()=>no(a.error)});
@@ -33,7 +34,7 @@ const Studio=(()=>{
   if(c.v!==2||c.add.length)return encode(raw);
   let flags=0n;
   codes.forEach((id,i)=>{if(c.ids.includes(id))flags|=(c.reserve.includes(id)?2n:1n)<<BigInt(i*2)});
-  const token="~"+encode(JSON.stringify([c.key,c.title,+c.lock,c.proof,flags.toString(16)]));
+  const token="~"+encode(JSON.stringify([c.key,c.title,c.auto?2:+c.lock,c.proof,flags.toString(16)]));
   return decode(token)===raw?token:encode(raw);
  }
  function decode(s){
@@ -41,7 +42,7 @@ const Studio=(()=>{
   const [key,title,lock,proof,bits]=JSON.parse(unpack(s.slice(1)));
   const flags=BigInt("0x"+bits),ids=[],reserve=[];
   codes.forEach((id,i)=>{const mode=(flags>>BigInt(i*2))&3n;if(mode)ids.push(id);if(mode===2n)reserve.push(id)});
-  return JSON.stringify({v:2,key,title,lock:!!lock,ids,add:[],reserve,proof});
+  return JSON.stringify({v:2,key,title,lock:lock===1,ids,add:[],reserve,proof,...(lock===2?{auto:true}:{})});
  }
  return unpack(s);
  }
