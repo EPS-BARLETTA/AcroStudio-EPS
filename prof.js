@@ -33,7 +33,13 @@ $("grid").onchange=e=>{const el=e.target;setMode(el.dataset.id,el.value);el.clos
  for(const [id,m] of [["all","open"],["later","wait"],["none","off"]])$(id).onclick=()=>{shown.forEach(f=>setMode(f.id,m));grid()};
  for(const k of ["A","B","C","D","E",2,3,4,5])$("batch").add(new Option(types[k]||"Niveau "+k,k));
  $("batch").onchange=e=>{const k=e.target.value;shown.filter(f=>f.level===k||String(f.n)===k).forEach(f=>setMode(f.id,"wait"));e.target.value=""};
- function showCode(show){$("pin").type=show?"text":"password";$("show").textContent=show?"Masquer":"Afficher"}
+ function pinFeedback(){
+ const a=$("pin").value,b=$("repeat").value;
+ const ok=/^\d{4}$/.test(a)&&a===b,wrong=b.length===4&&!ok;
+ $("pinbox").classList.toggle("match",ok);$("pinbox").classList.toggle("mismatch",wrong);
+ $("pinMatch").textContent=ok?"✓ Les deux codes correspondent. Créez le lien pour enregistrer ce code.":wrong?"Les codes doivent comporter quatre chiffres identiques dans les deux champs.":"";
+ }
+ function showCode(show){pinFeedback();$("pin").type=show?"text":"password";$("show").textContent=show?"Masquer":"Afficher"}
  $("show").onclick=()=>showCode($("pin").type==="password");
  $("generate").onclick=()=>{let x;do{x=crypto.getRandomValues(new Uint16Array(1))[0]}while(x>=60000);$("pin").value=String(x%10000).padStart(4,"0");$("repeat").value="";showCode(true)};
  function personal(){
@@ -161,6 +167,7 @@ function display(h,saved=false){
  const url=long?short:full;
  $("out").innerHTML=`<h3 style="margin-top:22px">${saved?"Lien enregistré":"Nouveau lien élève"} · ${esc(h.title)} · ${h.hash.slice(0,6)}</h3><p><b>${linkSummary(h)}</b></p><p class="${url.length>2000||long?"note":"ok"}">${long?"Photos volumineuses. Envoyez le lien court ET le fichier de séance. Chaque groupe importe le fichier à la première ouverture.":url.length>2000?"Ce lien contient les images. Si la messagerie le coupe, utilisez le lien court et le fichier de séance.":"Le lien suffit. Les élèves ne configurent rien."}</p>
  <textarea readonly aria-label="Lien élève" id="url"></textarea><div class="row"><button id="copy" class="primary">Copier le lien</button><button id="share">Partager / AirDrop</button><a class="action" target="_blank" rel="noopener" id="test">Tester le lien</a><button id="file">Fichier de séance</button></div>${!long&&url.length>2000?'<details><summary>Lien court de secours à envoyer avec le fichier</summary><textarea readonly>'+short+'</textarea></details>':''}<p id="feedback"></p>`;
+ if(!saved&&JSON.parse(h.raw).proof)$("out").insertAdjacentHTML("afterbegin",'<p role="status" class="ok" style="color:#075337"><b>✓ Code enregistré pour ce cycle · Lien prêt</b></p>');
  $("url").value=url;$("test").href=url;
  $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(url);$("feedback").textContent="Lien copié."}catch{$("url").select();$("feedback").textContent="Utilisez Copier dans le menu de sélection."}};
  $("file").onclick=()=>download(h.raw,"AcroStudio-seance-"+h.hash.slice(0,6));
@@ -206,7 +213,7 @@ $("build").onclick=async()=>{
  links();display(h);
  }catch(err){warn(err.message)}finally{$("build").disabled=false;delete $("build").dataset.busy}
 };
-for(const id of ["pin","repeat"])$(id).addEventListener("input",()=>$("out").replaceChildren());
+for(const id of ["pin","repeat"])$(id).addEventListener("input",()=>{pinFeedback();$("out").replaceChildren()});
 $("generate").addEventListener("click",()=>$("out").replaceChildren());
 const preset=new URLSearchParams(location.search),openLevels=preset.get("depart"),laterLevels=preset.get("reserve")||"";
 if(openLevels&&/^[ABCDE]+$/.test(openLevels+laterLevels)){

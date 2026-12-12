@@ -6,8 +6,9 @@
  .tile select{padding:7px 3px;margin:6px 0 0;font-size:14px;font-weight:650;min-height:44px}
  #thumbs figure{margin:0;text-align:center;font-size:12px;padding:5px;border-radius:10px;background:#edf5ff}#thumbs figure.wait{background:#ffefcd}
  #thumbs{max-height:270px;overflow:auto;margin-bottom:12px}.bar{font-size:14px}#pinbox[hidden]{display:none}
- </style></head>
-<body><header><div><b>▲　AcroStudio EPS</b>　/　Espace professeur<a href="./">Retour à l’accueil</a></div></header>
+ #pinbox.match input{background:#e4faee;border:2px solid #11834c}#pinMatch{font-weight:bold;margin:0 0 10px;color:#075337}#pinbox.mismatch #pinMatch{color:#a31b13}
+</style></head>
+<body><header><div><b>▲　AcroStudio EPS</b>　/　Espace professeur<a href="memo.html" target="_blank" rel="noopener">Mémo professeur ↗</a><a href="./">Retour à l’accueil</a></div></header>
 <main><h1>Préparer mon cycle</h1><p class="hint">Sélectionnez les figures, puis partagez le même lien avec tous les groupes.</p>
 <nav><button data-page="setup">1　Mon cycle</button><button data-page="library">Mes figures</button><button data-page="send">2　Diffuser</button></nav>
 <div id="msg" role="alert"></div>
@@ -34,7 +35,7 @@
 <p class="hint">Chaque nouveau lien crée un cycle indépendant. Pour retrouver les travaux d’un groupe, réutilisez son lien sur le même iPad et dans le même navigateur.</p>
 <div id="pinbox"><h3>Mon code professeur</h3><p class="hint" id="purpose"></p>
  <div class="row"><label>4 chiffres<input type="password" maxlength="4" autocomplete="off" inputmode="numeric" id="pin"></label><label>Confirmation<input type="password" maxlength="4" autocomplete="off" inputmode="numeric" id="repeat"></label></div>
- <div class="row"><button id="generate">Générer un code</button><button id="show">Afficher</button></div><p class="note">Notez le code avant de diffuser le lien. Ce verrou local reste une aide en classe. Choisissez un code dédié, sans réutiliser un code personnel.</p></div>
+ <div id="pinMatch" role="status"></div><div class="row"><button id="generate">Générer un code</button><button id="show">Afficher</button></div><p class="note">Notez le code avant de diffuser le lien. Ce verrou local reste une aide en classe. Choisissez un code dédié, sans réutiliser un code personnel.</p></div>
 <div class="row"><button data-page="setup">Modifier ma sélection</button><button id="build" class="primary">Créer le lien élève</button></div>
 <div id="out" aria-live="polite"></div></section>
 <section><h2>Mes cycles enregistrés</h2><p class="hint">Un lien enregistré conserve ses réglages d’origine. Pour changer le code ou les figures, reprenez les réglages et créez un nouveau lien.</p><div id="hist"></div></section></div>
@@ -47,4 +48,4 @@
 <div class="row"><label class="action">＋ Image des consignes<input id="more" type="file" accept="image/*" hidden></label><button type="button" id="removeMore">Retirer la 2e image</button></div>
 <p class="note">Utilisez uniquement des images autorisées sans élève identifiable. Toute personne ayant le lien ou le fichier pourra les voir.</p>
 <p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button class="primary" id="saveFig">Enregistrer la figure</button></div></form></dialog>
-<script src="figures-reelles.js?v=planches-16"></script><script src="figure-duo-nv1.js?v=1"></script><script src="figures-planches.js?v=3"></script><script src="seance.js?v=2"></script><script src="prof.js?v=3"></script></body></html>
+<script src="figures-reelles.js?v=planches-16"></script><script src="figure-duo-nv1.js?v=1"></script><script src="figures-planches.js?v=3"></script><script src="seance.js?v=2"></script><script src="prof.js?v=4"></script></body></html>

@@ -159,17 +159,25 @@ document.addEventListener("click",e=>{
 });
 
 const previousTeacherPanel=profView;
-profView=function(){return (sessionMode?"":'<p><a class="btn secondary" href="prof.html?v=14">Préparer un cycle et gérer mes figures →</a></p>')+(teacherUnlocked?"":teacherEntry())+(canReview()?renderReview():"")};
+profView=function(){return (sessionMode?"":'<p><a class="btn secondary" href="prof.html?v=15">Préparer un cycle et gérer mes figures →</a></p>')+(teacherUnlocked?"":teacherEntry())+(canReview()?renderReview():"")};
 unlock=async function(){
  const field=document.getElementById("teacherPin");
  if(!field||tab!=="prof")return;
  const active=locked(),valid=await checkPin(field.value);
  if(!field.isConnected||tab!=="prof"||active!==locked())return;
  field.value="";
- if(!valid)return toast("Code incorrect");
+ if(!valid){
+  field.setAttribute("aria-invalid","true");
+  field.style.borderColor="#b42318";
+  let error=document.querySelector("#pinError");
+  if(!error){error=document.createElement("p");error.id="pinError";error.role="alert";error.style.color="#a31b13";field.after(error)}
+  error.textContent="Code incorrect. Réessayez avec le code de ce cycle.";
+  field.oninput=()=>{error.remove();field.removeAttribute("aria-invalid");field.style.borderColor=""};
+  field.focus();return;
+ }
  if(!active&&!sessionMode)return;
  reserveView=!active&&!!hasReserve();
- teacherUnlocked=true;render();
+ teacherUnlocked=true;render();window.scrollTo(0,0);
 };
 function lockAfterDecision(){
  navigate("prof");
@@ -277,6 +285,9 @@ render=function(){
  previousRender();
  const ref=document.getElementById("view");
  if(!ref)return;
+ if(tab==="prof"&&teacherUnlocked){
+  ref.insertAdjacentHTML("afterbegin",`<div id="pinSuccess" role="status" style="border:1px solid #7ec9a8;border-left:6px solid #11834c;background:#e4faee;color:#075337;border-radius:14px;padding:14px 18px;margin:0 0 15px;overflow-wrap:anywhere"><strong>✓ Code validé · Espace professeur ouvert</strong><br>${escapeHtml(state.group)} · Sur cet appareil uniquement</div>`);
+ }
  if(tab==="repertoire"){
   assessments().forEach(({id})=>{
    const panel=[...ref.querySelectorAll("[data-cr-annotation]")].find(el=>el.dataset.crAnnotation===id);
