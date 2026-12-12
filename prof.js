@@ -16,7 +16,10 @@ const mode=f=>missing.has(f.id)?"off":reserve.has(f.id)?"wait":"open";
  }
  function tile(f,mine=false){
  if(!mine)return `<div class="tile" data-mode="${mode(f)}"><img loading="lazy" src="${f.imageData}" alt=""><b>${esc(f.name)}</b><small>${types[f.n]} · Niveau ${f.level}</small><select data-id="${f.id}" aria-label="Accès · ${esc(f.name)}">${[["open","Disponible"],["wait","🔒 Verrouillée"],["off","Exclue"]].map(([k,t])=>`<option value="${k}" ${mode(f)===k?"selected":""}>${t}</option>`).join("")}</select></div>`;
-  return `<div class="tile"><label><img loading="lazy" src="${f.imageData}" alt=""><input type="checkbox" value="${f.id}" ${!mine&&!missing.has(f.id)?"checked":""}> ${esc(f.name)}<small>${types[f.n]} · Niveau ${f.level}</small></label>${mine?'<button data-edit="'+f.id+'">Modifier</button> <button data-del="'+f.id+'">Retirer</button>':""}</div>`;
+  const access=shown.some(x=>x.id===f.id)?mode(f):"off";
+  return `<div class="tile"><label><img loading="lazy" src="${f.imageData}" alt="">${esc(f.name)}<small>${types[f.n]} · Niveau ${f.level}</small><input type="checkbox" value="${f.id}"> Proposer à Jérôme</label>
+  <label>Mon cycle<select data-use="${f.id}">${[["off","Hors du cycle"],["open","Disponible"],["wait","🔒 Verrouillée"]].map(([v,t])=>`<option value="${v}" ${access===v?"selected":""}>${t}</option>`).join("")}</select></label>
+  <button data-edit="${f.id}">Modifier</button> <button data-del="${f.id}">Retirer</button></div>`;
 }
 function count(){
  const n=selected().length,l=selected().filter(f=>reserve.has(f.id)).length;
@@ -67,10 +70,23 @@ function page(id){
 }
 document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>page(b.dataset.page));
 function preview(){$("preview").innerHTML=images.map(src=>src?'<img src="'+src+'" alt="Aperçu">':"").join("")}
+function place(f,m,previous){
+ if(m!=="off"){
+ if($("source").value==="base")$("source").value="all";
+ for(const k of [f.n,f.level])document.querySelector('#setup input[value="'+k+'"]').checked=true;
+ grid();
+ for(const x of shown)if(x.id!==f.id&&!previous.has(x.id))setMode(x.id,"off");
+ }
+ setMode(f.id,m);grid();
+}
+function saveLabel(){
+ $("saveFig").textContent=$("destination").value==="off"?"Enregistrer dans ma bibliothèque":current?"Enregistrer les modifications":"Enregistrer et ajouter au cycle";
+}
+$("destination").onchange=saveLabel;
 function edit(f){
  current=f;$("form").reset();$("err").textContent="";images=[f?.imageData||"",f?.extra||""];
  if(f){$("name").value=f.name;$("n").value=f.n;$("lvl").value=f.level;$("desc").value=f.description}
- preview();$("edit").showModal();
+ $("destination").value=f?(shown.some(x=>x.id===f.id)?mode(f):"off"):"open";saveLabel();preview();$("edit").showModal();
 }
 $("new").onclick=$("add").onclick=()=>edit();
 $("cancel").onclick=()=>$("edit").close();
@@ -97,14 +113,10 @@ $("form").onsubmit=async e=>{
  const n=+$("n").value,level=$("lvl").value;
  try{
  const f=Studio.custom({id:current?.id||"PS-"+Studio.uid(),n,level,name:$("name").value.trim()||types[n]+" "+level+" · "+(library.length+1),description:$("desc").value.trim(),imageData:images[0],extra:images[1]});
+ const previous=new Set(shown.map(x=>x.id)),dest=$("destination").value;
  await persist(current?library.map(x=>x.id===f.id?f:x):library.concat(f));
- $("edit").close();
- if(!$("setup").hidden){
- if($("source").value==="base")$("source").value="all";
- for(const k of [n,level])document.querySelector('#setup input[value="'+k+'"]').checked=true;
- missing.delete(f.id);grid();
- }
- warn("Figure enregistrée. Retrouvez-la dans Mes figures pour la partager.");
+ place(f,dest,previous);personal();$("edit").close();
+ warn(f.name+" · "+(dest==="off"?"Enregistrée dans la bibliothèque uniquement.":(dest==="wait"?"Verrouillée":"Disponible")+" dans le cycle en préparation. Passez à Diffuser pour créer le lien."));
  }catch(err){$("err").textContent=err.message}
 };
 $("mine").onclick=async e=>{
@@ -123,7 +135,7 @@ $("import").onchange=async e=>{
  const data=JSON.parse(await file.text());
  if(data.format!=="AcroStudio-figures-1"||!Array.isArray(data.figures))throw Error("Choisissez une bibliothèque de figures.");
  const seen=new Set(library.map(f=>f.id)),add=data.figures.map(Studio.custom).filter(f=>!seen.has(f.id)&&seen.add(f.id));
- await persist([...library,...add]);warn(add.length+" figure(s) ajoutée(s). Les doublons sont ignorés.");
+ await persist([...library,...add]);for(const f of add)setMode(f.id,"off");grid();personal();warn(add.length+" figure(s) ajoutée(s). Les doublons sont ignorés.");
  }catch(err){warn(err.message)}finally{e.target.value=""}
 };
 const recipient="epsbarletta@gmail.com",subject="Contribution au catalogue AcroStudio EPS";
@@ -142,7 +154,14 @@ function resetShare(){
  info.textContent="";$("manual").open=false;$("draft").hidden=true;
  $("contribute").textContent="Partager ma contribution"+(values("mine").length?" · "+values("mine").length:"");
 }
-$("mine").onchange=$("rights").onchange=resetShare;
+$("rights").onchange=resetShare;
+$("mine").onchange=e=>{
+ const el=e.target;
+ if(!el.dataset.use)return resetShare();
+ const f=library.find(x=>x.id===el.dataset.use);
+ place(f,el.value,new Set(shown.map(x=>x.id)));
+ warn(f.name+" · "+el.selectedOptions[0].textContent+" · "+$("total").textContent);
+};
 $("draft").href=mail(subject,message);
 $("getFile").onclick=()=>{
  const raw=selection();if(!raw)return;
