@@ -60,6 +60,7 @@ function status(){
 }
 status();
 function teacherEntry(){
+ if(sessionMode&&studentSession.version===1&&locked())return `<section class="card"><h2>Ancien lien de séance</h2><p>Ce lien utilise le code d’origine. Il ne contient pas de code personnel ni de figures à débloquer. Pour un nouveau cycle, demandez au professeur le lien actualisé.</p><label class="field">Code d’origine<input type="password" id="teacherPin" maxlength="4" inputmode="numeric" autocomplete="off"></label><button class="btn" id="teacherUnlock">Reprendre la validation</button></section>`;
  if(sessionMode&&!locked()&&hasReserve())return '<section class="card"><h3>Validation libre · Déverrouillage réservé au professeur</h3><label class="field">Code du cycle<input type="password" maxlength="4" id="teacherPin" inputmode="numeric" autocomplete="off"></label><button class="btn" id="teacherUnlock">Gérer les figures verrouillées</button></section>';
  if(sessionMode)return locked()?`<section class="card"><h2>Validation professeur</h2><label class="field">Code enseignant<input type="password" id="teacherPin" maxlength="4" inputmode="numeric" autocomplete="off"></label><button class="btn" id="teacherUnlock">Déverrouiller</button></section>`:'<p class="notice warn">Validation libre choisie pour cette séance.</p>';
 
@@ -118,7 +119,7 @@ let reserveView=false;
 const hasReserve=()=>sessionMode&&studentSession.reserve?.length;
 const availableLater=()=>studentSession.list.filter(f=>isReserved(f.id));
 function renderReview(){
- if(!teacherUnlocked||!hasReserve())return teacherPanel();
+ if(!teacherUnlocked||!hasReserve())return (sessionMode&&studentSession.version===2&&!hasReserve()?'<p class="notice warn">Aucune figure verrouillée dans ce lien. Toutes les figures incluses sont déjà disponibles.</p>':'')+teacherPanel();
  const left=availableLater();
  const header=`<div class="cyNav"><button class="btn ${reserveView?"secondary":""}" id="reviewTab">Valider les photos</button><button class="btn ${reserveView?"":"secondary"}" id="reserveTab">Débloquer des figures · ${left.length}</button></div>`;
  if(!reserveView)return header+teacherPanel();
@@ -158,7 +159,7 @@ document.addEventListener("click",e=>{
 });
 
 const previousTeacherPanel=profView;
-profView=function(){return (sessionMode?"":'<p><a class="btn secondary" href="prof.html">Préparer un cycle et gérer mes figures →</a></p>')+(teacherUnlocked?"":teacherEntry())+(canReview()?renderReview():"")};
+profView=function(){return (sessionMode?"":'<p><a class="btn secondary" href="prof.html?v=14">Préparer un cycle et gérer mes figures →</a></p>')+(teacherUnlocked?"":teacherEntry())+(canReview()?renderReview():"")};
 unlock=async function(){
  const field=document.getElementById("teacherPin");
  if(!field||tab!=="prof")return;

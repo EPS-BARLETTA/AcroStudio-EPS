@@ -127,12 +127,25 @@ $("contribute").onclick=()=>{
  $("contribution").innerHTML='<p class="ok">Fichier préparé. Joignez AcroStudio-contribution.json au message avant de l’envoyer.</p><a id="letter">Ouvrir mon brouillon de mail ↗</a>';
  $("letter").href=mail("Contribution au catalogue AcroStudio EPS","Bonjour Jérôme,\r\n\r\nJe te propose ces figures pour enrichir le catalogue AcroStudio EPS. Je confirme avoir les droits nécessaires et j’autorise leur diffusion dans l’application.\r\n\r\nBien cordialement,");
 };
+function linkSummary(h){
+ const c=JSON.parse(h.raw),n=c.reserve?.length||0;
+ return c.v===1?"Ancien format · sans code personnel ni déverrouillage":(h.count-n)+" disponibles · "+n+" verrouillées · "+(c.lock?"validation par code personnel":n?"validation libre, déverrouillage par code":"validation libre");
+}
 function links(){
- $("hist").innerHTML=history.map((h,i)=>`<article class="row"><b>${esc(h.title)}<br><small>${esc(h.date)} · ${h.count} figures · ${h.lock?"protégée":"libre"}</small></b><button data-open="${i}">Retrouver le lien</button><button data-copy="${i}">Reprendre les réglages</button></article>`).join("")||"Vos liens seront conservés dans ce navigateur.";
+ $("hist").innerHTML=history.map((h,i)=>{
+ const old=JSON.parse(h.raw).v===1;
+ return `<article class="row"><b>${esc(h.title)} · ${h.hash.slice(0,6)}<br><small>${esc(h.date)} · ${linkSummary(h)}</small></b><button data-copy="${i}">${old?"Convertir en nouveau cycle":"Reprendre les réglages"}</button><button data-open="${i}">${old?"Ancien lien":"Lien enregistré"}</button></article>`;
+ }).join("")||"Vos liens seront conservés dans ce navigateur.";
 }
 $("hist").onclick=async e=>{
  const {open,copy}=e.target.dataset;
- if(open!==undefined)return display(history[open]);
+ if(open!==undefined){
+ const h=history[open];
+ if($("build").disabled&&$("build").dataset.busy)return;
+ if($("pin").value||$("repeat").value)return warn("Vous avez saisi un code. Utilisez Créer le lien élève pour enregistrer ces réglages.");
+ if(JSON.parse(h.raw).v===1&&!confirm("Cet ancien lien ne contient ni code personnel ni figures à débloquer. Ouvrir uniquement pour reprendre un travail existant ?"))return;
+ return display(h,true);
+ }
  if(copy===undefined)return;
  const s=JSON.parse(history[copy].raw);
  const absent=s.add.filter(f=>!library.some(g=>g.id===f.id));
@@ -141,11 +154,12 @@ $("hist").onclick=async e=>{
  const ids=new Set([...s.ids,...s.add.map(f=>f.id)]);
  reserve=new Set(s.reserve||[]);missing=new Set([...Studio.standard,...library].filter(f=>!ids.has(f.id)).map(f=>f.id));
  document.querySelectorAll("#counts input,#levels input").forEach(c=>c.checked=true);page("setup");
+ if(s.v===1)warn("Sélection reprise. Les autres figures sont exclues. Passez celles à ouvrir plus tard en mode Verrouillée, puis créez un nouveau lien avec votre code.");
 };
-function display(h){
+function display(h,saved=false){
  const short=new URL("./",location.href).href+"?seance="+h.hash,full=short+"#"+Studio.encode(h.raw),long=full.length>60000;
  const url=long?short:full;
- $("out").innerHTML=`<h3 style="margin-top:22px">Lien élève · ${esc(h.title)}</h3><p class="${url.length>2000||long?"note":"ok"}">${long?"Photos volumineuses. Envoyez le lien court ET le fichier de séance. Chaque groupe importe le fichier à la première ouverture.":url.length>2000?"Ce lien contient les images. Si la messagerie le coupe, utilisez le lien court et le fichier de séance.":"Le lien suffit. Les élèves ne configurent rien."}</p>
+ $("out").innerHTML=`<h3 style="margin-top:22px">${saved?"Lien enregistré":"Nouveau lien élève"} · ${esc(h.title)} · ${h.hash.slice(0,6)}</h3><p><b>${linkSummary(h)}</b></p><p class="${url.length>2000||long?"note":"ok"}">${long?"Photos volumineuses. Envoyez le lien court ET le fichier de séance. Chaque groupe importe le fichier à la première ouverture.":url.length>2000?"Ce lien contient les images. Si la messagerie le coupe, utilisez le lien court et le fichier de séance.":"Le lien suffit. Les élèves ne configurent rien."}</p>
  <textarea readonly aria-label="Lien élève" id="url"></textarea><div class="row"><button id="copy" class="primary">Copier le lien</button><button id="share">Partager / AirDrop</button><a class="action" target="_blank" rel="noopener" id="test">Tester le lien</a><button id="file">Fichier de séance</button></div>${!long&&url.length>2000?'<details><summary>Lien court de secours à envoyer avec le fichier</summary><textarea readonly>'+short+'</textarea></details>':''}<p id="feedback"></p>`;
  $("url").value=url;$("test").href=url;
  $("copy").onclick=async()=>{try{await navigator.clipboard.writeText(url);$("feedback").textContent="Lien copié."}catch{$("url").select();$("feedback").textContent="Utilisez Copier dans le menu de sélection."}};
@@ -154,7 +168,7 @@ function display(h){
  $("out").scrollIntoView({block:"center"});
 }
 $("build").onclick=async()=>{
- warn("");$("build").disabled=true;
+ warn("");$("out").replaceChildren();$("build").disabled=true;$("build").dataset.busy="1";
  try{
  const lock=$("lock").checked,items=selected(),title=$("title").value.trim()||"Acrosport",pin=$("pin").value;$("pin").value="";
  const later=items.filter(f=>reserve.has(f.id)).map(f=>f.id),needs=lock||later.length;
@@ -190,7 +204,14 @@ $("build").onclick=async()=>{
  const h={title,lock,raw,hash:await Studio.hash(raw),date:new Date().toLocaleDateString("fr-FR"),count:items.length};
  history.unshift(h);try{await Studio.db("links",history)}catch{warn("Stockage plein. Copiez le lien et enregistrez le fichier avant de quitter.")}
  links();display(h);
- }catch(err){warn(err.message)}finally{$("build").disabled=false}
+ }catch(err){warn(err.message)}finally{$("build").disabled=false;delete $("build").dataset.busy}
 };
+for(const id of ["pin","repeat"])$(id).addEventListener("input",()=>$("out").replaceChildren());
+$("generate").addEventListener("click",()=>$("out").replaceChildren());
+const preset=new URLSearchParams(location.search),openLevels=preset.get("depart"),laterLevels=preset.get("reserve")||"";
+if(openLevels&&/^[ABCDE]+$/.test(openLevels+laterLevels)){
+ for(const f of Studio.standard)setMode(f.id,openLevels.includes(f.level)?"open":laterLevels.includes(f.level)?"wait":"off");
+}
 page("setup");
+if(openLevels)warn("Présélection modifiable · "+$("total").textContent+". Vérifiez les figures puis choisissez votre code dans Diffuser.");
 })().catch(err=>{document.getElementById("msg").textContent="Stockage local inaccessible. "+err.message});

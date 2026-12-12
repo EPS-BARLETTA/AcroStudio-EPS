@@ -17,7 +17,7 @@ if(sessionMode){
  Object.assign(studentSession,data);
  const splash=document.querySelector("#acro-splash");
  splash.querySelector(".acro-splash-subtitle").textContent=data.title;
- document.querySelector("#lockStatus").textContent=data.lock?"Validation réservée au professeur":"Validation libre";
+ document.querySelector("#lockStatus").textContent=data.version===1?"Ancien lien · sans déverrouillage":(data.lock?"Code personnel":"Validation libre")+" · "+data.reserve.length+" figures prévues à débloquer";
  document.getElementById("acro-splash-enter").disabled=false;
  navigate("accueil");gate.close();gate.remove();
  }catch(err){console.error(err);fail()}

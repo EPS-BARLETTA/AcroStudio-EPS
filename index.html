@@ -120,7 +120,7 @@
    <h1 class="acro-splash-title">Acro<span>Studio</span> <em>EPS</em></h1>
    <p class="acro-splash-subtitle">Imagine. Essaie. Compose.</p>
    <button class="splash-enter" id="acro-splash-enter" type="button" onclick="document.getElementById('acro-splash').hidden=true;window.scrollTo(0,0)"><span aria-hidden="true">▶</span>&nbsp; Démarrer</button>
-   <a id="prepare" href="prof.html">Préparer mon cycle · Professeur →</a><p class="splash-note">Illustration artistique : figure à ne pas reproduire.</p>
+   <a id="prepare" href="prof.html?v=14">Préparer mon cycle · Professeur →</a><p class="splash-note">Illustration artistique : figure à ne pas reproduire.</p>
   </div>
  </div>
 <footer id="acro-credit"><div>Conception et développement pédagogique<br><b>Jérôme Barletta · Professeur d’EPS</b><br>Lycée Vauban – Luxembourg</div><div><b id="lockStatus"></b><br>Protection facultative sous la responsabilité de l’enseignant.</div><a id="requestCode" href="mailto:epsbarletta@gmail.com?subject=AcroStudio%20EPS%20-%20Contact">Contacter le concepteur</a></footer>
@@ -290,7 +290,7 @@ document.addEventListener("change",async e=>{const t=e.target;if(t.id==="crewCou
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>navigate(b.dataset.tab));
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 render();
-</script><script src="correctifs.js"></script><script src="acro-couverture.js?v=22"></script><script src="acro-fiches.js?v=26"></script><script src="acro-roles.js?v=2.5"></script><script src="acro-evaluation.js?v=3.4"></script><script src="acro-composition.js?v=2.8"></script><script src="acro-sauvegarde.js?v=2.9"></script><script src="acro-ux.js?v=7"></script><script src="acro-lexique.js?v=4"></script><script src="acro-splash-triangle-v5.js?v=5"></script><script>
+</script><script src="correctifs.js"></script><script src="acro-couverture.js?v=22"></script><script src="acro-fiches.js?v=26"></script><script src="acro-roles.js?v=2.5"></script><script src="acro-evaluation.js?v=3.5"></script><script src="acro-composition.js?v=2.8"></script><script src="acro-sauvegarde.js?v=2.9"></script><script src="acro-ux.js?v=7"></script><script src="acro-lexique.js?v=4"></script><script src="acro-splash-triangle-v5.js?v=5"></script><script>
 navigate("accueil");
 (function(){
  const cover=document.getElementById("acro-splash-image");
@@ -341,4 +341,4 @@ navigate("accueil");
  }
  img.addEventListener("load",init,{once:true});if(img.complete)init();
 })();
-</script><script src="eleves.js?v=1"></script></body></html>
+</script><script src="eleves.js?v=2"></script></body></html>
