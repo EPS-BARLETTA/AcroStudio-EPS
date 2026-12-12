@@ -1,6 +1,6 @@
-const CACHE = 'acrostudio-offline-v15-20261212';
+const CACHE = 'acrostudio-offline-v16-20261212';
 const ASSETS = [
-  './memo.html','./prof.html','./prof.js?v=4','./seance.js?v=2','./eleves.js?v=2', './', './index.html', './manifest.webmanifest', './correctifs.js',
+  './memo.html','./prof.html','./prof.js?v=5','./seance.js?v=2','./eleves.js?v=2', './', './index.html', './manifest.webmanifest', './correctifs.js',
   './acro-fiches.css?v=2.8', './acro-roles.css?v=2.5',
   './acro-evaluation.css?v=2.9', './acro-composition.css?v=2.8',
   './acro-sauvegarde.css?v=2.7', './acro-ux.css?v=2',

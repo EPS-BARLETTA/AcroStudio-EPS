@@ -27,10 +27,13 @@
 <div class="row"><select id="batch" aria-label="Lot à verrouiller" style="width:auto"><option value="">Verrouiller par lot…</option></select></div><div id="grid"></div></section>
 <div class="bar row"><b id="total"></b><button class="primary" data-page="send">Vérifier et diffuser →</button></div></div>
 <div id="library" hidden><section><h2>Ma bibliothèque personnelle</h2><p>Vos figures restent dans ce navigateur, séparées des séances élèves. Exportez-les pour en garder une copie.</p>
-<div class="row"><button class="primary" id="new">＋ Créer une figure</button><button id="backup">Sauvegarder mes figures</button><label class="action">Importer un fichier<input id="import" type="file" accept=".json,application/json" hidden></label></div>
+<div class="row"><button class="primary" id="new">＋ Créer une figure</button><button id="backup">Sauvegarder mes figures</button><label class="action">Importer un fichier<input id="import" type="file" accept=".json,.txt,application/json,text/plain" hidden></label></div>
 <div id="mine"></div></section>
 <section><h2>Contribuer à AcroStudio</h2><p>Cochez les figures à proposer à Jérôme. Aucune séance élève ne sera jointe.</p><label><input id="rights" type="checkbox"> Je peux autoriser leur diffusion et mes illustrations ne permettent pas d’identifier d’élève.</label><br>
-<button id="contribute">Préparer ma contribution</button><div id="contribution"></div></section></div>
+<div class="row"><b id="address">epsbarletta@gmail.com</b><button id="copyAddress">Copier l’adresse</button></div>
+<p class="hint">Copiez l’adresse, puis touchez Partager ma contribution et choisissez Mail. Collez l’adresse dans le champ À et vérifiez la pièce jointe avant l’envoi.</p>
+<button class="primary" id="contribute">Partager ma contribution</button><p id="contribution" role="status"></p>
+<details id="manual"><summary>Partager autrement</summary><p>1. Téléchargez le fichier des figures sélectionnées.</p><button id="getFile">Télécharger le fichier</button><p>2. Ouvrez le brouillon et ajoutez manuellement AcroStudio-contribution.json depuis Fichiers.</p><a id="draft" hidden>Ouvrir le brouillon prérempli ↗</a></details></section></div>
 <div id="send" hidden><section><h2 id="review"></h2><p id="summary"></p><div id="thumbs" class="row"></div>
 <p class="hint">Chaque nouveau lien crée un cycle indépendant. Pour retrouver les travaux d’un groupe, réutilisez son lien sur le même iPad et dans le même navigateur.</p>
 <div id="pinbox"><h3>Mon code professeur</h3><p class="hint" id="purpose"></p>
@@ -48,4 +51,4 @@
 <div class="row"><label class="action">＋ Image des consignes<input id="more" type="file" accept="image/*" hidden></label><button type="button" id="removeMore">Retirer la 2e image</button></div>
 <p class="note">Utilisez uniquement des images autorisées sans élève identifiable. Toute personne ayant le lien ou le fichier pourra les voir.</p>
 <p id="err" role="alert"></p><div class="row"><button type="button" id="cancel">Annuler</button><button class="primary" id="saveFig">Enregistrer la figure</button></div></form></dialog>
-<script src="figures-reelles.js?v=planches-16"></script><script src="figure-duo-nv1.js?v=1"></script><script src="figures-planches.js?v=3"></script><script src="seance.js?v=2"></script><script src="prof.js?v=4"></script></body></html>
+<script src="figures-reelles.js?v=planches-16"></script><script src="figure-duo-nv1.js?v=1"></script><script src="figures-planches.js?v=3"></script><script src="seance.js?v=2"></script><script src="prof.js?v=5"></script></body></html>

@@ -44,7 +44,7 @@ $("grid").onchange=e=>{const el=e.target;setMode(el.dataset.id,el.value);el.clos
  $("generate").onclick=()=>{let x;do{x=crypto.getRandomValues(new Uint16Array(1))[0]}while(x>=60000);$("pin").value=String(x%10000).padStart(4,"0");$("repeat").value="";showCode(true)};
  function personal(){
  $("mine").innerHTML=library.map(f=>tile(f,true)).join("")||"Ajoutez votre première figure pour la retrouver ici.";
- $("contribution").innerHTML="";$("rights").checked=false;
+ $("rights").checked=false;resetShare();
 }
 function page(id){
  warn("");for(const k of ["setup","library","send"])$(k).hidden=k!==id;
@@ -126,12 +126,51 @@ $("import").onchange=async e=>{
  await persist([...library,...add]);warn(add.length+" figure(s) ajoutée(s). Les doublons sont ignorés.");
  }catch(err){warn(err.message)}finally{e.target.value=""}
 };
-$("contribute").onclick=()=>{
- const items=library.filter(f=>values("mine").includes(f.id));
- if(!items.length||!$("rights").checked)return warn("Cochez les figures à proposer et confirmez les droits de diffusion.");
- warn("");download(pack(items),"AcroStudio-contribution");
- $("contribution").innerHTML='<p class="ok">Fichier préparé. Joignez AcroStudio-contribution.json au message avant de l’envoyer.</p><a id="letter">Ouvrir mon brouillon de mail ↗</a>';
- $("letter").href=mail("Contribution au catalogue AcroStudio EPS","Bonjour Jérôme,\r\n\r\nJe te propose ces figures pour enrichir le catalogue AcroStudio EPS. Je confirme avoir les droits nécessaires et j’autorise leur diffusion dans l’application.\r\n\r\nBien cordialement,");
+const recipient="epsbarletta@gmail.com",subject="Contribution au catalogue AcroStudio EPS";
+const message="Bonjour Jérôme,\r\n\r\nJe te propose ces figures pour enrichir le catalogue AcroStudio EPS. Je confirme avoir les droits nécessaires et j’autorise leur diffusion dans l’application.";
+const info=$("contribution");
+$("copyAddress").onclick=async()=>{
+ try{await navigator.clipboard.writeText(recipient);info.textContent="Adresse copiée. Collez-la dans le champ À de Mail."}
+ catch{const range=document.createRange();range.selectNodeContents($("address"));window.getSelection().removeAllRanges();window.getSelection().addRange(range);info.textContent="Copiez l’adresse sélectionnée."}
+};
+function selection(){
+ const ids=new Set(values("mine")),items=library.filter(f=>ids.has(f.id));
+ if(!items.length||!$("rights").checked){info.textContent="Cochez les figures à proposer et confirmez les droits de diffusion.";return null}
+ return pack(items.map(Studio.custom));
+}
+function resetShare(){
+ info.textContent="";$("manual").open=false;$("draft").hidden=true;
+ $("contribute").textContent="Partager ma contribution"+(values("mine").length?" · "+values("mine").length:"");
+}
+$("mine").onchange=$("rights").onchange=resetShare;
+$("draft").href=mail(subject,message);
+$("getFile").onclick=()=>{
+ const raw=selection();if(!raw)return;
+ download(raw,"AcroStudio-contribution");$("draft").hidden=false;
+ info.textContent="Téléchargement demandé. Vérifiez le fichier dans Fichiers et joignez-le au brouillon.";
+};
+$("contribute").onclick=async()=>{
+ const raw=selection();if(!raw)return;
+ const fallback=()=>{info.textContent="Le partage de fichier est indisponible. Utilisez les deux étapes ci-dessous."; $("manual").open=true};
+ if(!navigator.share||!navigator.canShare||!window.File)return fallback();
+ const btn=$("contribute");btn.disabled=true;
+ try{
+ let payload;
+ for(const [ext,type] of [["json","application/json"],["txt","text/plain"]]){
+ const file=new File([raw],"AcroStudio-contribution."+ext,{type});
+ const files=[file];
+ if(!navigator.canShare({files}))continue;
+ const full={files,title:subject,text:message};
+ payload=navigator.canShare(full)?full:{files};break;
+ }
+ if(!payload)return fallback();
+ info.textContent="Choisissez Mail et vérifiez la présence de "+payload.files[0].name+".";
+ await navigator.share(payload);
+ info.textContent="Fichier proposé au partage. Vérifiez le destinataire et la pièce jointe dans Mail.";
+ }catch(err){
+ if(err.name==="AbortError")info.textContent="Partage interrompu. Vous pouvez réessayer ou télécharger le fichier.";
+ else fallback();
+ }finally{btn.disabled=false}
 };
 function linkSummary(h){
  const c=JSON.parse(h.raw),n=c.reserve?.length||0;
