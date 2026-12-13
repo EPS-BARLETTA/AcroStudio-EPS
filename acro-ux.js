@@ -55,7 +55,7 @@ function buildSidebar(){
  const st=stats(),ss=stepState(st);
  aside.classList.add("ux-sidebar");
  aside.innerHTML=
- '<div class="ux-brand"><div class="ux-mark">▲</div><div class="ux-lbl"><strong>AcroStudio</strong><small>'+esc(state.group||"Mon groupe")+'</small></div>'+
+ '<div class="ux-brand"><div class="ux-mark"><img class="studio-signature" src="./logo-anime.svg" width="30" height="30" alt=""></div><div class="ux-lbl"><strong>AcroStudio</strong><small>'+esc(state.group||"Mon groupe")+'</small></div>'+
  '<button type="button" class="ux-collapse" id="uxCollapse" aria-label="Replier ou déplier le menu" title="Replier le menu">‹</button></div>'+
  navBtn("accueil",SVG.accueil,"Accueil","")+
  '<div class="ux-sec ux-lbl">Mon parcours</div>'+
