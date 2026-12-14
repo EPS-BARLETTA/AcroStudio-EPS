@@ -113,7 +113,10 @@
 .sidebar .ux-mark,.sidebar .brand .mark{background:none;width:32px;height:32px;flex:none}
 header b .studio-signature{margin-right:9px}
 @media(max-width:620px){.studio-signature{width:24px;height:24px}}
-</style></head>
+</style><style>
+#acro-splash .jb-cover{position:absolute;right:2%;bottom:3%;z-index:3;width:clamp(60px,8vw,112px);height:auto;pointer-events:none;filter:contrast(1.35);mix-blend-mode:screen}
+</style>
+</head>
 <body>
 <section id="acro-splash" role="dialog" aria-modal="true" aria-label="Bienvenue dans AcroStudio EPS">
  <div class="splash-panel">
@@ -125,8 +128,8 @@ header b .studio-signature{margin-right:9px}
    <button disabled class="splash-enter" id="acro-splash-enter" type="button" onclick="document.getElementById('acro-splash').hidden=true;window.scrollTo(0,0)"><span aria-hidden="true">▶</span>&nbsp; Démarrer</button>
    <a class="splash-enter" id="prepare" href="prof.html?v=27">Préparer mon cycle · Professeur →</a>
   </div>
+  <img class="jb-cover" src="./jb.webp" width="100" height="100" alt="JB – EPS Barletta">
  </div>
- <img src="./jb.webp" width="68" height="68" alt="JB – EPS Barletta" style="display:block;flex:none;width:68px;height:68px;border-radius:14px;margin:10px auto 0;pointer-events:none">
 </section>
 <div hidden><span id="lockStatus"></span><a id="requestCode" href="mailto:epsbarletta@gmail.com?subject=AcroStudio%20EPS%20-%20Contact"></a></div>
 <div class="shell" inert><aside class="sidebar"><div class="brand"><div class="mark"><img class="studio-signature" src="./logo-anime.svg" width="30" height="30" alt=""></div><div><strong>AcroStudio</strong><small>EPS · Collège</small></div></div><button class="nav active" data-tab="accueil">⌂ &nbsp; Tableau de bord</button><button class="nav" data-tab="groupe">♧ &nbsp; Mon groupe</button><button class="nav" data-tab="catalogue">▦ &nbsp; Bibliothèque</button><button class="nav" data-tab="repertoire">◉ &nbsp; Répertoire du groupe</button><button class="nav" data-tab="composition">▤ &nbsp; Enchaînement</button><button class="nav" data-tab="sauvegarde">💾 &nbsp; Ma séance</button><button class="nav" data-tab="prof">✦ &nbsp; Espace professeur</button><div class="foot">V1 pilote · Données sur cet appareil<br>Photos jamais envoyées au dépôt GitHub</div></aside><main class="main"><div class="top"><div><div class="eyebrow" id="eyebrow">LE STUDIO DES ACROBATES</div><h1 id="page-title">Créer ensemble, progresser ensemble.</h1><div class="muted" id="page-subtitle">Expérimenter · Valider · Composer</div></div><div class="chip" id="group-label">Groupe 1 · 5 élèves</div></div><div id="view"></div></main></div><div id="modal-root"></div><div id="toast" class="toast hidden"></div>
