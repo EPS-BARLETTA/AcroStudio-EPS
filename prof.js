@@ -2,6 +2,7 @@
 (async()=>{
 const $=id=>document.getElementById(id),esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;"),types=["","","Duo","Trio","Quatuor","Quintette"];
 const warn=s=>{$("msg").textContent=s;if(s)$("msg").scrollIntoView({block:"center"})};
+const ticket=location.hash.slice(1).match(/^eps-([a-f0-9-]{36})-(\d{4}-\d{2}-\d{2})$/);
 const library=await Studio.db("library")||[],history=await Studio.db("links")||[];
 let focusIds=new Set(),basket=new Set();
 let reserve=new Set(),missing=new Set(),shown=[],current,images,loading=0;
@@ -294,6 +295,16 @@ function display(h,saved=false){
  <p id="feedback" role="status"></p>
  ${long?'<button id="file">Télécharger le fichier de séance</button>':full.length>1000?'<details><summary>Fichier pour le QR code ou un lien coupé</summary><p>Transmettez ces deux éléments ensemble. Le fichier contient la préparation du professeur.</p><button id="backupLink">Copier le lien court</button> <button id="file">Télécharger le fichier de séance</button></details>':""}`;
  $("test").href=url;
+ if(ticket){
+   const send=document.createElement("button");
+   send.className="primary";
+   send.textContent="Enregistrer dans le carnet et revenir · "+ticket[2].split("-").reverse().join("/");
+   send.onclick=()=>{
+     const payload=encodeURIComponent(JSON.stringify({title:h.title,link:url}));
+     location.replace("https://carnetepsconnect.vercel.app/acro-liaison.html#"+ticket[1]+":"+payload);
+   };
+   $("out").append(send);
+ }
  $("qrButton").onclick=()=>{
   const needsFile=full.length>1000;
   $("qrTitle").textContent=h.title;
@@ -359,6 +370,17 @@ if(openLevels&&/^[ABCDE]+$/.test(openLevels+laterLevels)){
  for(const f of Studio.standard)setMode(f.id,openLevels.includes(f.level)?"open":laterLevels.includes(f.level)?"wait":"off");
 }
 page("setup");
+if(ticket){
+ const note=document.createElement("p");
+ note.textContent="Carnet EPS · "+ticket[2].split("-").reverse().join("/")+" · Ouvrez un lien enregistré ou préparez un cycle. Après diffusion, utilisez « Enregistrer dans le carnet et revenir ».";
+ document.querySelector("main").prepend(note);
+ if(history.length){
+   page("send");
+   const list=$("hist").closest("section");
+   $("send").prepend(list);
+   list.scrollIntoView({block:"start"});
+ }
+}
 if(openLevels)warn("Présélection modifiable · "+$("total").textContent+". Vérifiez les figures puis choisissez votre code dans Diffuser.");
 })().catch(err=>{document.getElementById("msg").textContent="Stockage local inaccessible. "+err.message});
 
