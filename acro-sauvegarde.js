@@ -104,6 +104,9 @@ async function downloadSession(button){
  if(button){button.disabled=true;button.textContent="Création du fichier…"}
  readySave=null;document.getElementById("acro-save-panel")?.remove();
  try{
+  if(!/^[a-f0-9]{32}$/.test(state.teamRef||"")){
+   state.teamRef=crypto.randomUUID().replaceAll("-","");
+  }
   const snapshot=JSON.stringify(state);
   const pictures=await medias();
   if(snapshot!==JSON.stringify(state)||!button?.isConnected&&button)return notice("La séance a changé. Relance la sauvegarde.");
@@ -113,6 +116,10 @@ async function downloadSession(button){
   const copy=JSON.parse(JSON.stringify(state));delete copy.teacherHash;
   copy.lastBackupAt=date;
   const backup={cycle:sessionMode?sessionId:null,format:FORMAT,version:1,savedAt:date,group:state.group,state:copy,images:pictures};
+  if(sessionMode){
+   const pack=await Studio.db("session-"+sessionId).catch(()=>null);
+   if(pack&&await Studio.hash(pack)===sessionId)backup.cyclePack=pack;
+  }
   const blob=new Blob([JSON.stringify(backup)],{type:"application/json"});
   if(blob.size>LIMIT)throw Error("Fichier trop volumineux (plus de 120 Mo).");
   let file=null;
@@ -124,7 +131,8 @@ async function downloadSession(button){
   }
   readySave={blob,name,file,date};
   showSaveChoices();
-  notice("Sauvegarde préparée. Il reste à l’enregistrer dans Fichiers.");
+  const missingNames=Array.from({length:copy.members},(_,i)=>!copy.prenoms?.[i]?.trim()).some(Boolean);
+  notice(missingNames?"Prénoms incomplets. Pour aider le professeur, renseigne chaque prénom et l’initiale du nom dans le groupe puis refais la sauvegarde.":backup.cyclePack?"Cycle inclus. Enregistre le fichier puis envoie la copie au professeur.":"Enregistre le fichier et garde le lien du cycle.");
  }catch(e){notice("Échec de la sauvegarde : "+(e.message||e),true)}
  finally{if(button){button.disabled=false;button.textContent=button.id==="acro-end-session"?"💾 Fin de séance":"💾 Préparer la sauvegarde"}}
 }
@@ -182,6 +190,7 @@ async function restore(file){
   }
   state=next;teacherUnlocked=false;readySave=null;
   navigate("accueil");
+  document.getElementById("acro-splash").hidden=true;
   toast("Séance récupérée : "+state.group+" · "+Object.keys(state.attempts).length+" photo(s)");
  }catch(e){notice(e.name==="QuotaExceededError"?"Stockage insuffisant. Conserve le fichier et réessaie sur un autre iPad avec le même lien.":"Import impossible : "+(e.message||"fichier incorrect"),true)}
 }
@@ -202,6 +211,7 @@ document.addEventListener("change",e=>{
  const local=document.getElementById("acro-check-file").checked,prof=document.getElementById("acro-confirm-teacher").checked;
  document.getElementById("acro-share-hint").textContent=local&&prof?"✓ Vous avez confirmé les deux copies.":!local?"Vérifie ton fichier sur cet iPad.":"Vérifie la réception avec le professeur.";
 });
+window.acroRestoreFromCarnet=restore;
 exportBackup=function(){downloadSession(null)};
 document.addEventListener("change",e=>{if(e.target.id!=="acro-restore-complete")return;const file=e.target.files?.[0];e.target.value="";restore(file)});
 })();

@@ -6,11 +6,17 @@ if(sessionMode){
  document.body.append(gate);gate.oncancel=e=>e.preventDefault();gate.showModal();
  const picker=gate.querySelector("input");
  const fail=()=>{gate.querySelector("p").textContent="Lien incomplet ou fichier différent. Ouvrez le lien complet ou importez le fichier de séance fourni avec ce lien.";picker.parentElement.hidden=false;picker.value=""};
- async function loadSession(file){
+ async function loadSession(file,transfer){
+ let work=transfer;
  try{
- if(!/^[a-f0-9]{32}$/.test(sessionId)||file?.size>24000000)throw Error();
+ if(!/^[a-f0-9]{32}$/.test(sessionId)||file?.size>120*1024*1024)throw Error();
  let raw=file?await file.text():await Studio.db("session-"+sessionId).catch(()=>null);
- if(!raw)raw=Studio.decode(location.hash.slice(1));
+ if(file&&raw){
+   const candidate=JSON.parse(raw);
+   if(candidate.format==="acrostudio-session-v1"&&candidate.cycle===sessionId&&candidate.cyclePack){raw=candidate.cyclePack;work=file}
+  }
+  if(transfer)raw=JSON.parse(await transfer.text()).cyclePack;
+  if(!raw)raw=Studio.decode(location.hash.slice(1));
  if(await Studio.hash(raw)!==sessionId)throw Error();
  const data=Studio.read(raw);
  await Studio.db("session-"+sessionId,raw).catch(()=>toast("Conservez le lien et le fichier pour rouvrir cette séance."));
@@ -20,9 +26,32 @@ if(sessionMode){
  document.querySelector("#lockStatus").textContent=data.version===1?"Ancien lien · sans déverrouillage":(data.lock?"Code personnel":"Validation libre")+" · "+data.reserve.length+" figures prévues à débloquer";
  document.getElementById("acro-splash-enter").disabled=false;
  navigate("accueil");gate.close();gate.remove();
+ if(work)await window.acroRestoreFromCarnet(work);
  }catch(err){console.error(err);fail()}
  }
  picker.onchange=()=>{if(picker.files[0])loadSession(picker.files[0])};
- loadSession();
+ async function recover(token){
+  try{
+   const [id,n,secret]=token.split('.');
+   if(!/^\d{13}-[a-f0-9]{48}$/.test(id)||!/^([1-9]|[1-3]\d|4[01])$/.test(n)||!/^[a-f0-9]{64}$/.test(secret))throw Error();
+   const key=await crypto.subtle.importKey('raw',Uint8Array.from(secret.match(/../g),v=>parseInt(v,16)),'AES-GCM',false,['decrypt']);
+   const chunks=[];
+   for(let i=0;i<Number(n);i++){
+    gate.querySelector('p').textContent='Réception du travail du groupe · '+(i+1)+' / '+n;
+    const r=await fetch('https://carnetepsconnect.vercel.app/api/acro',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{'X-Acro-Id':id,'X-Acro-Part':String(i)}});
+    if(!r.ok)throw Error();
+    chunks.push(await crypto.subtle.decrypt({name:'AES-GCM',iv:Uint8Array.of(0,0,0,0,0,0,0,0,0,0,0,i),additionalData:new TextEncoder().encode(id+'.'+n)},key,await r.arrayBuffer()));
+   }
+   const file=new File(chunks,'AcroStudio.json',{type:'application/json'});
+   const info=JSON.parse(await file.text());
+   if(info.cycle!==sessionId||info.format!=='acrostudio-session-v1'||!info.cyclePack)throw Error();
+   await loadSession(null,file);
+  }catch{fail();gate.querySelector('p').textContent='Retour indisponible. Reviens au lien du carnet pour télécharger le fichier et sélectionne-le ici.'}
+ }
+ if(location.hash.startsWith('#retour=')){
+  const token=location.hash.slice(8);
+  history.replaceState(null,'',location.pathname+location.search);
+  recover(token);
+ }else loadSession();
  window.addEventListener("hashchange",()=>location.reload());
 }
