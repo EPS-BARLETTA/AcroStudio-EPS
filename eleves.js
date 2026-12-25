@@ -25,7 +25,7 @@ if(sessionMode){
  splash.querySelector(".acro-splash-subtitle").textContent=data.title;
  document.querySelector("#lockStatus").textContent=data.version===1?"Ancien lien · sans déverrouillage":(data.lock?"Code personnel":"Validation libre")+" · "+data.reserve.length+" figures prévues à débloquer";
  document.getElementById("acro-splash-enter").disabled=false;
- navigate("accueil");gate.close();gate.remove();
+ navigate("accueil");gate.close();gate.remove();window.acroGroupGate?.();
  if(work)await window.acroRestoreFromCarnet(work);
  }catch(err){console.error(err);fail()}
  }

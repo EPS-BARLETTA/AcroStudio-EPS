@@ -24,7 +24,7 @@ const STEPS=[
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const KEYC="acro_ux_collapsed";
 function stats(){
- const names=(Array.isArray(state.prenoms)?state.prenoms:[]).filter(x=>String(x||"").trim());
+ const names=(Array.isArray(state.prenoms)?state.prenoms:[]).slice(0,Number(state.members)||5).filter(x=>String(x||"").trim());
  const att=state.attempts||{},appr=state.approved||{};
  const ids=Object.keys(att);
  const approved=ids.filter(k=>appr[k]&&att[k]&&fig(k)).length;
@@ -47,6 +47,8 @@ function nextStep(st){
  if(!st.groupDone)return STEPS[0];
  if(!st.photos)return STEPS[1];
  if(st.pending||st.rework)return STEPS[2];
+ const placed=new Set((state.sequence||[]).filter(s=>s.type==="figure").map(s=>s.id));
+ if(Object.keys(state.approved||{}).some(id=>state.approved[id]&&state.attempts[id]&&fig(id)&&!placed.has(id)))return STEPS[3];
  return STEPS[1];
 }
 /* ---------- Menu latéral ---------- */
@@ -86,7 +88,7 @@ document.addEventListener("click",e=>{
  applyCollapsed(v);
 },true);
 /* ---------- Accueil guidé ---------- */
-function groupNames(){const n=(Array.isArray(state.prenoms)?state.prenoms:[]).map(x=>String(x||"").trim()).filter(Boolean);return n.length?n.join(", "):(state.members||"")+" ÉLÈVES"}
+function groupNames(){const n=(Array.isArray(state.prenoms)?state.prenoms:[]).slice(0,Number(state.members)||5).map(x=>String(x||"").trim()).filter(Boolean);return n.length?n.join(", "):(state.members||"")+" ÉLÈVES"}
 const sheet=`<small>ACROSTUDIO · LYCÉE VAUBAN</small><h2>La sécurité en acrosport</h2>
 <strong>Avant chaque essai, obtenez l’accord du professeur. Au moindre déséquilibre ou en cas de douleur, dites « Stop » et démontez ensemble, sans sauter.</strong>
 <h3>01　Avant de monter</h3>
@@ -126,10 +128,10 @@ const dlg=document.createElement('dialog');dlg.id='safeSheet';dlg.innerHTML='<fo
 document.addEventListener('click',e=>{if(e.target.closest('#safeBtn')){dlg.showModal();dlg.scrollTop=0}});
 home=function(){
  const s=stats(), nx=nextStep(s);
- const msg=[['Saisissez les prénoms du groupe.','Compléter notre groupe'],['Choisissez une pyramide et répartissez les rôles.','Choisir nos pyramides'],['Montrez vos photos au professeur.','Faire valider nos pyramides'],[s.seq?'Poursuivez votre enchaînement.':'Placez vos pyramides validées sur le praticable.','Ouvrir notre enchaînement']][nx.n-1];
+ const msg=[['Saisissez les prénoms du groupe.','Compléter notre groupe'],['Choisissez une pyramide et répartissez les rôles.','Choisir nos pyramides'],['Montrez vos photos au professeur.','Faire valider nos pyramides'],[s.seq?'Une pyramide est prête : ajoutez-la à votre enchaînement.':'Placez vos pyramides '+(studentSession.auto?'photographiées':'validées')+' sur le praticable.','Ouvrir notre enchaînement']][nx.n-1];
  if(nx.n===2&&s.approved)msg.splice(0,2,"Quelle pyramide allez-vous essayer ensuite ?","Explorer les pyramides");
  if(nx.n===3&&s.rework&&!s.pending)msg.splice(0,2,'Consultez les corrections du professeur.','Voir les pyramides à refaire');
- return `<div class="parcours"><section><small>${nx.n===2&&s.approved?"À VOUS DE JOUER":"ÉTAPE "+nx.n+" SUR 4"}</small><h2>${msg[0]}</h2><button class="ux-cta" style="background:${nx.color}!important;outline-color:${nx.color}!important" data-go="${nx.tab}">${msg[1]}　→</button></section>
+ return `<div class="parcours"><section><small>${nx.n===2&&s.approved?"À VOUS DE JOUER":"ÉTAPE "+nx.n+" SUR 4"}</small><h2>${msg[0]}</h2><button class="ux-cta" style="background:${nx.color}!important;outline-color:${nx.color}!important" data-go="${nx.tab}">${msg[1]}　→</button>${s.approved?`<button class="btn secondary uxAlt" data-go="${nx.n===4?"catalogue":"composition"}">${nx.n===4?"Essayer une autre pyramide":"Ouvrir notre enchaînement"}</button>`:""}</section>
  <section><h3>${esc(state.group)} · ${s.names}/${Number(state.members)} prénoms</h3><p>${s.names?esc(groupNames()):'Aucun prénom saisi'}</p>
  <div class="acnums"><div><b>${s.photos}</b>Pyramides photographiées</div><div style="color:#955000"><b>${s.pending}</b>En attente du prof</div><div style="color:#087552"><b>${s.approved}</b>Validées</div></div>
  ${s.abandoned?'<p style="color:#475569">Abandonnées · '+s.abandoned+'</p>':''}

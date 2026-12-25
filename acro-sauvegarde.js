@@ -49,6 +49,7 @@ function ui(){
  return '<div class="acro-save-page"><div class="acro-save-banner"><div class="acro-save-banner-icon">💾</div><div><h2>Mon travail pour la séance suivante</h2><p>Un fichier pour retrouver notre groupe, nos pyramides, nos photos et notre enchaînement.</p></div></div>'+
  '<div class="acro-save-cards"><section class="card acro-save-card"><span class="acro-save-n">1</span><h3>Fin de séance</h3><p>Prépare un fichier pour ton iPad et une copie pour ton professeur.</p><div class="acro-save-example">'+escapeHtml(dateName(new Date()))+'</div><button type="button" class="btn acro-save-main" id="acro-export-complete">💾 Préparer la sauvegarde</button><p class="muted">Vérifie ensuite que le fichier est bien dans Fichiers.</p></section>'+
  '<section class="card acro-save-card"><span class="acro-save-n">2</span><h3>Séance suivante</h3><p>Ouvre le même lien de cycle puis choisis la dernière sauvegarde. Le groupe retrouve son travail.</p><button type="button" class="btn secondary" id="acro-select-restore">↥ Reprendre ma séance</button><input id="acro-restore-complete" type="file" accept=".json,application/json" hidden><p class="muted">La restauration demandera confirmation si des données sont déjà présentes.</p></section></div>'+
+ (sessionMode?'<section class="card acro-save-card acro-group-switch"><h3>Un autre groupe utilise cet iPad ?</h3><p>Chaque groupe garde son propre espace. Rien n’est effacé.</p><button type="button" class="btn secondary" data-groups>👥 Changer de groupe</button></section>':'')+
  (state.lastBackupAt?'<p class="acro-backup-date">Dernier export demandé : '+escapeHtml(readDate(state.lastBackupAt))+'</p>':'')+
  '<div class="acro-save-warning"><strong>À retenir :</strong> le fichier contient les prénoms et les photos du groupe. Il doit rester dans un dossier privé. Ne partagez pas le fichier publiquement.</div><p id="acro-backup-result" role="status" aria-live="polite"></p></div>';
 }
@@ -114,6 +115,7 @@ async function downloadSession(button){
   if(missing.length)throw Error(missing.length+" photographie(s) du groupe sont introuvables. Sauvegarde annulée pour éviter un fichier incomplet.");
   const now=new Date(),date=now.toISOString(),name=dateName(now);
   const copy=JSON.parse(JSON.stringify(state));delete copy.teacherHash;
+  copy.prenoms=(copy.prenoms||[]).slice(0,copy.members);
   copy.lastBackupAt=date;
   const backup={cycle:sessionMode?sessionId:null,format:FORMAT,version:1,savedAt:date,group:state.group,state:copy,images:pictures};
   if(sessionMode){
@@ -178,7 +180,7 @@ async function restore(file){
    incoming.opened=(studentSession.reserve||[]).filter(id=>Array.isArray(incoming.opened)&&incoming.opened.includes(id));
    incoming.fresh=incoming.opened.filter(id=>Array.isArray(incoming.fresh)&&incoming.fresh.includes(id));
   }
-  const msg="Fichier : "+file.name+"\nGroupe : "+incoming.group+"\nSauvegardé le : "+readDate(data.savedAt)+"\n\nRemplacer le travail actuellement présent sur cet iPad ? Les photos actuelles seront remplacées.";
+  const msg="Fichier : "+file.name+"\nGroupe : "+incoming.group+"\nSauvegardé le : "+readDate(data.savedAt)+"\n\nRemplacer le travail actuellement présent sur cet iPad ? Les photos actuelles seront remplacées."+(sessionMode&&Object.keys(state.attempts||{}).length?"\n\nC’est un autre groupe ? Touche Annuler, puis « Changer de groupe » pour garder les deux.":"");
   if(!confirm(msg))return notice("Import annulé : rien n’a été modifié.");
   const next={...initial,...incoming,teacherHash:state.teacherHash||""};
   const previous=localStorage.getItem(KEY);

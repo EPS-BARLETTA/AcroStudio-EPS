@@ -7,5 +7,10 @@
   "display": "standalone",
   "background_color": "#f4f6fb",
   "theme_color": "#12233b",
+  "icons": [
+    {"src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
   "description": "Composer un enchaînement d'acrosport en EPS, en groupe, avec photos masquées et validation enseignant."
 }

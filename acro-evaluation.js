@@ -80,15 +80,15 @@ function status(){
 }
 status();
 function teacherEntry(){
- if(sessionMode&&studentSession.version===1&&locked())return `<section class="card"><h2>Ancien lien de séance</h2><p>Ce lien utilise le code d’origine. Il ne contient pas de code personnel ni de figures à débloquer. Pour un nouveau cycle, demandez au professeur le lien actualisé.</p><label class="field">Code d’origine<input type="password" id="teacherPin" maxlength="4" inputmode="numeric" autocomplete="off"></label><button class="btn" id="teacherUnlock">Reprendre la validation</button></section>`;
- if(sessionMode&&!locked()&&hasReserve())return '<section class="card"><h3>Validation libre · Déverrouillage réservé au professeur</h3><label class="field">Code du cycle<input type="password" maxlength="4" id="teacherPin" inputmode="numeric" autocomplete="off"></label><button class="btn" id="teacherUnlock">Gérer les figures verrouillées</button></section>';
- if(sessionMode)return locked()?`<section class="card"><h2>Validation professeur</h2><label class="field">Code enseignant<input type="password" id="teacherPin" maxlength="4" inputmode="numeric" autocomplete="off"></label><button class="btn" id="teacherUnlock">Déverrouiller</button></section>`:'<p class="notice warn">Validation libre choisie pour cette séance.</p>';
+ if(sessionMode&&studentSession.version===1&&locked())return `<section class="card"><h2>Ancien lien de séance</h2><p>Ce lien utilise le code d’origine. Il ne contient pas de code personnel ni de figures à débloquer. Pour un nouveau cycle, demandez au professeur le lien actualisé.</p><label class="field">Code d’origine<input type="password" id="teacherPin" maxlength="8" inputmode="numeric" autocomplete="off"></label><button class="btn" id="teacherUnlock">Reprendre la validation</button></section>`;
+ if(sessionMode&&!locked()&&hasReserve())return '<section class="card"><h3>Validation libre · Déverrouillage réservé au professeur</h3><label class="field">Code du cycle<input type="password" maxlength="8" id="teacherPin" inputmode="numeric" autocomplete="off"></label><button class="btn" id="teacherUnlock">Gérer les figures verrouillées</button></section>';
+ if(sessionMode)return locked()?`<section class="card"><h2>Validation professeur</h2><label class="field">Code enseignant<input type="password" id="teacherPin" maxlength="8" inputmode="numeric" autocomplete="off"></label><button class="btn" id="teacherUnlock">Déverrouiller</button></section>`:'<p class="notice warn">Validation libre choisie pour cette séance.</p>';
 
  const active=locked();
  if(!active)return '<p class="notice warn">Mode libre hors cycle. Pour choisir votre code et les figures à déverrouiller, préparez un cycle puis ouvrez le lien élève.</p>';
  return `<section class="card" style="margin-bottom:18px"><h2>${active?"Validation protégée":"Validation libre"}</h2>
  <p>${active?"Saisissez le code enseignant pour valider les photos.":"Sans protection, les élèves peuvent valider eux-mêmes les photos. L’enseignant reste responsable des validations."}</p>
- <label class="field">Code enseignant<input id="teacherPin" maxlength="4" type="password" inputmode="numeric" autocomplete="off" placeholder="4 chiffres"></label>
+ <label class="field">Code enseignant<input id="teacherPin" maxlength="8" type="password" inputmode="numeric" autocomplete="off" placeholder="Votre code"></label>
  <button class="btn" id="teacherUnlock">${active?"Déverrouiller":"Activer la protection"}</button>
  <a class="btn secondary" href="${mail.href}">Contacter le concepteur</a>
  <p class="muted">Protection locale dans ce navigateur, pour les deux cycles de cet appareil.</p></section>`;
@@ -104,8 +104,13 @@ function setMode(on){
 window.addEventListener("storage",e=>{
  if(e.key===lockKey){teacherUnlocked=false;status();if(tab==="prof"){closeModal();render()}}
 });
+// L’ordre des cartes reste figé pendant la visite du professeur : aucune carte ne glisse sous le doigt.
+let reviewOrder=null;
 function teacherPanel(){
- const items=assessments().sort((a,b)=>(state.approved[a.id]?1:0)-(state.approved[b.id]?1:0));
+ const all=assessments();
+ reviewOrder??=[...all].sort((a,b)=>(state.approved[a.id]?1:0)-(state.approved[b.id]?1:0)).map(e=>e.id);
+ for(const e of all)if(!reviewOrder.includes(e.id))reviewOrder.push(e.id);
+ const items=reviewOrder.map(id=>all.find(e=>e.id===id)).filter(Boolean);
  const pending=items.filter(e=>!state.approved[e.id]&&!["rework","abandoned"].includes(e.a.reviewStatus)).length;
  const approved=items.filter(e=>state.approved[e.id]).length;
  const rework=items.filter(e=>!state.approved[e.id]&&e.a.reviewStatus==="rework").length;
@@ -122,10 +127,11 @@ function teacherPanel(){
  '</article>').join("");
  const old=previousTeacherPanel();
  const tools=old.includes('<div class="section"><h2>Ajouter une figure')?old.slice(old.indexOf('<div class="section"><h2>Ajouter une figure')):"";
- return '<div class="spread section cr-teacher-toolbar"><div><h2>Validation rapide</h2><p class="muted">Sur l’iPad du groupe : regardez la photo, puis validez ou demandez un nouvel essai.</p></div><button class="btn" data-go="repertoire">'+(locked()||teacherUnlocked?'Terminer et verrouiller':'Terminer')+'</button></div>'+
+ return '<div class="spread section cr-teacher-toolbar"><div><h2>Validation rapide</h2><p class="muted">Sur l’iPad du groupe : regardez la photo, puis validez ou demandez un nouvel essai.</p></div></div>'+
  '<div class="cr-teacher-stats"><span>⏳ '+pending+' à vérifier</span><span>✓ '+approved+' validée(s)</span><span>↻ '+rework+' à corriger</span><span>'+items.filter(e=>abandoned(e.id)).length+' abandonnée(s)</span></div>'+
  (cards?'<div class="cr-teacher-list">'+cards+'</div>':'<div class="empty">Aucun essai à examiner.</div>')+
- (teacherUnlocked&&!sessionMode?'<details class="cr-teacher-extras"><summary>Outils avancés du professeur</summary>'+tools+'<label class="field">Confirmer le code pour revenir à la validation libre<input type="password" inputmode="numeric" maxlength="4" autocomplete="off" id="disablePin"></label><button class="btn secondary" id="disableProtection">Désactiver la protection</button></details>':'');
+ '<div class="cr-finish"><span>'+(pending?pending+' photo'+(pending>1?'s':'')+' à vérifier':'✓ Tout est vérifié')+'</span><button class="btn" data-go="repertoire">'+(locked()||teacherUnlocked?'🔒 Terminer et verrouiller':'Terminer')+'</button></div>'+
+ (teacherUnlocked&&!sessionMode?'<details class="cr-teacher-extras"><summary>Outils avancés du professeur</summary>'+tools+'<label class="field">Confirmer le code pour revenir à la validation libre<input type="password" inputmode="numeric" maxlength="8" autocomplete="off" id="disablePin"></label><button class="btn secondary" id="disableProtection">Désactiver la protection</button></details>':'');
 }
 document.addEventListener("click",async e=>{
  if(!e.target.closest("#disableProtection")||tab!=="prof"||!teacherUnlocked)return;
@@ -201,7 +207,7 @@ unlock=async function(){
  teacherUnlocked=true;render();window.scrollTo(0,0);
 };
 function lockAfterDecision(){
- navigate("prof");
+ render();
 }
 let activeId=null;
 let rawImage=null,strokes=[],currentStroke=null;
@@ -303,7 +309,7 @@ document.addEventListener("click",e=>{
  e.preventDefault();openReview(button.dataset.crReview)}
 },true);
 const previousNavigate=navigate;
-navigate=function(target){if(target!=="prof")teacherUnlocked=false;previousNavigate(target);};
+navigate=function(target){if(target!=="prof")teacherUnlocked=false;if(target!=="prof"||tab!=="prof")reviewOrder=null;previousNavigate(target);};
 const previousRender=render;
 render=function(){
  if(tab!=="prof")teacherUnlocked=false;
@@ -321,4 +327,14 @@ render=function(){
   });
  }
 };
+/* Verrouillage automatique : l’iPad rendu aux élèves ne reste jamais en mode professeur. */
+const IDLE_MS=120000;let lastTouch=Date.now();
+for(const type of ["pointerdown","pointermove","keydown","scroll"])document.addEventListener(type,()=>{lastTouch=Date.now()},{capture:true,passive:true});
+function autoLock(){
+ if(!teacherUnlocked)return;
+ teacherUnlocked=false;closeModal();navigate("prof");
+ toast("Espace professeur verrouillé automatiquement");
+}
+setInterval(()=>{if(Date.now()-lastTouch>=IDLE_MS)autoLock()},5000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)autoLock()});
 })();

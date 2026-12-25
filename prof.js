@@ -27,7 +27,7 @@ const mode=f=>missing.has(f.id)?"off":reserve.has(f.id)?"wait":"open";
 }
 function count(){
  const n=selected().length,l=selected().filter(f=>reserve.has(f.id)).length;
- $("total").textContent=(n-l)+" disponibles · "+l+" verrouillées · "+(shown.length-n)+" exclues";
+ $("total").textContent=(n-l)+" disponibles · "+l+" verrouillées · "+(shown.length-n)+" exclues";saveDraft();
  }
  function grid(){
  const s=$("source").value,ns=values("counts"),ls=values("levels");
@@ -52,7 +52,7 @@ $("grid").onchange=e=>{const el=e.target;setMode(el.dataset.id,el.value);el.clos
 };
  function pinFeedback(){
  const a=$("pin").value,b=$("repeat").value;
- const ok=/^\d{4}$/.test(a)&&a===b,wrong=b.length===4&&!ok;
+ const ok=/^\d{4,8}$/.test(a)&&a===b,wrong=b.length>=4&&b.length>=a.length&&!ok;
  $("pinbox").classList.toggle("match",ok);$("pinbox").classList.toggle("mismatch",wrong);
  $("pinMatch").textContent=ok?"✓ Codes identiques. Notez votre code avant de créer le lien.":wrong?"Les codes ne correspondent pas.":"";
  }
@@ -63,9 +63,39 @@ $("grid").onchange=e=>{const el=e.target;setMode(el.dataset.id,el.value);el.clos
  $("mine").innerHTML=library.map(f=>tile(f,true)).join("")||"Ajoutez votre première figure pour la retrouver ici.";
  resetShare();
 }
+const DRAFT="acrostudio_prepa_v1";
+let draftReady=false;
+function saveDraft(){
+ if(!draftReady)return;
+ try{localStorage.setItem(DRAFT,JSON.stringify({title:$("title").value,source:$("source").value,access:$("access").value,counts:values("counts"),levels:values("levels"),overrides:[...overrides],missing:[...missing]}))}catch{}
+}
+function restoreDraft(){
+ try{
+  const d=JSON.parse(localStorage.getItem(DRAFT)||"null");if(!d)return false;
+  if(typeof d.title==="string")$("title").value=d.title.slice(0,60);
+  if(["base","all","own"].includes(d.source))$("source").value=d.source;
+  if(["prof","auto","group"].includes(d.access))$("access").value=d.access;
+  for(const key of ["counts","levels"])if(Array.isArray(d[key]))document.querySelectorAll("#"+key+" input").forEach(c=>c.checked=d[key].includes(c.value));
+  const known=new Set([...Studio.standard,...library].map(f=>f.id));
+  for(const [id,m] of d.overrides||[])if(known.has(id)&&["open","wait","off"].includes(m))overrides.set(id,m);
+  for(const id of d.missing||[])if(known.has(id))missing.add(id);
+  return true;
+ }catch{return false}
+}
+$("title").addEventListener("input",saveDraft);
+$("resetDraft").onclick=()=>{
+ if(!confirm("Remettre le titre et les réglages à zéro ? Vos figures et vos cycles enregistrés sont conservés."))return;
+ draftReady=false;try{localStorage.removeItem(DRAFT)}catch{}
+ location.replace(location.pathname+location.hash);
+ if(location.hash)location.reload();
+};
+for(const id of ["pin","repeat"])$(id).addEventListener("keydown",e=>{
+ if(e.key!=="Enter")return;e.preventDefault();
+ id==="pin"&&!$("repeat").value?$("repeat").focus():$("build").click();
+});
 const automatic=()=>$("access").value==="auto";
 const sending=()=>selected().filter(f=>!automatic()||!reserve.has(f.id));
-$("access").onchange=()=>{const y=scrollY;page("send");scrollTo(0,y)};
+$("access").onchange=()=>{saveDraft();const y=scrollY;page("send");scrollTo(0,y)};
 function page(id){
  warn("");for(const k of ["setup","library","send"])$(k).hidden=k!==id;
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",String(id===b.dataset.page)));
@@ -330,7 +360,7 @@ $("build").onclick=async()=>{
  const lock=$("access").value==="prof",items=sending(),title=$("title").value.trim()||"Acrosport",pin=$("pin").value;$("pin").value="";
  const later=items.filter(f=>reserve.has(f.id)).map(f=>f.id),needs=lock||later.length;
  const confirmation=$("repeat").value;$("repeat").value="";showCode(false);
- if(needs&&(!/^\d{4}$/.test(pin)||pin!==confirmation))return warn("Saisissez deux fois le même code à 4 chiffres.");
+ if(needs&&(!/^\d{4,8}$/.test(pin)||pin!==confirmation))return warn("Saisissez deux fois le même code, de 4 à 8 chiffres.");
  if(items.length===later.length)return warn("Gardez au moins une figure disponible.");
  const add=items.filter(f=>f.id.startsWith("PS-")),ids=items.filter(f=>!f.id.startsWith("PS-")).map(f=>f.id);
  const key=Studio.uid();
@@ -368,7 +398,8 @@ for(const id of ["pin","repeat"])$(id).addEventListener("input",()=>{pinFeedback
 const preset=new URLSearchParams(location.search),openLevels=preset.get("depart"),laterLevels=preset.get("reserve")||"";
 if(openLevels&&/^[ABCDE]+$/.test(openLevels+laterLevels)){
  for(const f of Studio.standard)setMode(f.id,openLevels.includes(f.level)?"open":laterLevels.includes(f.level)?"wait":"off");
-}
+}else restoreDraft();
+draftReady=true;
 page("setup");
 if(ticket){
  const note=document.createElement("p");

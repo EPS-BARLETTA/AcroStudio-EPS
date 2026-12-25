@@ -10,7 +10,7 @@ body.ux-on.ux-collapsed .shell{grid-template-columns:78px 1fr}
 .ux-brand strong{font-size:18px;color:#fff}.ux-brand small{color:#9fb3cf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ux-collapse{flex:0 0 34px;height:34px;border:0;border-radius:10px;background:#ffffff14;color:#fff;font-size:20px;cursor:pointer}
 .ux-collapse:hover{background:#ffffff2a}
-.ux-sec{font-size:11px;letter-spacing:1.4px;color:#7f95b5;font-weight:800;margin:12px 8px 2px;text-transform:uppercase}
+.ux-sec{font-size:12px;letter-spacing:1.4px;color:#7f95b5;font-weight:800;margin:12px 8px 2px;text-transform:uppercase}
 .ux-nav{min-height:52px;padding:8px 10px!important;border-radius:14px!important;gap:12px!important;white-space:normal!important;font-size:15px!important;color:#d4deec!important}
 .ux-nav .ux-ico{flex:0 0 34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#ffffff12;font-size:15px}
 .ux-nav .ux-ico b{font-size:15px}
@@ -22,7 +22,7 @@ body.ux-on.ux-collapsed .shell{grid-template-columns:78px 1fr}
 .ux-nav.ux-done .ux-ico{background:#16a34a;color:#fff}
 .ux-spacer{flex:1;min-height:12px}
 .ux-prof{opacity:.8}
-.ux-foot{font-size:11px;color:#7f95b5;padding:8px}
+.ux-foot{font-size:12px;color:#7f95b5;padding:8px}
 body.ux-collapsed .ux-sidebar{padding:16px 10px!important}
 body.ux-collapsed .ux-sidebar .ux-lbl{display:none!important}
 body.ux-collapsed .ux-brand{flex-direction:column;gap:8px}

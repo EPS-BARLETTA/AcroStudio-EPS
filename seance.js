@@ -48,7 +48,7 @@ const Studio=(()=>{
  }
  function unpack(s){return decodeURIComponent(escape(atob(s.replaceAll("-","+").replaceAll("_","/"))))}
  async function derive(value,salt){
- if(!/^\d{4}$/.test(value))return false;
+ if(!/^\d{4,8}$/.test(value))return false;
  const enc=new TextEncoder();
  const key=await crypto.subtle.importKey("raw",enc.encode(value),"PBKDF2",false,["deriveBits"]);
  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:600000,hash:"SHA-256"},key,256);

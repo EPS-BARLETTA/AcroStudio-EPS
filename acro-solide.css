@@ -1,0 +1,47 @@
+/* AcroStudio EPS — corrections transversales : messages, téléphone, impression, cibles tactiles. */
+#toast.toast{top:max(14px,env(safe-area-inset-top));bottom:auto;right:auto;left:50%;transform:translateX(-50%);width:max-content;max-width:min(92vw,560px);text-align:center;pointer-events:none;z-index:1100}
+.modal:focus{outline:none}
+.acro-mask-count{margin:0;font-size:14px;font-weight:750;color:#8a4a00}.acro-mask-count.ok{color:#11653c}
+.uxAlt{margin-left:18px}
+.cr-finish{position:sticky;bottom:8px;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0;padding:12px 16px;border-radius:16px;background:#0f1f38;color:#fff;font-weight:750;box-shadow:0 6px 20px #0f1f3840}
+.acro-group-switch{margin-top:16px}
+.acro-groups{display:grid;gap:10px;margin:16px 0}
+.acro-group-row{display:flex;align-items:center;gap:10px}
+.acro-group-pick{flex:1;min-width:0;min-height:58px;padding:10px 16px;text-align:left;border:2px solid #c9d8ee;border-radius:14px;background:#f8fbff;color:#152640}
+.acro-group-pick strong{display:block;font-size:17px;overflow-wrap:anywhere}.acro-group-pick small{font-size:13px;color:#52657f}
+.acro-group-pick:focus-visible,.acro-other-group:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.acro-other-group{margin-top:14px;min-height:48px;padding:10px 20px;border:1px solid #86baf3;border-radius:12px;background:#102e58e6;color:#fff;font-weight:700}
+#acro-splash .splash-enter{max-width:100%;overflow-wrap:anywhere}
+/* Cibles tactiles */
+.ux-collapse{flex-basis:44px;width:44px;height:44px}
+.acro-stage-delete::after{content:"";position:absolute;inset:-9px}
+.acro-order-row .btn{min-width:44px}
+/* Téléphone : l'enchaînement reste dans l'écran */
+.acro-composer{grid-template-columns:minmax(0,1fr)}
+@media(max-width:850px){.acro-compose-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .uxAlt{margin:18px 0 0;display:block}
+ #acro-practicable{aspect-ratio:auto;height:340px;min-height:0}
+ .acro-link-row{margin-left:0}
+ .acro-order-row{flex-wrap:wrap}.acro-order-row strong{flex:1 1 55%}
+ .cr-finish .btn{flex:1}
+}
+/* Impression : une feuille complète et lisible */
+.acro-print-only{display:none}
+@media print{
+ @page{size:A4;margin:14mm}
+ body.ux-on{background:#fff}
+ body.ux-on .shell,body.ux-on.ux-collapsed .shell{display:block!important;min-height:0}
+ body.ux-on .main{padding:0!important;max-width:none}
+ .ux-sidebar,.top,.toast,.ux-topright,.acro-composer-intro,.acro-stage-delete,.acro-stage-hint,.acro-order-panel,.ux-bottom,.ux-empty{display:none!important}
+ .acro-composer{display:block}
+ .acro-stage-panel{padding:0;margin-top:14px}
+ #acro-practicable{height:auto;aspect-ratio:1.6;min-height:0;break-inside:avoid}
+ .acro-stage-order,.acro-audience{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .acro-composer{display:flex;flex-direction:column}
+ .acro-print-only{display:block;order:-1}
+ .acro-print-only h2{margin:0 0 4px;font-size:22px}.acro-print-only p{margin:4px 0}
+ .acro-print-only table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+ .acro-print-only th,.acro-print-only td{border:1px solid #9fb0c6;padding:7px 9px;text-align:left;vertical-align:top}
+ .acro-print-only tr{break-inside:avoid}
+}
