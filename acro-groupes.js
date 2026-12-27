@@ -14,7 +14,7 @@ function groups(){
   if(slot!==""&&!/^_g[a-f0-9]{12}$/.test(slot))continue;
   try{
    const s=slot===groupSlot?state:JSON.parse(localStorage.getItem(key));
-   out.push({slot,name:s.group||"Groupe",photos:Object.keys(s.attempts||{}).length,names:(s.prenoms||[]).filter(Boolean).length});
+   out.push({slot,teamRef:s.teamRef||"",prenoms:(s.prenoms||[]).filter(Boolean).join("|"),name:s.group||"Groupe",photos:Object.keys(s.attempts||{}).length,names:(s.prenoms||[]).filter(Boolean).length});
   }catch{}
  }
  return out.sort((a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true}));
@@ -25,8 +25,18 @@ function activate(slot){
  catch{return toast("Stockage indisponible. Changement annulé.")}
  location.reload();
 }
+const newSlot=()=>"_g"+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,"0")).join("");
+/* Où ranger un travail reçu : l'espace du même groupe, sinon un espace libre. Jamais par-dessus un autre groupe. */
+window.acroSlotFor=function(incoming){
+ const list=groups(),names=(incoming.prenoms||[]).filter(Boolean).join("|");
+ const same=list.find(g=>g.teamRef&&g.teamRef===incoming.teamRef)||list.find(g=>names&&g.prenoms===names&&g.name===incoming.group&&(!g.teamRef||!incoming.teamRef));
+ if(same)return {slot:same.slot,replace:hasWork(same)};
+ const current=list.find(g=>g.slot===groupSlot);
+ return current&&hasWork(current)?{slot:newSlot(),added:true}:{slot:groupSlot};
+};
+window.acroActivateGroup=activate;
 function create(){
- const slot="_g"+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,"0")).join("");
+ const slot=newSlot();
  const used=new Set(groups().map(g=>g.name));let n=1;while(used.has("Groupe "+n))n++;
  try{localStorage.setItem(PREFIX+slot,JSON.stringify({group:"Groupe "+n}))}
  catch{return toast("Stockage saturé. Demande au professeur de supprimer un ancien groupe.")}

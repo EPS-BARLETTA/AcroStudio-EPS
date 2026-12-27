@@ -25,9 +25,9 @@ function medias(){
   };
  });
 }
-function replaceMedias(images){
+function replaceMedias(images,suffix=cycleSuffix){
  return new Promise((resolve,reject)=>{
-  const req=indexedDB.open("AcroStudioMedia"+cycleSuffix,1);
+  const req=indexedDB.open("AcroStudioMedia"+suffix,1);
   req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("images"))req.result.createObjectStore("images")};
   req.onerror=()=>reject(req.error);
   req.onsuccess=()=>{
@@ -121,7 +121,7 @@ async function downloadSession(button){
   // Noms lisibles des pyramides, pour le carnet du professeur.
   backup.names=Object.fromEntries([...new Set([...Object.keys(copy.attempts||{}),...(copy.sequence||[]).filter(x=>x.type==="figure").map(x=>x.id)])].filter(id=>fig(id)).map(id=>[id,fig(id).name]));
   if(sessionMode){
-   const pack=await Studio.db("session-"+sessionId).catch(()=>null);
+   const pack=studentSession.raw||await Studio.db("session-"+sessionId).catch(()=>null);
    if(pack&&await Studio.hash(pack)===sessionId)backup.cyclePack=pack;
   }
   const blob=new Blob([JSON.stringify(backup)],{type:"application/json"});
@@ -183,16 +183,19 @@ async function restore(file){
    incoming.opened=(studentSession.reserve||[]).filter(id=>Array.isArray(incoming.opened)&&incoming.opened.includes(id));
    incoming.fresh=incoming.opened.filter(id=>Array.isArray(incoming.fresh)&&incoming.fresh.includes(id));
   }
-  const msg="Fichier : "+file.name+"\nGroupe : "+incoming.group+"\nSauvegardé le : "+readDate(data.savedAt)+"\n\nRemplacer le travail actuellement présent sur cet iPad ? Les photos actuelles seront remplacées."+(sessionMode&&Object.keys(state.attempts||{}).length?"\n\nC’est un autre groupe ? Touche Annuler, puis « Changer de groupe » pour garder les deux.":"");
+  const place=window.acroSlotFor?.(incoming)||{slot:groupSlot,replace:true},here=place.slot===groupSlot;
+  const targetKey=here?KEY:"acrostudio_v1_state"+cycleBase+place.slot;
+  const msg="Fichier : "+file.name+"\nGroupe : "+incoming.group+"\nSauvegardé le : "+readDate(data.savedAt)+(place.added?"\n\nAjouter ce groupe sur cet iPad ? Le travail des autres groupes est conservé.":place.replace?"\n\nCe groupe est déjà sur cet iPad. Remplacer son travail et ses photos par ceux du fichier ?":"\n\nOuvrir ce travail sur cet iPad ?");
   if(!confirm(msg))return notice("Import annulé : rien n’a été modifié.");
   const next={...initial,...incoming,teacherHash:state.teacherHash||""};
-  const previous=localStorage.getItem(KEY);
-  localStorage.setItem(KEY,JSON.stringify(next));
-  try{await replaceMedias(data.images)}
+  const previous=localStorage.getItem(targetKey);
+  localStorage.setItem(targetKey,JSON.stringify(next));
+  try{await replaceMedias(data.images,cycleBase+place.slot)}
   catch(err){
-   if(previous===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previous);
+   if(previous===null)localStorage.removeItem(targetKey);else localStorage.setItem(targetKey,previous);
    throw err;
   }
+  if(!here)return window.acroActivateGroup(place.slot);
   state=next;teacherUnlocked=false;readySave=null;
   navigate("accueil");
   document.getElementById("acro-splash").hidden=true;

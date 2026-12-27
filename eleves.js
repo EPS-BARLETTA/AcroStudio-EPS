@@ -14,13 +14,16 @@ if(sessionMode){
  if(file&&raw){
    const candidate=JSON.parse(raw);
    if(candidate.format==="acrostudio-session-v1"&&candidate.cycle===sessionId&&candidate.cyclePack){raw=candidate.cyclePack;work=file}
+   else if(candidate.format==="acrostudio-session-v1"){
+    fail();gate.querySelector("p").textContent=candidate.cycle===sessionId?"Ce fichier contient le travail du groupe, mais pas la séance. Ouvrez d’abord le lien ou le QR complet donné par le professeur, puis touchez « Reprendre ma séance » et choisissez ce fichier.":"Ce travail appartient à une autre séance. Ouvrez son lien d’origine.";return
+   }
   }
   if(transfer)raw=JSON.parse(await transfer.text()).cyclePack;
   if(!raw)raw=Studio.decode(location.hash.slice(1));
  if(await Studio.hash(raw)!==sessionId)throw Error();
  const data=Studio.read(raw);
  await Studio.db("session-"+sessionId,raw).catch(()=>toast("Conservez le lien et le fichier pour rouvrir cette séance."));
- Object.assign(studentSession,data);
+ Object.assign(studentSession,data,{raw});
  const splash=document.querySelector("#acro-splash");
  splash.querySelector(".acro-splash-subtitle").textContent=data.title;
  document.querySelector("#lockStatus").textContent=data.version===1?"Ancien lien · sans déverrouillage":(data.lock?"Code personnel":"Validation libre")+" · "+data.reserve.length+" figures prévues à débloquer";
