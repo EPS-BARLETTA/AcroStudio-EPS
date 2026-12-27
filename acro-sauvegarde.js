@@ -45,17 +45,19 @@ function notice(message,error=false){
  if(el){el.textContent=message;el.classList.toggle("acro-backup-error",error)}
  toast(message.length>130?message.slice(0,130):message);
 }
-/* Boîte de réception du professeur : le QR scanné reste mémorisé 2 h, pour ne pas envoyer à la classe suivante. */
+/* Boîte de réception du professeur, reçue avec le QR de la séance ou avec le travail rendu. */
 const API="https://carnetepsconnect.vercel.app/api/acro-depot",DEPOT="acrostudio_depot_"+(sessionId||""),SENT="acrostudio_envoi"+cycleSuffix,PART=3*1024*1024;
 const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,"0")).join("");
 function depot(){
- try{const d=JSON.parse(localStorage.getItem(DEPOT));if(d&&d.until>Date.now()&&Number(d.id.slice(0,13))+86400000>Date.now())return d}catch{}
+ try{const d=JSON.parse(localStorage.getItem(DEPOT));if(d&&Number(d.id.slice(0,13))+120*86400000>Date.now())return d}catch{}
  return null;
 }
 window.acroOpenDepot=function(token){
- const m=/^(\d{13}-[a-f0-9]{48})\.([a-f0-9]{64})$/.exec(token);
+ const m=/^(\d{13}-[a-f0-9]{48})\.([a-f0-9]{64})(?:\.([\w-]{0,140}))?$/.exec(token);
  if(!m)return false;
- try{localStorage.setItem(DEPOT,JSON.stringify({id:m[1],secret:m[2],until:Date.now()+7200000}))}catch{return false}
+ let label="";
+ try{label=new TextDecoder().decode(Uint8Array.from(atob((m[3]||"").replaceAll("-","+").replaceAll("_","/")),c=>c.charCodeAt(0))).slice(0,24)}catch{}
+ try{localStorage.setItem(DEPOT,JSON.stringify({id:m[1],secret:m[2],label}))}catch{return false}
  return true;
 };
 const sentAt=()=>{try{return localStorage.getItem(SENT)||""}catch{return ""}};
@@ -66,7 +68,7 @@ function ui(){
  return '<div class="acro-save-page"><div class="acro-save-banner"><div class="acro-save-banner-icon" aria-hidden="true">👥</div><div><h2>'+escapeHtml(state.group)+'</h2><p>'+escapeHtml(names||"Prénoms à compléter")+" · "+count(photos,"photo")+'</p></div>'+(sessionMode?'<button type="button" class="btn secondary acro-not-us" data-groups>Ce n’est pas nous</button>':'')+'</div>'+
  '<div id="acro-save-panel"></div>'+
  '<section class="card acro-save-card acro-save-first"><h3>1 · Envoyer au professeur</h3>'+
- (open?'<button type="button" class="btn acro-save-main" id="acro-send-prof" disabled>📤 Envoyer au professeur</button>'
+ (open?'<button type="button" class="btn acro-save-main" id="acro-send-prof" disabled>📤 Envoyer au professeur</button>'+(open.label?'<p>Classe : <strong>'+escapeHtml(open.label)+'</strong> · <button type="button" class="acro-link" id="acro-scan-other">Ce n’est pas notre classe</button></p>':'')
   :'<button type="button" class="btn acro-save-main" id="acro-scan-send" disabled>📷 Scanner le QR et envoyer</button><p>Le professeur affiche le QR de réception sur son iPad. Visez-le : l’envoi part tout seul.</p>')+
  '<p id="acro-send-status" role="status" aria-live="polite">'+(sent?"✓ Dernier envoi au professeur : "+escapeHtml(readDate(sent)):"")+'</p>'+
  '<button type="button" class="btn secondary" id="acro-teacher-copy" disabled>Pas de réseau ? Envoyer par AirDrop</button></section>'+
@@ -219,8 +221,9 @@ async function restore(file){
   }
   const place=window.acroSlotFor?.(incoming)||{slot:groupSlot,replace:true},here=place.slot===groupSlot;
   const targetKey=here?KEY:"acrostudio_v1_state"+cycleBase+place.slot;
-  const msg="Fichier : "+file.name+"\nGroupe : "+incoming.group+"\nSauvegardé le : "+readDate(data.savedAt)+(place.added?"\n\nAjouter ce groupe sur cet iPad ? Le travail des autres groupes est conservé.":place.replace?"\n\nCe groupe est déjà sur cet iPad. Remplacer son travail et ses photos par ceux du fichier ?":"\n\nOuvrir ce travail sur cet iPad ?");
+  const msg="Groupe : "+incoming.group+"\nSauvegardé le : "+readDate(data.savedAt)+(place.added?"\n\nAjouter ce groupe sur cet iPad ? Le travail des autres groupes est conservé.":place.replace?"\n\nCe groupe est déjà sur cet iPad. Remplacer son travail et ses photos par ceux du fichier ?":"\n\nOuvrir ce travail sur cet iPad ?");
   if(!confirm(msg))return notice("Import annulé : rien n’a été modifié.");
+  if(typeof data.depot==="string")window.acroOpenDepot(data.depot);
   const next={...initial,...incoming,teacherHash:state.teacherHash||""};
   const previous=localStorage.getItem(targetKey);
   localStorage.setItem(targetKey,JSON.stringify(next));
@@ -238,7 +241,7 @@ async function restore(file){
 }
 document.addEventListener("click",e=>{
  const btn=e.target.closest("button");if(!btn)return;
- if(btn.id==="acro-scan-send"||btn.id==="acro-scan-resume"){e.preventDefault();return window.acroScan(scanned)}
+ if(btn.id==="acro-scan-send"||btn.id==="acro-scan-other"||btn.id==="acro-scan-resume"){e.preventDefault();return window.acroScan(scanned)}
  if(btn.id==="acro-send-prof"){e.preventDefault();return sendToTeacher(btn)}
  if(btn.id==="acro-teacher-copy"&&readySave){
   e.preventDefault();

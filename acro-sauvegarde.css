@@ -46,3 +46,4 @@
 .acro-scan::backdrop{background:#07172fcc}.acro-scan h2{margin:0 0 12px}.acro-scan video{display:block;width:100%;max-height:58dvh;object-fit:cover;border-radius:14px;background:#0b1a30}
 .acro-scan [hidden]{display:none!important}.acro-scan .btn{display:inline-flex;align-items:center;min-height:48px;margin:6px}.acro-scan .acro-group-pick{display:block;width:100%;margin:10px 0}
 #gateScan{min-height:48px;margin-top:14px}#gateScan[hidden]{display:none}
+.acro-link{min-height:44px;padding:0 4px;border:0;background:none;color:#1458b8;text-decoration:underline;font:inherit}

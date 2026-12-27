@@ -1,7 +1,7 @@
 /* AcroStudio EPS — scanner intégré : un seul bouton lit tous les QR du professeur (envoyer, reprendre, ouvrir la séance). */
 (function(){
 "use strict";
-const RETURN="https://carnetepsconnect.vercel.app/acro-retour.html#",TOKEN=/#depot=(\d{13}-[a-f0-9]{48}\.[a-f0-9]{64})$/;
+const RETURN="https://carnetepsconnect.vercel.app/acro-retour.html#",PASS="\\d{13}-[a-f0-9]{48}\\.[a-f0-9]{64}(?:\\.[\\w-]{0,140})?",TOKEN=new RegExp("#depot=("+PASS+")$");
 function make(parent,tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
 let reader=null;
 function loadReader(){
@@ -27,7 +27,7 @@ window.acroScan=async function(onDepot){
   if(!text)return false;
   const token=text.startsWith(location.origin+location.pathname)&&TOKEN.exec(text);
   if(token){d.close();onDepot(token[1]);return true}
-  if(text.startsWith(RETURN)||new RegExp("^"+(location.origin+"/AcroStudio-EPS/").replace(/[.]/g,"\\.")+"\\?seance=[a-f0-9]{32}(#[~\\w-]+)?$").test(text)){d.close();location.assign(text);return true}
+  if(text.startsWith(RETURN)||new RegExp("^"+(location.origin+"/AcroStudio-EPS/").replace(/[.]/g,"\\.")+"\\?seance=[a-f0-9]{32}(#[~\\w-]*(&depot="+PASS+")?)?$").test(text)){d.close();location.assign(text);return true}
   status.textContent="Ce QR ne vient pas du carnet AcroStudio de votre professeur.";return false;
  }
  input.onchange=async()=>{
@@ -65,6 +65,9 @@ function works(){
  return out.sort((a,b)=>b.photos-a.photos);
 }
 /* QR de réception ouvert avec l'appareil photo de l'iPad : on va au travail du groupe, quelle que soit sa séance. */
+/* QR de séance : l'adresse de réception est mise de côté, puis la séance s'ouvre normalement. */
+const joined=new RegExp("^#([~\\w-]*)&depot=("+PASS+")$").exec(location.hash);
+if(joined&&sessionMode){window.acroOpenDepot(joined[2]);history.replaceState(null,"",location.pathname+location.search+(joined[1]?"#"+joined[1]:""))}
 const found=TOKEN.exec(location.hash);
 if(found&&!sessionMode){
  window.acroRouting=true;
