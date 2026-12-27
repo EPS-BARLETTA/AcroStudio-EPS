@@ -40,3 +40,9 @@
 #acro-save-panel:empty{display:none}
 .acro-save-card .btn{min-height:48px}
 @media(max-width:620px){.acro-save-banner{flex-wrap:wrap}.acro-save-banner .acro-not-us{margin-left:0;width:100%}}
+
+/* Scanner intégré */
+.acro-scan{box-sizing:border-box;width:min(560px,94vw);max-height:96dvh;overflow:auto;border:0;border-radius:20px;padding:20px;color:#142744;text-align:center}
+.acro-scan::backdrop{background:#07172fcc}.acro-scan h2{margin:0 0 12px}.acro-scan video{display:block;width:100%;max-height:58dvh;object-fit:cover;border-radius:14px;background:#0b1a30}
+.acro-scan [hidden]{display:none!important}.acro-scan .btn{display:inline-flex;align-items:center;min-height:48px;margin:6px}.acro-scan .acro-group-pick{display:block;width:100%;margin:10px 0}
+#gateScan{min-height:48px;margin-top:14px}#gateScan[hidden]{display:none}
