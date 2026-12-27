@@ -47,3 +47,4 @@
 .acro-scan [hidden]{display:none!important}.acro-scan .btn{display:inline-flex;align-items:center;min-height:48px;margin:6px}.acro-scan .acro-group-pick{display:block;width:100%;margin:10px 0}
 #gateScan{min-height:48px;margin-top:14px}#gateScan[hidden]{display:none}
 .acro-link{min-height:44px;padding:0 4px;border:0;background:none;color:#1458b8;text-decoration:underline;font:inherit}
+.acro-alt-send{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;padding-top:12px;border-top:1px solid #dfe7f3}

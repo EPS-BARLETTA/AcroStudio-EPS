@@ -69,9 +69,10 @@ function ui(){
  '<div id="acro-save-panel"></div>'+
  '<section class="card acro-save-card acro-save-first"><h3>1 · Envoyer au professeur</h3>'+
  (open?'<button type="button" class="btn acro-save-main" id="acro-send-prof" disabled>📤 Envoyer au professeur</button>'+(open.label?'<p>Classe : <strong>'+escapeHtml(open.label)+'</strong> · <button type="button" class="acro-link" id="acro-scan-other">Ce n’est pas notre classe</button></p>':'')
-  :'<button type="button" class="btn acro-save-main" id="acro-scan-send" disabled>📷 Scanner le QR et envoyer</button><p>Le professeur affiche le QR de réception sur son iPad. Visez-le : l’envoi part tout seul.</p>')+
+  :'<button type="button" class="btn acro-save-main" id="acro-teacher-copy" disabled>📤 Envoyer par AirDrop</button><p>Choisissez l’iPad du professeur dans la liste AirDrop.</p>')+
  '<p id="acro-send-status" role="status" aria-live="polite">'+(sent?"✓ Dernier envoi au professeur : "+escapeHtml(readDate(sent)):"")+'</p>'+
- '<button type="button" class="btn secondary" id="acro-teacher-copy" disabled>Pas de réseau ? Envoyer par AirDrop</button></section>'+
+ (open?'<button type="button" class="btn secondary" id="acro-teacher-copy" disabled>Pas de réseau ? Envoyer par AirDrop</button>'
+  :'<div class="acro-alt-send"><p>Votre professeur affiche un QR de son carnet ?</p><button type="button" class="btn secondary" id="acro-scan-send" disabled>📷 Scanner le QR et envoyer</button></div>')+'</section>'+
  '<div class="acro-save-cards"><section class="card acro-save-card"><h3>2 · Garder une copie</h3><p>Conseillé : enregistrez aussi le fichier dans « Fichiers » sur cet iPad.</p><button type="button" class="btn secondary" id="acro-share-file" disabled>💾 Enregistrer une copie</button></section>'+
  '<section class="card acro-save-card"><h3>Reprendre un travail</h3><p>Retrouvez votre travail avec le QR du professeur, ou avec votre copie.</p><button type="button" class="btn secondary" id="acro-scan-resume">📷 Scanner le QR</button><button type="button" class="btn secondary" id="acro-select-restore">↥ Choisir ma copie</button><input id="acro-restore-complete" type="file" accept=".json,application/json" hidden></section></div>'+
  '<p id="acro-backup-result" role="status" aria-live="polite"></p>'+
