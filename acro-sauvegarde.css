@@ -29,3 +29,14 @@
 .acro-save-confirm{display:flex;gap:10px;align-items:flex-start;background:#edf8f1;border-radius:11px;padding:12px;color:#226144;font-size:14px;font-weight:700;width:100%}
 .acro-save-confirm input{margin-top:3px;flex:none;width:20px;height:20px;accent-color:#15803d}
 @media(max-width:600px){.acro-save-panel{padding:14px}.acro-save-panel .btn{width:100%}}
+
+/* Fin de séance : une action principale, le reste en secours */
+.acro-save-banner .acro-not-us{margin-left:auto}
+.acro-save-first{border:2px solid #1468d9}
+.acro-save-first .acro-save-main{width:100%;min-height:64px;font-size:20px!important}
+.acro-save-main.acro-sent,.acro-save-main.acro-sent:disabled{background:#15803d!important;opacity:1}
+.acro-scan-help{width:100%;padding:16px;border-radius:12px;background:#eaf2ff;color:#143a69;font-size:17px}
+#acro-send-status{min-height:1.5em;font-weight:700;color:#185c35}#acro-send-status:empty{display:none}
+#acro-save-panel:empty{display:none}
+.acro-save-card .btn{min-height:48px}
+@media(max-width:620px){.acro-save-banner{flex-wrap:wrap}.acro-save-banner .acro-not-us{margin-left:0;width:100%}}

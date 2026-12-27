@@ -6,6 +6,7 @@ if(sessionMode){
  document.body.append(gate);gate.oncancel=e=>e.preventDefault();gate.showModal();
  const picker=gate.querySelector("input");
  const fail=()=>{gate.querySelector("p").textContent="Lien incomplet ou fichier différent. Ouvrez le lien complet ou importez le fichier de séance fourni avec ce lien.";picker.parentElement.hidden=false;picker.value=""};
+ let toSend=false;
  async function loadSession(file,transfer){
  let work=transfer;
  try{
@@ -30,9 +31,10 @@ if(sessionMode){
  document.getElementById("acro-splash-enter").disabled=false;
  navigate("accueil");gate.close();gate.remove();window.acroGroupGate?.();
  if(work)await window.acroRestoreFromCarnet(work);
+ else if(toSend||sessionStorage.getItem("acro_envoi")){sessionStorage.removeItem("acro_envoi");document.getElementById("acro-splash").hidden=true;navigate("sauvegarde")}
  }catch(err){
   // Lien court ouvert pour la première fois : étape normale, pas une erreur.
-  if(!file&&!transfer&&!location.hash&&/^[a-f0-9]{32}$/.test(sessionId)){fail();gate.querySelector("p").textContent="Première ouverture sur cette tablette : importez le fichier de séance donné par votre professeur.";return}
+  if(!file&&!transfer&&!location.hash&&/^[a-f0-9]{32}$/.test(sessionId)){fail();gate.querySelector("p").textContent=(toSend?"Aucun travail de cette séance sur cet iPad. Scannez ce QR avec l’iPad utilisé par votre groupe.":"Première ouverture sur cette tablette : scannez le QR complet du professeur, ou importez le fichier de séance qu’il vous a donné.");return}
   console.error(err);fail()}
  }
  picker.onchange=()=>{if(picker.files[0])loadSession(picker.files[0])};
@@ -54,7 +56,11 @@ if(sessionMode){
    await loadSession(null,file);
   }catch{fail();gate.querySelector('p').textContent='Retour indisponible. Reviens au lien du carnet pour télécharger le fichier et sélectionne-le ici.'}
  }
- if(location.hash.startsWith('#retour=')){
+ if(location.hash.startsWith('#depot=')){
+  toSend=window.acroOpenDepot(location.hash.slice(7));
+  history.replaceState(null,'',location.pathname+location.search);
+  loadSession();
+ }else if(location.hash.startsWith('#retour=')){
   const token=location.hash.slice(8);
   history.replaceState(null,'',location.pathname+location.search);
   recover(token);

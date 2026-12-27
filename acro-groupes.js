@@ -20,8 +20,8 @@ function groups(){
  return out.sort((a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true}));
 }
 const hasWork=g=>g.photos>0||g.names>0||g.name!=="Groupe 1";
-function activate(slot){
- try{localStorage.setItem(groupSlotKey,slot);sessionStorage.setItem("acro_entree_directe","1")}
+function activate(slot,existing){
+ try{localStorage.setItem(groupSlotKey,slot);sessionStorage.setItem("acro_entree_directe","1");if(tab==="sauvegarde"&&existing)sessionStorage.setItem("acro_envoi","1")}
  catch{return toast("Stockage indisponible. Changement annulé.")}
  location.reload();
 }
@@ -67,7 +67,7 @@ document.addEventListener("click",e=>{
  if(b.hasAttribute("data-groups")){e.preventDefault();return openPicker()}
  if(b.id==="acroNewGroup")return create();
  if(b.dataset.groupDelete!==undefined)return remove(b.dataset.groupDelete);
- if(b.dataset.groupSlot!==undefined)return b.dataset.groupSlot===groupSlot?closeModal():activate(b.dataset.groupSlot);
+ if(b.dataset.groupSlot!==undefined)return b.dataset.groupSlot===groupSlot?closeModal():activate(b.dataset.groupSlot,true);
 });
 /* Page de garde : on annonce toujours quel groupe va s'ouvrir. */
 window.acroGroupGate=function(){

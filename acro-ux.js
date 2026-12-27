@@ -65,7 +65,7 @@ function buildSidebar(){
  '<div class="ux-spacer"></div>'+
  navBtn("sauvegarde",SVG.sauvegarde,"Fin de séance","")+
  (studentSession.auto?"":navBtn("prof",SVG.prof,sessionMode?"Validation":"Espace professeur","",false,"ux-prof"))+
- '<div class="ux-foot ux-lbl">Données sur cet iPad uniquement</div>';
+ '<div class="ux-foot ux-lbl">Données sur cet iPad et chez le professeur après envoi</div>';
  aside.querySelectorAll(".nav").forEach(el=>el.classList.toggle("active",el.dataset.tab===tab));
 }
 function navBtn(t,ico,label,sub,done,extra,color){

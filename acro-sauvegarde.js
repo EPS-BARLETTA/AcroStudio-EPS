@@ -45,23 +45,46 @@ function notice(message,error=false){
  if(el){el.textContent=message;el.classList.toggle("acro-backup-error",error)}
  toast(message.length>130?message.slice(0,130):message);
 }
+/* Boîte de réception du professeur : le QR scanné reste utilisable 24 h pour ce cycle. */
+const API="https://carnetepsconnect.vercel.app/api/acro-depot",DEPOT="acrostudio_depot_"+(sessionId||""),SENT="acrostudio_envoi"+cycleSuffix,PART=3*1024*1024;
+const hex=b=>Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,"0")).join("");
+function depot(){
+ try{const d=JSON.parse(localStorage.getItem(DEPOT));if(d&&Number(d.id.slice(0,13))+86400000>Date.now())return d}catch{}
+ return null;
+}
+window.acroOpenDepot=function(token){
+ const m=/^(\d{13}-[a-f0-9]{48})\.([a-f0-9]{64})$/.exec(token);
+ if(!m)return false;
+ try{localStorage.setItem(DEPOT,JSON.stringify({id:m[1],secret:m[2]}))}catch{return false}
+ return true;
+};
+const sentAt=()=>{try{return localStorage.getItem(SENT)||""}catch{return ""}};
+const hasWork=()=>Object.keys(state.attempts||{}).length>0||(state.prenoms||[]).some(n=>String(n||"").trim())||(state.sequence||[]).length>0;
+const count=(n,one)=>n+" "+one+(n>1?"s":"");
 function ui(){
- return '<div class="acro-save-page"><div class="acro-save-banner"><div class="acro-save-banner-icon">💾</div><div><h2>Mon travail pour la séance suivante</h2><p>Un fichier pour retrouver notre groupe, nos pyramides, nos photos et notre enchaînement.</p></div></div>'+
- '<div class="acro-save-cards"><section class="card acro-save-card"><span class="acro-save-n">1</span><h3>Fin de séance</h3><p>Prépare un fichier pour ton iPad et une copie pour ton professeur.</p><div class="acro-save-example">'+escapeHtml(dateName(new Date()))+'</div><button type="button" class="btn acro-save-main" id="acro-export-complete">💾 Préparer la sauvegarde</button><p class="muted">Vérifie ensuite que le fichier est bien dans Fichiers.</p></section>'+
- '<section class="card acro-save-card"><span class="acro-save-n">2</span><h3>Séance suivante</h3><p>Ouvre le même lien de cycle puis choisis la dernière sauvegarde. Le groupe retrouve son travail.</p><button type="button" class="btn secondary" id="acro-select-restore">↥ Reprendre ma séance</button><input id="acro-restore-complete" type="file" accept=".json,application/json" hidden><p class="muted">La restauration demandera confirmation si des données sont déjà présentes.</p></section></div>'+
- (sessionMode?'<section class="card acro-save-card acro-group-switch"><h3>Un autre groupe utilise cet iPad ?</h3><p>Chaque groupe garde son propre espace. Rien n’est effacé.</p><button type="button" class="btn secondary" data-groups>👥 Changer de groupe</button></section>':'')+
- (state.lastBackupAt?'<p class="acro-backup-date">Dernier export demandé : '+escapeHtml(readDate(state.lastBackupAt))+'</p>':'')+
- '<div class="acro-save-warning"><strong>À retenir :</strong> le fichier contient les prénoms et les photos du groupe. Il doit rester dans un dossier privé. Ne partagez pas le fichier publiquement.</div><p id="acro-backup-result" role="status" aria-live="polite"></p></div>';
+ const names=(state.prenoms||[]).slice(0,state.members).filter(n=>String(n||"").trim()).join(" · "),photos=Object.keys(state.attempts||{}).length,open=depot(),sent=sentAt();
+ return '<div class="acro-save-page"><div class="acro-save-banner"><div class="acro-save-banner-icon" aria-hidden="true">👥</div><div><h2>'+escapeHtml(state.group)+'</h2><p>'+escapeHtml(names||"Prénoms à compléter")+" · "+count(photos,"photo")+'</p></div>'+(sessionMode?'<button type="button" class="btn secondary acro-not-us" data-groups>Ce n’est pas nous</button>':'')+'</div>'+
+ '<div id="acro-save-panel"></div>'+
+ '<section class="card acro-save-card acro-save-first"><h3>1 · Envoyer au professeur</h3>'+
+ (open?'<button type="button" class="btn acro-save-main" id="acro-send-prof" disabled>📤 Envoyer au professeur</button>'
+  :'<p class="acro-scan-help"><strong>📷 Scannez le QR affiché par le professeur</strong> avec l’appareil photo de cet iPad. Le bouton d’envoi apparaîtra ici.</p>')+
+ '<p id="acro-send-status" role="status" aria-live="polite">'+(sent?"✓ Dernier envoi au professeur : "+escapeHtml(readDate(sent)):"")+'</p>'+
+ '<button type="button" class="btn secondary" id="acro-teacher-copy" disabled>Pas de réseau ? Envoyer par AirDrop</button></section>'+
+ '<div class="acro-save-cards"><section class="card acro-save-card"><h3>2 · Garder une copie</h3><p>Conseillé : enregistrez aussi le fichier dans « Fichiers » sur cet iPad.</p><button type="button" class="btn secondary" id="acro-share-file" disabled>💾 Enregistrer une copie</button></section>'+
+ '<section class="card acro-save-card"><h3>Reprendre un travail</h3><p>Scannez le QR « Rendre les travaux » du professeur, ou choisissez votre copie.</p><button type="button" class="btn secondary" id="acro-select-restore">↥ Choisir ma copie</button><input id="acro-restore-complete" type="file" accept=".json,application/json" hidden></section></div>'+
+ '<p id="acro-backup-result" role="status" aria-live="polite"></p>'+
+ '<p class="muted">Le travail contient vos prénoms et vos photos : ne le partagez qu’avec votre professeur.</p></div>';
 }
 const originalRender=render;
 render=function(){
- readySave=null;document.getElementById("acro-save-panel")?.remove();
+ readySave=null;
  if(tab==="sauvegarde"){
   document.getElementById("eyebrow").textContent="MA SÉANCE";
-  document.getElementById("page-title").textContent="Sauvegarder et reprendre";
-  document.getElementById("page-subtitle").textContent="Un seul fichier pour retrouver mon travail";
+  document.getElementById("page-title").textContent="Fin de séance";
+  document.getElementById("page-subtitle").textContent="";
   document.getElementById("group-label").textContent=state.group+" · "+state.members+" élèves";
   document.getElementById("view").innerHTML=ui();
+  prepare();
   return;
  }
  originalRender();
@@ -72,45 +95,25 @@ render=function(){
   content.prepend(actions);
  }
 };
-let readySave=null;
-function savePanel(){
- let p=document.getElementById("acro-save-panel");
- if(p)return p;
- p=document.createElement("section");p.id="acro-save-panel";p.className="acro-save-panel";p.setAttribute("role","region");p.setAttribute("aria-label","Enregistrer la sauvegarde");
- const anchor=document.getElementById("acro-backup-result")||document.querySelector(".acro-end-actions")||document.getElementById("view");
- if(anchor)anchor.after(p);else document.body.appendChild(p);
- return p;
-}
+let readySave=null,turn=0,sending=false;
 function downloadable(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
-function showSaveChoices(){
- if(!readySave)return;
- const p=savePanel();
- const canShare=!!readySave.file;
- p.innerHTML='<h3>Deux copies à conserver</h3><div class="acro-save-example" style="overflow-wrap:anywhere">'+escapeHtml(readySave.name)+'</div>'+
- '<p>1. Choisis « Sur mon iPad » dans Fichiers. Vérifie que le fichier est présent.</p>'+
- (canShare?'<button class="btn acro-save-main" id="acro-share-file">Enregistrer dans Fichiers</button>':'')+
- '<button class="btn secondary" id="acro-download-file">Télécharger le fichier</button>'+
- '<label class="acro-save-confirm"><input type="checkbox" id="acro-check-file"> Fichier vérifié sur mon iPad</label>'+
- '<p>2. Envoie la même sauvegarde uniquement à ton professeur. Vérifie avec lui la réception.</p>'+
- (canShare?'<button class="btn acro-save-main" id="acro-teacher-copy">Envoyer une copie au professeur</button><p>Choisis AirDrop puis l’appareil du professeur.</p>':'<p>Dans Fichiers, appuie longuement sur le fichier téléchargé puis choisis Partager et AirDrop.</p>')+
- '<label class="acro-save-confirm"><input type="checkbox" id="acro-confirm-teacher"> Mon professeur a confirmé la réception</label>'+
- '<p role="status" id="acro-share-hint"></p>';
- p.scrollIntoView({behavior:"smooth",block:"nearest"});
-}
-async function downloadSession(button){
- if(button){button.disabled=true;button.textContent="Création du fichier…"}
- readySave=null;document.getElementById("acro-save-panel")?.remove();
+/* Le fichier se prépare tout seul à l'ouverture de la page : les boutons s'activent quand il est prêt. */
+async function prepare(){
+ const mine=++turn;readySave=null;
  try{
   if(!/^[a-f0-9]{32}$/.test(state.teamRef||"")){
    state.teamRef=crypto.randomUUID().replaceAll("-","");
+   if(hasWork())save();
   }
   const snapshot=JSON.stringify(state);
   const pictures=await medias();
-  if(snapshot!==JSON.stringify(state)||!button?.isConnected&&button)return notice("La séance a changé. Relance la sauvegarde.");
+  if(mine!==turn)return;
+  if(snapshot!==JSON.stringify(state))return prepare();
+  if(!hasWork())return notice("Rien à envoyer pour l’instant : ce groupe n’a ni prénoms ni photo.");
   const missing=Object.keys(state.attempts||{}).filter(id=>!pictures["photo-"+id]);
   if(missing.length)throw Error(missing.length+" photographie(s) du groupe sont introuvables. Sauvegarde annulée pour éviter un fichier incomplet.");
   const now=new Date(),date=now.toISOString(),name=dateName(now);
@@ -133,31 +136,60 @@ async function downloadSession(button){
     if(navigator.canShare({files:[candidate]})){file=candidate;break}
    }
   }
-  readySave={blob,name,file,date};
-  showSaveChoices();
-  const missingNames=Array.from({length:copy.members},(_,i)=>!copy.prenoms?.[i]?.trim()).some(Boolean);
-  if(missingNames)window.acroWarnNames?.();
-  notice(missingNames?"Prénoms incomplets. Pour aider le professeur, renseigne chaque prénom et l’initiale du nom dans le groupe puis refais la sauvegarde.":backup.cyclePack?"Cycle inclus. Enregistre le fichier puis envoie la copie au professeur.":"Enregistre le fichier et garde le lien du cycle.");
- }catch(e){notice("Échec de la sauvegarde : "+(e.message||e),true)}
- finally{if(button){button.disabled=false;button.textContent=button.id==="acro-end-session"?"💾 Fin de séance":"💾 Préparer la sauvegarde"}}
+  if(mine!==turn)return;
+  readySave={blob,name,file,date,envoi:hex(crypto.getRandomValues(new Uint8Array(16)))};
+  for(const id of ["acro-send-prof","acro-teacher-copy","acro-share-file"]){const b=document.getElementById(id);if(b)b.disabled=false}
+  if(Array.from({length:copy.members},(_,i)=>!copy.prenoms?.[i]?.trim()).some(Boolean))window.acroWarnNames?.();
+ }catch(e){if(mine===turn)notice("Envoi impossible : "+(e.message||e),true)}
+}
+async function sendToTeacher(button){
+ const box=depot(),ready=readySave;
+ if(sending||!ready)return;
+ if(!box)return render();
+ const status=t=>{const el=document.getElementById("acro-send-status");if(el)el.textContent=t};
+ sending=true;button.disabled=true;
+ try{
+  const enc=t=>new TextEncoder().encode(t),raw=Uint8Array.from(box.secret.match(/../g),v=>parseInt(v,16));
+  const base=await crypto.subtle.importKey("raw",raw,"HKDF",false,["deriveBits","deriveKey"]);
+  const ticket=hex(await crypto.subtle.deriveBits({name:"HKDF",hash:"SHA-256",salt:enc(box.id),info:enc("acro-ticket")},base,256));
+  const key=await crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:enc(ready.envoi),info:enc("acro-depot")},base,{name:"AES-GCM",length:256},false,["encrypt"]);
+  const n=Math.ceil(ready.blob.size/PART);
+  for(let i=0;i<n;i++){
+   button.textContent="Envoi en cours… "+Math.round(i/n*100)+" %";
+   const body=await crypto.subtle.encrypt({name:"AES-GCM",iv:Uint8Array.of(0,0,0,0,0,0,0,0,0,0,0,i),additionalData:enc(box.id+"."+ready.envoi+"."+n)},key,await ready.blob.slice(i*PART,(i+1)*PART).arrayBuffer());
+   for(let t=0;;t++){
+    let code=0;
+    try{code=(await fetch(API,{method:"PUT",body,cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",headers:{"Content-Type":"application/octet-stream","X-Depot-Id":box.id,"X-Depot-Ticket":ticket,"X-Depot-Envoi":ready.envoi,"X-Depot-Part":String(i),"X-Depot-Parts":String(n)}})).status}catch{}
+    if(code===201)break;
+    if(code===410||code===401){localStorage.removeItem(DEPOT);throw Error("Ce QR a expiré. Scannez le nouveau QR du professeur.")}
+    if(code===429)throw Error("La boîte du professeur est pleine. Prévenez-le ou utilisez AirDrop.");
+    if(t===3)throw Error("Le réseau ne répond pas. Vérifiez le Wi-Fi puis réessayez, ou utilisez AirDrop.");
+    await new Promise(r=>setTimeout(r,1000*(t+1)));
+   }
+  }
+  try{localStorage.setItem(SENT,new Date().toISOString())}catch{}
+  if(button.isConnected){button.textContent="✓ Travail envoyé";button.classList.add("acro-sent")}
+  status("✓ C’est envoyé. Vérifiez que « "+state.group+" » apparaît sur l’iPad du professeur.");
+ }catch(e){
+  if(button.isConnected){button.disabled=false;button.textContent="↻ Réessayer l’envoi"}
+  status("⚠ Pas encore envoyé. "+e.message);
+ }finally{sending=false}
 }
 function recordSaveAttempt(){
  if(!readySave)return;
  try{localStorage.setItem(KEY,JSON.stringify({...state,lastBackupAt:readySave.date}));state.lastBackupAt=readySave.date}catch{notice("Stockage local indisponible. Garde ta copie externe.",true)}
- const hint=document.getElementById("acro-share-hint");
- if(hint)hint.textContent="Vérifie maintenant que le fichier est présent dans Fichiers sur l’iPad.";
 }
 function sharePrepared(){
  if(!readySave)return;
- if(!navigator.share||!navigator.canShare||!navigator.canShare({files:[readySave.file]})){
-  downloadable(readySave.blob,readySave.name);recordSaveAttempt();return;
+ if(!readySave.file){
+  downloadable(readySave.blob,readySave.name);recordSaveAttempt();notice("Copie téléchargée. Vérifiez qu’elle est bien dans Fichiers.");return;
  }
  // Appel synchronisé avec le toucher de l’élève : indispensable pour la feuille de partage iOS.
  navigator.share({files:[readySave.file]}).then(()=>{
   recordSaveAttempt();
-  notice("Feuille de partage fermée. Vérifie que le fichier est bien enregistré dans Fichiers.");
+  notice("Vérifiez que la copie est bien dans Fichiers.");
  }).catch(err=>{
-  if(err?.name==="AbortError")return notice("Enregistrement annulé. Relance « Enregistrer dans Fichiers ».");
+  if(err?.name==="AbortError")return notice("Enregistrement annulé. Vous pouvez réessayer.");
   downloadable(readySave.blob,readySave.name);
   recordSaveAttempt();
   notice("Partage indisponible : téléchargement classique lancé. Vérifie Fichiers.");
@@ -204,22 +236,18 @@ async function restore(file){
 }
 document.addEventListener("click",e=>{
  const btn=e.target.closest("button");if(!btn)return;
- if(btn.id==="acro-teacher-copy"&&readySave?.file){
+ if(btn.id==="acro-send-prof"){e.preventDefault();return sendToTeacher(btn)}
+ if(btn.id==="acro-teacher-copy"&&readySave){
   e.preventDefault();
-  navigator.share({files:[readySave.file]}).then(()=>notice("Demande au professeur de confirmer la réception.")).catch(err=>notice(err.name==="AbortError"?"Envoi annulé. Tu peux réessayer.":"Dans Fichiers, partage la sauvegarde par AirDrop.",true));
+  if(!readySave.file){downloadable(readySave.blob,readySave.name);return notice("Fichier téléchargé. Dans Fichiers, partagez-le par AirDrop.")}
+  navigator.share({files:[readySave.file]}).then(()=>notice("Demandez au professeur s’il a bien reçu le fichier.")).catch(err=>notice(err.name==="AbortError"?"Envoi annulé. Vous pouvez réessayer.":"Dans Fichiers, partagez votre copie par AirDrop.",true));
  }
  if(btn.id==="acro-share-file"){e.preventDefault();sharePrepared()}
- if(btn.id==="acro-download-file"){e.preventDefault();if(readySave){downloadable(readySave.blob,readySave.name);recordSaveAttempt();notice("Téléchargement lancé. Vérifie que le fichier est bien dans Fichiers.")}}
- if(btn.id==="acro-end-session"||btn.id==="acro-export-complete"){e.preventDefault();downloadSession(btn)}
+ if(btn.id==="acro-end-session"){e.preventDefault();navigate("sauvegarde")}
  if(btn.id==="acro-restart-session"){e.preventDefault();navigate("sauvegarde");document.getElementById("acro-restore-complete")?.click()}
  if(btn.id==="acro-select-restore"){e.preventDefault();document.getElementById("acro-restore-complete")?.click()}
 });
-document.addEventListener("change",e=>{
- if(!["acro-check-file","acro-confirm-teacher"].includes(e.target.id))return;
- const local=document.getElementById("acro-check-file").checked,prof=document.getElementById("acro-confirm-teacher").checked;
- document.getElementById("acro-share-hint").textContent=local&&prof?"✓ Vous avez confirmé les deux copies.":!local?"Vérifie ton fichier sur cet iPad.":"Vérifie la réception avec le professeur.";
-});
 window.acroRestoreFromCarnet=restore;
-exportBackup=function(){downloadSession(null)};
+exportBackup=function(){navigate("sauvegarde")};
 document.addEventListener("change",e=>{if(e.target.id!=="acro-restore-complete")return;const file=e.target.files?.[0];e.target.value="";restore(file)});
 })();
