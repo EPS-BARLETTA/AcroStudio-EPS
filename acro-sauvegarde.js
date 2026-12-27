@@ -134,6 +134,7 @@ async function downloadSession(button){
   readySave={blob,name,file,date};
   showSaveChoices();
   const missingNames=Array.from({length:copy.members},(_,i)=>!copy.prenoms?.[i]?.trim()).some(Boolean);
+  if(missingNames)window.acroWarnNames?.();
   notice(missingNames?"Prénoms incomplets. Pour aider le professeur, renseigne chaque prénom et l’initiale du nom dans le groupe puis refais la sauvegarde.":backup.cyclePack?"Cycle inclus. Enregistre le fichier puis envoie la copie au professeur.":"Enregistre le fichier et garde le lien du cycle.");
  }catch(e){notice("Échec de la sauvegarde : "+(e.message||e),true)}
  finally{if(button){button.disabled=false;button.textContent=button.id==="acro-end-session"?"💾 Fin de séance":"💾 Préparer la sauvegarde"}}

@@ -15,7 +15,7 @@ function studentActions(id){
  const add=state.approved[id]?'<button class="btn sm" data-add="'+key+'">+ Enchaînement</button>':"";
  if(studentSession.auto)return roles+add+'<button class="btn sm secondary" data-attempt="'+key+'">Refaire la photo</button><button class="btn sm danger" data-delete-photo="'+key+'">Supprimer la photo</button>';
  if(photoLock(id))return roles+add+(abandoned(id)?'<button class="btn sm secondary" data-alternative>Choisir une autre pyramide</button>':"");
- return roles+'<button class="btn sm" data-attempt="'+key+'">Remplacer la photo</button><button class="btn sm danger" data-abandon="'+key+'">Abandonner cette pyramide</button>';
+ return roles+'<button class="btn sm" data-attempt="'+key+'">📷 Reprendre la photo</button>'+(state.attempts[id]?.reviewStatus==="rework"?'<button class="btn sm danger" data-abandon="'+key+'">Abandonner cette pyramide</button>':"");
 }
 function alternatives(){
  filterN=filterL="Tous";showApprovedOnly=false;navigate("catalogue");

@@ -1,4 +1,4 @@
-const CACHE = 'acrostudio-offline-v38-20261225';
+const CACHE = 'acrostudio-offline-v39-20261227';
 const ASSETS = [
   './jb-cover.webp','./jb.webp','./logo-anime.svg','./memo.html','./prof.html','./cycle-qr.js?v=1','./prof.js?v=14','./seance.js?v=5','./eleves.js?v=4', './', './index.html', './manifest.webmanifest', './correctifs.js',
   './acro-fiches.css?v=2.9', './acro-roles.css?v=2.6',
@@ -6,10 +6,10 @@ const ASSETS = [
   './acro-sauvegarde.css?v=2.8', './acro-ux.css?v=3',
   './figures-reelles.js?v=planches-16', './figure-duo-nv1.js?v=1',
   './figures-planches.js?v=3', './acro-couverture.js?v=22',
-  './acro-fiches.js?v=26', './acro-roles.js?v=2.7',
-  './acro-evaluation.js?v=3.8', './acro-composition.js?v=3.1',
-  './acro-sauvegarde.js?v=3.2', './acro-ux.js?v=33',
-  './acro-groupes.js?v=1', './acro-solide.css?v=1', './icone-180.png', './icone-192.png', './icone-512.png',
+  './acro-fiches.js?v=26', './acro-roles.js?v=2.8',
+  './acro-evaluation.js?v=3.9', './acro-composition.js?v=3.1',
+  './acro-sauvegarde.js?v=3.3', './acro-ux.js?v=34',
+  './acro-groupes.js?v=1', './acro-prenoms.js?v=1', './acro-rotation.js?v=1', './acro-solide.css?v=2', './icone-180.png', './icone-192.png', './icone-512.png',
   './acro-lexique.js?v=4', './acro-splash-triangle-v5.js?v=5'
 ];
 self.addEventListener('install', e => {

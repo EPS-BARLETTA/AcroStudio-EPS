@@ -45,3 +45,31 @@
  .acro-print-only th,.acro-print-only td{border:1px solid #9fb0c6;padding:7px 9px;text-align:left;vertical-align:top}
  .acro-print-only tr{break-inside:avoid}
 }
+/* Prénoms manquants */
+.acro-missing{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0;padding:12px 16px;border:2px solid #e6a544;border-radius:14px;background:#fff5da;color:#763909}
+.acro-missing>div{display:flex;gap:10px;flex-wrap:wrap}
+#acro-backup-result.acro-backup-warn{color:#8a4a00}
+/* Fin de séance visible sur l'accueil */
+.parcours .acro-home-end{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.acro-home-end .btn{min-height:56px;padding:0 28px;font-size:18px}
+/* Tablette : cibles d'au moins 44 à 48 points */
+.modal .close{min-width:48px;min-height:48px;font-size:24px;line-height:1}
+.acro-role-select{min-height:48px;font-size:16px;max-width:190px;width:58%}
+.acro-role-firstname{font-size:16px}
+.modal summary,.acro-simple-info summary,.acro-composer summary{padding:12px 0}
+.modal .btn,.main .btn{min-height:48px}
+.modal [data-lexique],.modal .lexique-btn{min-height:44px}
+#maskConfirm,#acro-check-file,#acro-confirm-teacher{width:28px;height:28px;flex:none}
+.acro-capture-check,.acro-save-confirm{min-height:48px;display:flex;align-items:center;gap:12px}
+.acro-stage-delete{width:36px;height:36px}
+@media(max-width:620px){.acro-role-select{width:auto;max-width:none}}
+/* Rotation des rôles (information seulement) */
+.acro-rotation h3{margin:0 0 6px}.acro-rotation p{margin:0 0 12px}
+.acro-rotation table{width:100%;border-collapse:collapse;font-size:15px}
+.acro-rotation th,.acro-rotation td{padding:10px 6px;border-top:1px solid #dde5f1;text-align:center}
+.acro-rotation th:first-child{text-align:left;overflow-wrap:anywhere}
+.acro-rotation thead th{border-top:0;font-size:14px}
+.acro-rotation td.done{color:#11653c;font-weight:800;background:#eefaf3}.acro-rotation td.todo{color:#52657f}
+.acro-rot-all{color:#11653c;font-size:13px;white-space:nowrap}
+.acro-role-todo{display:block;margin-top:3px;font-size:13px;font-weight:600;color:#8a4a00}
+@media(max-width:620px){.acro-rotation table{font-size:12px}.acro-rotation thead th{font-size:11px}.acro-rotation th,.acro-rotation td{padding:8px 3px}}

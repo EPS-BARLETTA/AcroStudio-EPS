@@ -67,7 +67,7 @@ detail=function(id){
   status.style.color=result.ok?"#08734c":"#924500";
   photo.disabled=!result.ok;
   photo.style.opacity=result.ok?"1":".62";
-  photo.textContent=result.ok?(state.attempts[id]?.reviewStatus==="rework"?"📷 Remplacer la photo":"📷 Photographier notre essai"):"🔒 Compléter les rôles";
+  photo.textContent=result.ok?(state.attempts[id]?"📷 Reprendre la photo":"📷 Photographier notre essai"):"🔒 Compléter les rôles";
  }
  controls.forEach(select=>select.addEventListener("change",()=>{
   select.closest(".acro-role-person").dataset.role=select.value;

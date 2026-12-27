@@ -137,6 +137,7 @@ home=function(){
  ${s.abandoned?'<p style="color:#475569">Abandonnées · '+s.abandoned+'</p>':''}
  ${s.rework?'<p><b>À refaire · '+s.rework+'</b></p><br>':''}
  <h3>Notre enchaînement</h3><p>${s.seq?'En construction · '+s.seq+(s.seq===1?' pyramide placée':' pyramides placées'):'À construire'}</p></section>
+ <section class="acro-home-end"><div><h3>La séance est finie ?</h3><p>Enregistrez le travail du groupe avant de ranger la tablette.</p></div><button type="button" class="btn" data-go="sauvegarde">💾 Fin de séance</button></section>
  <div class="goldRule"><b>Avant tout essai</b> · Attendez l’accord du professeur. Jamais d’appui au milieu du dos.</div></div>`;
 };
 function stepper(cur){
@@ -181,7 +182,7 @@ function enhanceCatalog(view){
   btn.textContent="Voir la fiche";
   const ph=card.querySelector("button[data-attempt]");if(ph){
    if(photoLock(id))ph.remove();
-   else ph.textContent=st[id]?.reviewStatus==="rework"?"Remplacer la photo":"📷 Photo";
+   else ph.textContent=st[id]?"📷 Reprendre la photo":"📷 Photo";
   }
   if(!s){const label=document.createElement("span");label.className="ux-status";label.style.background="white";label.textContent="À réaliser";card.prepend(label)}
   [...card.querySelectorAll("p,small,span,div")].filter(el=>!el.children.length&&/Planche enseignant|Figure issue|Planche de figures|Statique|Prototype|sous contrôle du professeur|Accord professeur requis/.test(el.textContent)).forEach(el=>{const f=fig(id);if(f&&f.points&&f.points!=="—"){el.textContent="Cotation "+f.points+" pt";el.classList.add("ux-points")}else el.remove()});
