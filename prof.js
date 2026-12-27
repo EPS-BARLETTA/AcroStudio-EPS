@@ -333,7 +333,11 @@ function display(h,saved=false){
      const payload=encodeURIComponent(JSON.stringify({title:h.title,link:url}));
      location.replace("https://carnetepsconnect.vercel.app/acro-liaison.html#"+ticket[1]+":"+payload);
    };
-   $("out").append(send);
+   // Depuis le carnet, une seule sortie : le QR à donner est celui du carnet, avec l'adresse de réception.
+   for(const id of ["copy","share","qrButton"])$(id).hidden=true;
+   const next=document.createElement("p");
+   next.innerHTML="<b>Dernière étape.</b> Enregistrez la séance, puis donnez aux élèves le QR affiché <b>dans le carnet</b> (étape 2).";
+   $("out").querySelector(".row").before(next,send);
  }
  $("qrButton").onclick=()=>{
   const needsFile=full.length>1000;
