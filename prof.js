@@ -398,7 +398,10 @@ for(const id of ["pin","repeat"])$(id).addEventListener("input",()=>{pinFeedback
 const preset=new URLSearchParams(location.search),openLevels=preset.get("depart"),laterLevels=preset.get("reserve")||"";
 if(openLevels&&/^[ABCDE]+$/.test(openLevels+laterLevels)){
  for(const f of Studio.standard)setMode(f.id,openLevels.includes(f.level)?"open":laterLevels.includes(f.level)?"wait":"off");
-}else restoreDraft();
+}else if(!restoreDraft()){
+ // Nouvelle préparation : seuls les niveaux A et B sont ouverts, le professeur ouvre le reste.
+ document.querySelectorAll("#levels input").forEach(c=>c.checked="AB".includes(c.value));
+}
 draftReady=true;
 page("setup");
 if(ticket){

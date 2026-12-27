@@ -73,3 +73,7 @@
 .acro-rot-all{color:#11653c;font-size:13px;white-space:nowrap}
 .acro-role-todo{display:block;margin-top:3px;font-size:13px;font-weight:600;color:#8a4a00}
 @media(max-width:620px){.acro-rotation table{font-size:12px}.acro-rotation thead th{font-size:11px}.acro-rotation th,.acro-rotation td{padding:8px 3px}}
+/* La croix agrandie ne touche plus le titre de la correction ; bouton d'import séparé du texte */
+.cr-review-header{padding-right:64px}
+dialog #getPack{display:inline-block;margin-top:14px;min-height:48px}
+dialog #getPack[hidden]{display:none}

@@ -27,7 +27,10 @@ if(sessionMode){
  document.getElementById("acro-splash-enter").disabled=false;
  navigate("accueil");gate.close();gate.remove();window.acroGroupGate?.();
  if(work)await window.acroRestoreFromCarnet(work);
- }catch(err){console.error(err);fail()}
+ }catch(err){
+  // Lien court ouvert pour la première fois : étape normale, pas une erreur.
+  if(!file&&!transfer&&!location.hash&&/^[a-f0-9]{32}$/.test(sessionId)){fail();gate.querySelector("p").textContent="Première ouverture sur cette tablette : importez le fichier de séance donné par votre professeur.";return}
+  console.error(err);fail()}
  }
  picker.onchange=()=>{if(picker.files[0])loadSession(picker.files[0])};
  async function recover(token){
