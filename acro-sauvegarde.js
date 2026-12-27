@@ -118,6 +118,8 @@ async function downloadSession(button){
   copy.prenoms=(copy.prenoms||[]).slice(0,copy.members);
   copy.lastBackupAt=date;
   const backup={cycle:sessionMode?sessionId:null,format:FORMAT,version:1,savedAt:date,group:state.group,state:copy,images:pictures};
+  // Noms lisibles des pyramides, pour le carnet du professeur.
+  backup.names=Object.fromEntries([...new Set([...Object.keys(copy.attempts||{}),...(copy.sequence||[]).filter(x=>x.type==="figure").map(x=>x.id)])].filter(id=>fig(id)).map(id=>[id,fig(id).name]));
   if(sessionMode){
    const pack=await Studio.db("session-"+sessionId).catch(()=>null);
    if(pack&&await Studio.hash(pack)===sessionId)backup.cyclePack=pack;
